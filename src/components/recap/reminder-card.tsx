@@ -8,10 +8,14 @@ import { toast } from "sonner";
 import { Card, IconRing } from "@/components/ui/card";
 import { DAYS, setReminder, useReminder, type Reminder } from "@/lib/recap-store";
 import { spring } from "@/lib/motion";
+import { useAuth } from "@/lib/auth";
 
 /** Pick when the recap reminder comes. Email and push are Free; SMS and WhatsApp are Pro (opt-in, STOP to unsubscribe). */
 export function ReminderCard() {
   const r = useReminder();
+  const auth = useAuth();
+  const emailNote =
+    auth.status === "in" ? `To ${auth.email}` : auth.status === "off" ? "Starts once accounts open" : "Sign in to get it by email";
   const save = (patch: Partial<Reminder>, msg?: string) => {
     const next = { ...r, ...patch };
     setReminder(next);
@@ -59,8 +63,8 @@ export function ReminderCard() {
 
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-semibold text-ink-600">Remind me by</p>
-        <Channel icon={<Mail className="size-4" strokeWidth={1.75} aria-hidden />} label="Email" note="Starts once you sign up" on={r.email} onToggle={() => save({ email: !r.email })} />
-        <Channel icon={<Smartphone className="size-4" strokeWidth={1.75} aria-hidden />} label="Push notification" note="Starts once you sign up" on={r.push} onToggle={() => save({ push: !r.push })} />
+        <Channel icon={<Mail className="size-4" strokeWidth={1.75} aria-hidden />} label="Email" note={emailNote} on={r.email} onToggle={() => save({ email: !r.email })} />
+        <Channel icon={<Smartphone className="size-4" strokeWidth={1.75} aria-hidden />} label="Push notification" note="Coming soon. We'll save your choice" on={r.push} onToggle={() => save({ push: !r.push })} />
         <Channel icon={<MessageCircle className="size-4" strokeWidth={1.75} aria-hidden />} label="SMS and WhatsApp" pro />
       </div>
       <p className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-600">

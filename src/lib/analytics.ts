@@ -18,6 +18,12 @@ type Events = {
   export: { format: "md" | "csv" | "pdf" | "json"; count: number; filtered: boolean };
   update_copied: { format: "email" | "slack"; wins: number; via: "copy" | "mailto" };
   pro_interest: Record<string, never>;
+  signin_started: { method: "email" | "google" };
+  signin_done: { method: "email" | "google" };
+  welcome_done: { role_set: boolean; email_reminder: boolean };
+  sync_manual: Record<string, never>;
+  signed_out: Record<string, never>;
+  account_deleted: Record<string, never>;
 };
 
 export function track<K extends keyof Events>(name: K, props?: Events[K]) {

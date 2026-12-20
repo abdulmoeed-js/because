@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./types";
+import { markTouched, onExternalChange } from "./local-value";
+import { recordDeleted, clearDeleted } from "./tombstones";
 
 /**
  * Entry store. For now entries live on this device (localStorage) so the log works
@@ -36,17 +38,14 @@ function createLocalStore(): EntryStore {
   const write = (next: Entry[]) => {
     cache = [...next].sort((a, b) => b.loggedAt.localeCompare(a.loggedAt));
     window.localStorage.setItem(KEY, JSON.stringify(cache));
+    markTouched(KEY);
     listeners.forEach((l) => l());
   };
 
-  if (typeof window !== "undefined") {
-    window.addEventListener("storage", (e) => {
-      if (e.key === KEY) {
-        cache = null;
-        listeners.forEach((l) => l());
-      }
-    });
-  }
+  onExternalChange(KEY, () => {
+    cache = null;
+    listeners.forEach((l) => l());
+  });
 
   return {
     list: read,
@@ -77,11 +76,13 @@ function createLocalStore(): EntryStore {
     },
     remove(id) {
       const found = read().find((e) => e.id === id);
+      recordDeleted(id);
       write(read().filter((e) => e.id !== id));
       return found;
     },
     restore(entry) {
-      write([entry, ...read().filter((e) => e.id !== entry.id)]);
+      clearDeleted(entry.id);
+      write([{ ...entry, updatedAt: new Date().toISOString() }, ...read().filter((e) => e.id !== entry.id)]);
     },
     subscribe(listener) {
       listeners.add(listener);

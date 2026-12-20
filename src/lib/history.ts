@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { localValue } from "./local-value";
+import { recordDeleted } from "./tombstones";
 import { startOfWeek } from "./entry-store";
 import { startOfQuarter } from "./counter-store";
 import { becauseSentence } from "./polish";
@@ -110,6 +111,7 @@ export const savedFilters = {
     return s;
   },
   remove(id: string) {
+    recordDeleted(id);
     saved.set(saved.get().filter((s) => s.id !== id));
   },
 };

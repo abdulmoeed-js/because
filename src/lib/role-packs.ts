@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { markTouched, onExternalChange } from "./local-value";
 
 /**
  * Role packs: pre-written suggestions (free to serve, no AI).
@@ -93,6 +94,7 @@ export const rolePacks: RolePack[] = [
 
 const ROLE_KEY = "because.role.v1";
 const listeners = new Set<() => void>();
+onExternalChange(ROLE_KEY, () => listeners.forEach((l) => l()));
 
 export const roleStore = {
   get(): RoleId {
@@ -101,6 +103,7 @@ export const roleStore = {
   },
   set(id: RoleId) {
     window.localStorage.setItem(ROLE_KEY, id);
+    markTouched(ROLE_KEY);
     listeners.forEach((l) => l());
   },
   subscribe(l: () => void) {

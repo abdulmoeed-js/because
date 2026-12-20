@@ -11,6 +11,7 @@ import { Chip } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
 import { ReminderCard } from "@/components/recap/reminder-card";
 import { DataCard } from "@/components/settings/data-card";
+import { AccountCard } from "@/components/settings/account-card";
 import { rolePacks, roleStore, useRole } from "@/lib/role-packs";
 import { useEntries } from "@/lib/entry-store";
 import { localValue } from "@/lib/local-value";
@@ -19,8 +20,8 @@ import { fadeUp, spring } from "@/lib/motion";
 
 const proInterest = localValue<boolean>("because.pro-interest.v1", false);
 
-const FREE = ["One-line log, proof and counters", "Friday recap and weekly update", "Email and push reminders", "10 AI English fixes a week", "Markdown, CSV and PDF export"];
-const PRO = ["Everything in Free", "SMS and WhatsApp reminders", "Unlimited AI with a stronger model", "Review pack for appraisal season", "Sync across devices"];
+const FREE = ["One-line log, proof and counters", "Backup to your account", "Friday recap and weekly update", "Email and push reminders", "10 AI English fixes a week", "Markdown, CSV and PDF export"];
+const PRO = ["Everything in Free", "SMS and WhatsApp reminders", "Unlimited AI with a stronger model", "Review pack for appraisal season", "Sign in with your phone number"];
 
 export function SettingsView() {
   const role = useRole();
@@ -33,6 +34,7 @@ export function SettingsView() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desktop:gap-8">
         <div className="flex flex-col gap-6">
+          <AccountCard />
           <Card className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <IconRing><Briefcase className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>

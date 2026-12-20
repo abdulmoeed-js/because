@@ -98,15 +98,15 @@ declare t text;
 begin
   foreach t in array array['entries','proofs','counters','counter_ticks','reminder_prefs','ai_usage','saved_filters'] loop
     execute format('alter table %I enable row level security', t);
-    execute format('create policy "%1$s_owner" on %1$I for all using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
+    execute format('create policy "%1$s_owner" on %1$I for all using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t);
   end loop;
 end $$;
 
 alter table profiles enable row level security;
-create policy "profiles_owner" on profiles for all using (id = auth.uid()) with check (id = auth.uid());
+create policy "profiles_owner" on profiles for all using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 -- Free plan cannot enable SMS or WhatsApp reminders; both need an explicit opt-in time.
-create or replace function enforce_reminder_rules() returns trigger language plpgsql security definer as $$
+create or replace function enforce_reminder_rules() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if new.channel in ('sms','whatsapp') then
     if (select plan from profiles where id = new.user_id) <> 'pro' then
@@ -122,7 +122,7 @@ create trigger reminder_rules before insert or update on reminder_prefs
   for each row execute function enforce_reminder_rules();
 
 -- Keep capture time immutable so entries prove when they were written.
-create or replace function keep_logged_at() returns trigger language plpgsql as $$
+create or replace function keep_logged_at() returns trigger language plpgsql set search_path = public as $$
 begin
   new.logged_at := old.logged_at;
   new.updated_at := now();
@@ -135,7 +135,7 @@ create trigger entries_keep_logged_at before update on entries
 create or replace function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into profiles (id) values (new.id);
-  insert into reminder_prefs (user_id, channel, enabled) values (new.id, 'email', true), (new.id, 'push', true);
+  insert into reminder_prefs (user_id, channel, enabled) values (new.id, 'email', true), (new.id, 'push', false);
   return new;
 end $$;
 create trigger on_auth_user_created after insert on auth.users
