@@ -1,7 +1,7 @@
 "use client";
 
-import { Sparkles, UserRound } from "lucide-react";
-import { rolePacks, roleProfiles, roleStore, useRole, useRoles, type RoleId } from "@/lib/role-packs";
+import { UserRound } from "lucide-react";
+import { roleProfiles, useRoles } from "@/lib/role-packs";
 
 const pill =
   "relative inline-flex min-h-10 items-center gap-1.5 rounded-full bg-chip pl-3.5 pr-3 text-[14px] text-ink-600 transition-colors focus-within:ring-2 focus-within:ring-accent hover:bg-accent-soft";
@@ -11,7 +11,6 @@ const pill =
  * pick which role this win is for (its ideas come along).
  */
 export function RolePicker() {
-  const role = useRole();
   const roles = useRoles();
   if (roles.profiles.length > 1) {
     return (
@@ -26,16 +25,6 @@ export function RolePicker() {
       </label>
     );
   }
-  return (
-    <label className={pill}>
-      <Sparkles className="size-4 text-accent-strong" strokeWidth={1.75} aria-hidden />
-      Ideas for
-      <select value={role.id} onChange={(e) => roleStore.set(e.target.value as RoleId)} className="cursor-pointer bg-transparent font-semibold text-ink focus:outline-none">
-        {rolePacks.map((p) => (
-          <option key={p.id} value={p.id}>{p.label}</option>
-        ))}
-      </select>
-      <span className="sr-only">(optional)</span>
-    </label>
-  );
+  // With one role the ideas follow the pack chosen in You → Roles, so capture stays short.
+  return null;
 }

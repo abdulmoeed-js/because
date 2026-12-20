@@ -20,7 +20,7 @@ const same = (a: Polished, b: Polished) => a.did.trim() === b.did.trim() && a.re
  * "Fix my English" under the two log fields. Shows the cleaned-up Because sentence and lets the
  * person take it or keep their own words. AI never saves anything on its own.
  */
-export function PolishBar({ did, result, onApply, className }: Polished & { onApply: (p: Polished) => void; className?: string }) {
+export function PolishBar({ did, result, onApply, className, children }: Polished & { onApply: (p: Polished) => void; className?: string; children?: React.ReactNode }) {
   const role = useRole();
   const used = useAiUsedThisWeek();
   const left = Math.max(0, FREE_WEEKLY - used);
@@ -90,6 +90,7 @@ export function PolishBar({ did, result, onApply, className }: Polished & { onAp
         >
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : capped ? <Wand2 className="size-4" strokeWidth={1.75} aria-hidden /> : <Sparkles className="size-4" strokeWidth={1.75} aria-hidden />}
           {busy ? "Fixing…" : capped ? "Quick tidy-up" : "Fix my English"}
+          <span className="sr-only"> (English, Urdu or Roman Urdu)</span>
           {busy && (
             <motion.span
               aria-hidden
@@ -100,7 +101,8 @@ export function PolishBar({ did, result, onApply, className }: Polished & { onAp
             />
           )}
         </motion.button>
-        <span className="text-[13px] text-ink-600 tabular">
+        {children}
+        <span className={clsx("text-[13px] text-ink-600 tabular", !capped && used === 0 && "hidden desktop:inline")}>
           {capped ? "10 free AI fixes used this week. Unlimited with Pro." : used > 0 ? `${left} of ${FREE_WEEKLY} free left this week` : "Write in English, Urdu or Roman Urdu"}
         </span>
         <AnimatePresence>

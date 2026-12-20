@@ -92,9 +92,9 @@ export function SlotRow({
             ) : slot.quiet ? (
               <span className="flex items-center gap-2 text-ink-600"><Moon className="size-4" strokeWidth={1.75} aria-hidden /> Nothing to note</span>
             ) : state === "now" ? (
-              <span className="font-semibold text-accent-strong">What are you working on?</span>
+              <span className="font-semibold text-accent-strong">I did…</span>
             ) : state === "past" ? (
-              <span className="text-ink-600">What did you get done?</span>
+              <span className="text-ink-600">I did…</span>
             ) : (
               <span className="text-ink-600">Later</span>
             )}

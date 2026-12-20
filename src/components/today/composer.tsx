@@ -211,8 +211,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
             )}
             <Suggestions label="Ideas for what changed" items={resultSuggestions} onPick={(s) => { setResult(s); track("suggestion_used", { field: "result" }); resultRef.current?.focus(); }} />
             <div onFocus={() => setFocus(null)} className="flex flex-col gap-3">
-              <PolishBar key={formKey} did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
-              <div className="flex flex-wrap items-center gap-2">
+              <PolishBar key={formKey} did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }}>
                 <motion.button
                   type="button"
                   aria-expanded={showProof}
@@ -228,7 +227,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
                   <ChevronDown className={clsx("size-4 transition-transform", showProof && "rotate-180")} strokeWidth={2} aria-hidden />
                 </motion.button>
                 <RolePicker />
-              </div>
+              </PolishBar>
               <AnimatePresence initial={false}>
                 {showProof && (
                   <motion.div key="proof" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
