@@ -12,4 +12,5 @@ npm install && npm run dev
 
 ## Slice status
 - [x] S0 Foundations: tokens, responsive shell (phone tab bar, desktop sidebar), core components, motion + toasts, schema with RLS (supabase/migrations)
-- [ ] S1 Sign-up and onboarding ... S10 Launch readiness
+- [x] S2 One-line log: entries saved on the device (Supabase later), tap-to-complete suggestions from optional role packs, edit, delete with undo, needs-a-result tag, fixed capture time
+- [ ] S3 to S10, with S1 sign-up moved to the end

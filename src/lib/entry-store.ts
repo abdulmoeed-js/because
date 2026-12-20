@@ -1,0 +1,101 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { Entry } from "./types";
+
+/**
+ * Entry store. For now entries live on this device (localStorage) so the log works
+ * before sign-up exists. The same interface will be backed by Supabase in the sign-up slice.
+ */
+export interface EntryStore {
+  list(): Entry[];
+  add(input: Pick<Entry, "did" | "result" | "proofHints">): Entry;
+  update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType">>): void;
+  remove(id: string): Entry | undefined;
+  restore(entry: Entry): void;
+  subscribe(listener: () => void): () => void;
+}
+
+const KEY = "because.entries.v1";
+const EMPTY: Entry[] = [];
+
+function createLocalStore(): EntryStore {
+  let cache: Entry[] | null = null;
+  const listeners = new Set<() => void>();
+
+  const read = (): Entry[] => {
+    if (cache) return cache;
+    if (typeof window === "undefined") return EMPTY;
+    try {
+      cache = JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as Entry[];
+    } catch {
+      cache = [];
+    }
+    return cache;
+  };
+  const write = (next: Entry[]) => {
+    cache = [...next].sort((a, b) => b.loggedAt.localeCompare(a.loggedAt));
+    window.localStorage.setItem(KEY, JSON.stringify(cache));
+    listeners.forEach((l) => l());
+  };
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY) {
+        cache = null;
+        listeners.forEach((l) => l());
+      }
+    });
+  }
+
+  return {
+    list: read,
+    add(input) {
+      const entry: Entry = {
+        id: crypto.randomUUID(),
+        did: input.did.trim(),
+        result: input.result.trim(),
+        proofHints: input.proofHints,
+        loggedAt: new Date().toISOString(),
+      };
+      write([entry, ...read()]);
+      return entry;
+    },
+    update(id, patch) {
+      write(
+        read().map((e) =>
+          e.id === id
+            ? { ...e, ...patch, did: (patch.did ?? e.did).trim(), result: (patch.result ?? e.result).trim(), loggedAt: e.loggedAt, updatedAt: new Date().toISOString() }
+            : e,
+        ),
+      );
+    },
+    remove(id) {
+      const found = read().find((e) => e.id === id);
+      write(read().filter((e) => e.id !== id));
+      return found;
+    },
+    restore(entry) {
+      write([entry, ...read().filter((e) => e.id !== entry.id)]);
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+export const entryStore: EntryStore = createLocalStore();
+
+export function useEntries(): Entry[] {
+  return useSyncExternalStore(entryStore.subscribe, entryStore.list, () => EMPTY);
+}
+
+/** Monday 00:00 of the current week, local time. */
+export function startOfWeek(d = new Date()): Date {
+  const s = new Date(d);
+  const day = (s.getDay() + 6) % 7;
+  s.setDate(s.getDate() - day);
+  s.setHours(0, 0, 0, 0);
+  return s;
+}
