@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Field } from "@/components/ui/field";
-import { Wordmark } from "@/components/shell/app-shell";
 import { EntryRow } from "@/components/log/entry-row";
 import { Suggestions } from "@/components/log/suggestions";
 import { RolePicker } from "@/components/log/role-picker";
@@ -57,13 +56,12 @@ export function LogHome() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desktop:gap-12">
       <section className="flex min-w-0 flex-col gap-4">
-        <div className="flex items-center justify-between tablet:hidden">
-          <Wordmark />
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">What did you do?</h1>
           <span className="rounded-full bg-chip px-3.5 py-2 text-[13px] text-ink-600 tabular">
             {thisWeek.length} {thisWeek.length === 1 ? "win" : "wins"} this week
           </span>
         </div>
-        <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">What did you do?</h1>
 
         <form onSubmit={save} className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3 transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent)]">
@@ -128,7 +126,7 @@ export function LogHome() {
       </section>
 
       <section aria-labelledby="this-week" className="flex min-w-0 flex-col gap-1">
-        <div className="flex items-center justify-between desktop:pt-14">
+        <div className="flex items-center justify-between desktop:pt-3">
           <h2 id="this-week" className="text-[15px] text-ink-600">This week</h2>
           <AnimatePresence>
             {needsResult > 0 && (
