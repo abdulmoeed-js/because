@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Camera, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2 } from "lucide-react";
 import { isVague } from "@/lib/result-helper";
 import { ProofEditor } from "@/components/proof/proof-editor";
+import { PolishBar } from "@/components/polish/polish-bar";
 import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
 import { proofTypeLabel } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -58,13 +59,14 @@ export function EntryRow({ entry, onFixResult }: { entry: Entry; onFixResult?: (
           >
             <label className="flex flex-col gap-1 text-[15px] text-ink-600">
               I did
-              <input autoFocus value={did} onChange={(e) => setDid(e.target.value)} className="bg-transparent text-[17px] font-semibold text-ink focus:outline-none" />
+              <input autoFocus dir="auto" value={did} onChange={(e) => setDid(e.target.value)} className="bg-transparent text-[17px] font-semibold text-ink focus:outline-none" />
             </label>
             <div className="h-px bg-line" />
             <label className="flex flex-col gap-1 text-[15px] text-ink-600">
               So that
-              <input value={result} placeholder="What changed because you did this?" onChange={(e) => setResult(e.target.value)} className="bg-transparent text-[17px] font-semibold text-ink placeholder:font-normal placeholder:text-ink-400 focus:outline-none" />
+              <input dir="auto" value={result} placeholder="What changed because you did this?" onChange={(e) => setResult(e.target.value)} className="bg-transparent text-[17px] font-semibold text-ink placeholder:font-normal placeholder:text-ink-400 focus:outline-none" />
             </label>
+            <PolishBar did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
             <div className="h-px bg-line" />
             <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={`e-${entry.id}`} />
             <p className="text-[13px] text-ink-600">Logged {fmtFull(entry.loggedAt)}. The logged time never changes.</p>

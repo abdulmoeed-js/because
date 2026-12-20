@@ -12,6 +12,7 @@ import { EntryRow } from "@/components/log/entry-row";
 import { Suggestions } from "@/components/log/suggestions";
 import { RolePicker } from "@/components/log/role-picker";
 import { Counters } from "@/components/counters/counters";
+import { PolishBar } from "@/components/polish/polish-bar";
 import { ResultHelper } from "@/components/result-helper/result-helper";
 import { toast } from "sonner";
 import type { Entry } from "@/lib/types";
@@ -103,6 +104,9 @@ export function LogHome() {
               onChange={(e) => setResult(e.target.value)}
             />
             <Suggestions label="Ideas for what changed" items={resultSuggestions} onPick={(s) => { setResult(s); resultRef.current?.focus(); }} />
+            <div onFocus={() => setFocus(null)}>
+              <PolishBar key={formKey} did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
+            </div>
             <div className="pt-1" onFocus={() => setFocus(null)}>
               <ProofEditor key={formKey} value={proof} onChange={setProof} did={did} result={result} idPrefix="new" />
             </div>
