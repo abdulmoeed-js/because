@@ -58,13 +58,13 @@ export function LogHome() {
       <section className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">What did you do?</h1>
-          <span className="rounded-full bg-chip px-3.5 py-2 text-[13px] text-ink-600 tabular">
+          <motion.span key={thisWeek.length} variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
             {thisWeek.length} {thisWeek.length === 1 ? "win" : "wins"} this week
-          </span>
+          </motion.span>
         </div>
 
         <form onSubmit={save} className="flex flex-col gap-4">
-          <Card className="flex flex-col gap-3 transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent)]">
+          <Card className="flex flex-col gap-3 bg-page! shadow-[0_1px_2px_rgba(14,15,12,0.04),0_12px_32px_rgba(75,42,156,0.10)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.14)]">
             <Field
               ref={didRef}
               label="I did"
@@ -119,7 +119,7 @@ export function LogHome() {
             </AnimatePresence>
           </Button>
           <p className="-mt-1 flex items-center justify-center gap-1.5 text-[13px] text-ink-600">
-            <Lock className="size-3.5" strokeWidth={1.75} aria-hidden /> Private to you. Your employer can&apos;t see this.
+            <Lock className="size-3.5 text-accent-strong" strokeWidth={1.75} aria-hidden /> Private to you. Your employer can&apos;t see this.
           </p>
         </form>
         <RolePicker />
@@ -127,7 +127,7 @@ export function LogHome() {
 
       <section aria-labelledby="this-week" className="flex min-w-0 flex-col gap-1">
         <div className="flex items-center justify-between desktop:pt-3">
-          <h2 id="this-week" className="text-[15px] text-ink-600">This week</h2>
+          <h2 id="this-week" className="flex items-center gap-2 text-[15px] font-semibold text-ink"><span className="size-2 rounded-full bg-accent-strong" aria-hidden />This week</h2>
           <AnimatePresence>
             {needsResult > 0 && (
               <motion.span key={needsResult} variants={pop} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.8 }} className="rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning-ink tabular">
@@ -137,8 +137,8 @@ export function LogHome() {
           </AnimatePresence>
         </div>
         {entries.length === 0 ? (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-[var(--radius-action)] border-[1.5px] border-dashed border-ring bg-canvas p-6 text-center">
-            <p className="font-semibold">Your first win goes here.</p>
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
+            <p className="font-semibold text-accent-ink">Your first win goes here.</p>
             <p className="mt-1 text-sm text-ink-600">Small things count. If it changed something for someone, it&apos;s a result.</p>
           </motion.div>
         ) : (
@@ -151,7 +151,7 @@ export function LogHome() {
             {thisWeek.length === 0 && <p className="py-3 text-sm text-ink-600">Nothing yet this week. One line is enough.</p>}
             {earlier.length > 0 && (
               <>
-                <h2 className="mt-6 text-[15px] text-ink-600">Earlier</h2>
+                <h2 className="mt-6 flex items-center gap-2 text-[15px] font-semibold text-ink-600"><span className="size-2 rounded-full bg-accent" aria-hidden />Earlier</h2>
                 <ul className="flex flex-col">
                   <AnimatePresence initial={false}>
                     {earlier.map((e) => <EntryRow key={e.id} entry={e} />)}

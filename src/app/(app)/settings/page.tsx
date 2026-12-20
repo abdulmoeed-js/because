@@ -1,8 +1,13 @@
+import { Settings } from "lucide-react";
+import { ComingSoon } from "@/components/ui/coming-soon";
+
 export default function Page() {
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Settings</h1>
-      <p className="text-ink-600">Coming in slice 1.</p>
-    </div>
+    <ComingSoon
+      title="Settings"
+      icon={<Settings className="size-7" strokeWidth={1.75} aria-hidden />}
+      blurb="Your account, reminders and role, all in one place."
+      points={["Sign in with email or phone", "Pick your reminder day and time", "Change your role suggestions"]}
+    />
   );
 }
