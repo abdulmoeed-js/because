@@ -22,3 +22,8 @@ export const cheer = {
   copied: () => toast("Copied. Paste it anywhere."),
   error: (message = "That didn't save. Try again?") => toast(message),
 };
+
+/** Delete with an Undo button in the toast. */
+export function deletedToast(onUndo: () => void) {
+  toast("Entry deleted.", { action: { label: "Undo", onClick: onUndo }, duration: 6000 });
+}

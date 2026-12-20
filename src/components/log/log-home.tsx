@@ -4,96 +4,165 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, IconRing } from "@/components/ui/card";
-import { Chip, Tag } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 import { Field } from "@/components/ui/field";
 import { Wordmark } from "@/components/shell/app-shell";
+import { EntryRow } from "@/components/log/entry-row";
+import { Suggestions } from "@/components/log/suggestions";
+import { RolePicker } from "@/components/log/role-picker";
+import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
+import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
-import { fadeUp, listStagger } from "@/lib/motion";
-
-type Entry = { id: string; day: string; did: string; result: string; tag?: string };
-
-/** Slice 0 preview of the one-line log, using local state only. Data wiring lands in slice 2. */
-const starter: Entry[] = [
-  { id: "1", day: "Thu", did: "Flagged vendor delay early", result: "Launch date held", tag: "Prevented" },
-  { id: "2", day: "Wed", did: "Ran 3 design reviews", result: "12 this quarter", tag: "How often" },
-];
+import { pop, spring } from "@/lib/motion";
 
 const proofChips = ["Link", "Quote", "Screenshot", "Count"];
 
 export function LogHome() {
+  const entries = useEntries();
+  const role = useRole();
   const [did, setDid] = useState("");
   const [result, setResult] = useState("");
   const [proof, setProof] = useState<string[]>([]);
-  const [entries, setEntries] = useState<Entry[]>(starter);
+  const [focus, setFocus] = useState<"did" | "result" | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
   const didRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLInputElement>(null);
 
-  function save(e: React.FormEvent) {
-    e.preventDefault();
+  // Dates are read only once entries exist (client side), so prerendering stays deterministic.
+  const weekStart = entries.length ? startOfWeek().toISOString() : "";
+  const thisWeek = entries.filter((e) => e.loggedAt >= weekStart);
+  const earlier = entries.filter((e) => e.loggedAt < weekStart).slice(0, 10);
+  const needsResult = entries.filter((e) => !e.result).length;
+
+  const didSuggestions = focus === "did" ? suggestFor(role.did, did) : [];
+  const resultSuggestions = focus === "result" ? suggestFor(role.result, result) : [];
+
+  function save(e?: React.FormEvent) {
+    e?.preventDefault();
     if (!did.trim()) {
       didRef.current?.focus();
       return;
     }
-    const day = new Date().toLocaleDateString("en", { weekday: "short" });
-    setEntries((list) => [
-      { id: crypto.randomUUID(), day, did: did.trim(), result: result.trim() || "Needs a result", tag: proof[0] },
-      ...list,
-    ]);
+    entryStore.add({ did, result, proofHints: proof });
     cheer.saved(Boolean(result.trim()));
     setDid("");
     setResult("");
     setProof([]);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 1200);
     didRef.current?.focus();
   }
 
   return (
-    <div className="grid gap-8 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desktop:gap-12">
-      <section className="flex flex-col gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desktop:gap-12">
+      <section className="flex min-w-0 flex-col gap-4">
         <div className="flex items-center justify-between tablet:hidden">
           <Wordmark />
-          <span className="rounded-full bg-chip px-3.5 py-2 text-[13px] text-ink-600 tabular">{entries.length} wins this week</span>
+          <span className="rounded-full bg-chip px-3.5 py-2 text-[13px] text-ink-600 tabular">
+            {thisWeek.length} {thisWeek.length === 1 ? "win" : "wins"} this week
+          </span>
         </div>
         <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">What did you do?</h1>
 
         <form onSubmit={save} className="flex flex-col gap-4">
-          <Card className="flex flex-col gap-3">
-            <Field ref={didRef} label="I did" placeholder="Rebuilt the intake form" value={did} onChange={(e) => setDid(e.target.value)} />
+          <Card className="flex flex-col gap-3 transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent)]">
+            <Field
+              ref={didRef}
+              label="I did"
+              placeholder="Rebuilt the intake form"
+              value={did}
+              autoComplete="off"
+              enterKeyHint="next"
+              onFocus={() => setFocus("did")}
+              onChange={(e) => setDid(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  resultRef.current?.focus();
+                }
+              }}
+            />
+            <Suggestions label="Ideas for what you did" items={didSuggestions} onPick={(s) => { setDid(s); didRef.current?.focus(); }} />
             <div className="h-px bg-line" />
-            <Field label="So that" placeholder="Sales could launch two weeks early" value={result} onChange={(e) => setResult(e.target.value)} />
+            <Field
+              ref={resultRef}
+              label="So that"
+              placeholder="Sales could launch two weeks early"
+              value={result}
+              autoComplete="off"
+              enterKeyHint="done"
+              onFocus={() => setFocus("result")}
+              onChange={(e) => setResult(e.target.value)}
+            />
+            <Suggestions label="Ideas for what changed" items={resultSuggestions} onPick={(s) => { setResult(s); resultRef.current?.focus(); }} />
             <div className="flex flex-wrap gap-2 pt-1" role="group" aria-label="Add proof">
               {proofChips.map((c) => {
                 const on = proof.includes(c);
                 return (
-                  <Chip key={c} selected={on} onClick={() => setProof((p) => (on ? p.filter((x) => x !== c) : [...p, c]))}>
+                  <Chip key={c} selected={on} onFocus={() => setFocus(null)} onClick={() => setProof((p) => (on ? p.filter((x) => x !== c) : [...p, c]))}>
                     {on ? <Check className="size-4" strokeWidth={1.75} aria-hidden /> : "+"} {c}
                   </Chip>
                 );
               })}
             </div>
           </Card>
-          <Button type="submit" size="lg">Save win</Button>
+          <Button type="submit" size="lg" onFocus={() => setFocus(null)} className="relative overflow-hidden">
+            <AnimatePresence mode="wait" initial={false}>
+              {justSaved ? (
+                <motion.span key="ok" variants={pop} initial="hidden" animate="show" exit={{ opacity: 0 }} className="flex items-center gap-2">
+                  <Check className="size-5" strokeWidth={2} aria-hidden /> Saved
+                </motion.span>
+              ) : (
+                <motion.span key="save" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+                  Save win
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </Button>
           <p className="-mt-1 flex items-center justify-center gap-1.5 text-[13px] text-ink-600">
             <Lock className="size-3.5" strokeWidth={1.75} aria-hidden /> Private to you. Your employer can&apos;t see this.
           </p>
         </form>
+        <RolePicker />
       </section>
 
-      <section aria-labelledby="this-week" className="flex flex-col gap-1">
-        <h2 id="this-week" className="text-[15px] text-ink-600 desktop:pt-14">This week</h2>
-        <motion.ul variants={listStagger} initial="hidden" animate="show" className="flex flex-col">
-          <AnimatePresence initial={false}>
-            {entries.map((e) => (
-              <motion.li key={e.id} layout variants={fadeUp} initial="hidden" animate="show" exit="exit" className="flex min-h-[68px] items-center gap-3">
-                <IconRing>{e.day}</IconRing>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate font-semibold">{e.did}</span>
-                  <span className={e.result === "Needs a result" ? "text-sm text-warning-ink" : "text-sm text-ink-600"}>{e.result}</span>
-                </div>
-                {e.tag && <Tag>{e.tag}</Tag>}
-              </motion.li>
-            ))}
+      <section aria-labelledby="this-week" className="flex min-w-0 flex-col gap-1">
+        <div className="flex items-center justify-between desktop:pt-14">
+          <h2 id="this-week" className="text-[15px] text-ink-600">This week</h2>
+          <AnimatePresence>
+            {needsResult > 0 && (
+              <motion.span key={needsResult} variants={pop} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.8 }} className="rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning-ink tabular">
+                {needsResult} need a result
+              </motion.span>
+            )}
           </AnimatePresence>
-        </motion.ul>
+        </div>
+        {entries.length === 0 ? (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-[var(--radius-action)] border-[1.5px] border-dashed border-ring bg-canvas p-6 text-center">
+            <p className="font-semibold">Your first win goes here.</p>
+            <p className="mt-1 text-sm text-ink-600">Small things count. If it changed something for someone, it&apos;s a result.</p>
+          </motion.div>
+        ) : (
+          <>
+            <ul className="flex flex-col">
+              <AnimatePresence initial={false}>
+                {thisWeek.map((e) => <EntryRow key={e.id} entry={e} />)}
+              </AnimatePresence>
+            </ul>
+            {thisWeek.length === 0 && <p className="py-3 text-sm text-ink-600">Nothing yet this week. One line is enough.</p>}
+            {earlier.length > 0 && (
+              <>
+                <h2 className="mt-6 text-[15px] text-ink-600">Earlier</h2>
+                <ul className="flex flex-col">
+                  <AnimatePresence initial={false}>
+                    {earlier.map((e) => <EntryRow key={e.id} entry={e} />)}
+                  </AnimatePresence>
+                </ul>
+              </>
+            )}
+          </>
+        )}
       </section>
     </div>
   );
