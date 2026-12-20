@@ -18,9 +18,9 @@ const prefs = localValue<UpdatePrefs>("because.update.v1", { manager: "", format
 export const useUpdatePrefs = () => useSyncExternalStore(prefs.subscribe, prefs.get, () => prefs.fallback);
 export const setUpdatePrefs = (p: UpdatePrefs) => prefs.set(p);
 
-/** Default picks: the top win first, then wins with a result, newest first. */
+/** Default picks: the top win first, then wins with a result, newest first. Confidential wins are never picked by default. */
 export function defaultPicks(week: Entry[], topId?: string) {
-  const ordered = [...week].sort((a, b) => Number(b.id === topId) - Number(a.id === topId) || Number(Boolean(b.result)) - Number(Boolean(a.result)));
+  const ordered = week.filter((e) => !e.confidential).sort((a, b) => Number(b.id === topId) - Number(a.id === topId) || Number(Boolean(b.result)) - Number(Boolean(a.result)));
   return ordered.slice(0, MAX_WINS).map((e) => e.id);
 }
 

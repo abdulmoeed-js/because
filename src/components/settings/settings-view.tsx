@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { BadgeCheck, ChevronRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { Award, BadgeCheck, ChevronRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { Card } from "@/components/ui/card";
@@ -14,18 +14,15 @@ import { DataCard } from "@/components/settings/data-card";
 import { AccountCard } from "@/components/settings/account-card";
 import { RolesCard } from "@/components/settings/roles-card";
 import { useEntries } from "@/lib/entry-store";
-import { localValue } from "@/lib/local-value";
-import { track } from "@/lib/analytics";
+import { markProInterest, useProInterest } from "@/lib/pro-interest";
 import { fadeUp, spring } from "@/lib/motion";
 
-const proInterest = localValue<boolean>("because.pro-interest.v1", false);
-
 const FREE = ["One-line log, proof and counters", "Backup to your account", "Friday recap and weekly update", "Email and push reminders", "10 AI English fixes a week", "Up to 3 roles", "Board, calendar and saved views", "Markdown, CSV and PDF export"];
-const PRO = ["Everything in Free", "SMS and WhatsApp reminders", "Unlimited AI with a stronger model", "Review pack for appraisal season", "Sign in with your phone number"];
+const PRO = ["Review pack for appraisal season", "Job search pack: CV bullets and interview stories", "Unlimited AI with a stronger model", "Everything in Free", "Extras: SMS and WhatsApp reminders, phone sign-in"];
 
 export function SettingsView() {
   const entries = useEntries();
-  const interested = useSyncExternalStore(proInterest.subscribe, proInterest.get, () => false);
+  const interested = useProInterest();
 
   return (
     <div className="flex flex-col gap-6">
@@ -53,10 +50,13 @@ export function SettingsView() {
                   type="button"
                   variant="dark"
                   disabled={interested}
-                  onClick={() => { proInterest.set(true); track("pro_interest"); toast("Thanks! You'll be first to know when Pro opens."); }}
+                  onClick={() => { markProInterest("plan"); toast("Thanks! You'll be first to know when Pro opens."); }}
                 >
                   {interested ? <><BadgeCheck className="size-4" aria-hidden /> You&apos;re on the list</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
                 </Button>
+                <Link href="/review-pack" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-ink">
+                  <Award className="size-4" strokeWidth={1.75} aria-hidden /> See a Review pack preview
+                </Link>
                 <span className="text-[13px] font-medium">About $6 a month or $48 a year.</span>
               </div>
             </Card>

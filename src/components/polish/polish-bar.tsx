@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -133,6 +135,12 @@ export function PolishBar({ did, result, onApply, className, children }: Polishe
                 <Button type="button" className="h-10 px-4 text-[15px]" onClick={apply}>Use this</Button>
                 <Button type="button" variant="ghost" className="h-10 px-4 text-[15px]" onClick={() => setSuggestion(null)}>Keep mine</Button>
               </div>
+              {suggestion.source === "ai" && (
+                <p className="text-[13px] leading-snug text-accent-ink/80">
+                  Written by AI (Claude, by Anthropic). Only these two lines and your role were sent. They aren&apos;t stored by us or used to train AI.{" "}
+                  <Link href="/privacy#ai" className="font-semibold text-accent-strong underline underline-offset-2">How it works</Link>
+                </p>
+              )}
             </div>
           </motion.div>
         )}

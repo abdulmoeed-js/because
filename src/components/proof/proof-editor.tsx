@@ -253,7 +253,7 @@ function ScreenshotInput({ id, proof, onChange }: { id: string; proof: Proof; on
     try {
       const blob = await compressImage(file);
       onChange({ imageId: await imageStore.put(blob) });
-      toast("Screenshot added. It stays on this device.");
+      toast("Screenshot added. It stays on this device and is never backed up or sent to the AI.");
     } catch {
       toast("Couldn't read that image. Try another one?");
     } finally {
@@ -263,9 +263,12 @@ function ScreenshotInput({ id, proof, onChange }: { id: string; proof: Proof; on
 
   return (
     <>
-      <p className="flex items-start gap-1.5 text-[13px] text-warning-ink">
-        <EyeOff className="mt-0.5 size-3.5 flex-none" strokeWidth={1.75} aria-hidden /> Hide client names and private details before you add it.
-      </p>
+      <div role="note" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-[13px] leading-snug text-warning-ink">
+        <EyeOff className="mt-0.5 size-4 flex-none" strokeWidth={1.75} aria-hidden />
+        <span>
+          <b>Check before you add it.</b> Screenshots can show client names, customer data or internal numbers, and your employer may not allow copies outside work tools. Crop or blur private details. If it&apos;s sensitive, describe it in words and turn on <b>Keep it confidential</b> below instead.
+        </span>
+      </div>
       <input ref={ref} id={id} type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} aria-label="Choose a screenshot" />
       {url ? (
         <div className="flex items-center gap-3">

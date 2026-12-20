@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
 import { UpdateComposer } from "@/components/update/update-composer";
+import { defaultPicks, draftText, useUpdatePrefs } from "@/lib/weekly-update";
 import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
 import { countSince, useCounters } from "@/lib/counter-store";
 import { DAYS, canSkip, recapStore, streak, useRecaps, useReminder, weekKey, weekRange } from "@/lib/recap-store";
@@ -39,6 +40,7 @@ export function RecapFlow() {
   const [top, setTop] = useState<string | undefined>();
   const [celebrate, setCelebrate] = useState(false);
   const [composing, setComposing] = useState(false);
+  const prefs = useUpdatePrefs();
 
   if (!now) return <PageSkeleton />;
 
@@ -50,7 +52,6 @@ export function RecapFlow() {
   const ticks = counters.map((c) => ({ label: c.label, n: countSince(c, since) })).filter((c) => c.n > 0);
   const rec = recaps[weekKey(today)];
   const run = streak(recaps, today);
-  const topEntry = week.find((e) => e.id === (rec?.topId ?? top));
 
   function finish() {
     recapStore.done(top);
@@ -68,10 +69,13 @@ export function RecapFlow() {
     toast("Week skipped. Your streak is safe. See you next week.");
   }
 
-  function copyWeek() {
-    const lines = [`My week (${weekRange(today)})`, ...week.map((e) => `• ${becauseSentence(e)}`)];
-    if (ticks.length) lines.push("", ...ticks.map((t) => `• ${t.label}: ${t.n}`));
-    navigator.clipboard?.writeText(lines.join("\n")).then(cheer.copied, () => toast("Couldn't copy. Try again?"));
+  const counts = ticks.map((t) => `${t.n} ${t.label.toLowerCase()}`);
+  const picks = defaultPicks(week, rec?.topId ?? top);
+  const updateText = draftText({ ...prefs, wins: week.filter((e) => picks.includes(e.id)).sort((a, b) => picks.indexOf(a.id) - picks.indexOf(b.id)), counts, next: "", blockers: "", range: weekRange(today) });
+
+  function copyUpdate() {
+    track("update_copied", { format: prefs.format, wins: picks.length, via: "recap" });
+    navigator.clipboard?.writeText(updateText).then(cheer.copied, () => toast("Couldn't copy. Try again?"));
   }
 
   return (
@@ -84,7 +88,7 @@ export function RecapFlow() {
             <span>{weekRange(today)}</span>
             <span aria-hidden>·</span>
             {run ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><AnimatedNumber value={run} />-week streak</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><span><AnimatedNumber value={run} />-week streak</span></span>
             ) : (
               <span>Finish this recap to start a streak.</span>
             )}
@@ -104,18 +108,18 @@ export function RecapFlow() {
                   <p className="relative text-[22px] font-bold leading-tight">
                     <AnimatedNumber value={week.length} /> {week.length === 1 ? "win" : "wins"} on your record this week.
                   </p>
-                  {topEntry && (
-                    <div className="relative rounded-[18px] bg-page/80 p-4">
-                      <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong"><Star className="size-3.5" fill="currentColor" aria-hidden /> Top win</p>
-                      <p className="mt-1 text-[17px] font-semibold text-ink">{becauseSentence(topEntry)}</p>
+                  {week.length > 0 && (
+                    <div className="relative flex flex-col gap-2 rounded-[18px] bg-page/90 p-4 text-ink">
+                      <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong"><Send className="size-3.5" strokeWidth={2} aria-hidden /> Your weekly update is ready</p>
+                      <pre className="max-h-64 overflow-auto whitespace-pre-wrap font-sans text-[15px] leading-relaxed" aria-label="Weekly update draft">{updateText}</pre>
                     </div>
                   )}
                   <div className="relative flex flex-wrap gap-2">
-                    <Button type="button" variant="dark" onClick={() => setComposing(true)} disabled={!week.length}>
-                      <Send className="size-4" strokeWidth={1.75} aria-hidden /> Write my weekly update
+                    <Button type="button" variant="dark" onClick={copyUpdate} disabled={!week.length}>
+                      <ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> Copy update
                     </Button>
-                    <Button type="button" variant="secondary" className="bg-page/80!" onClick={copyWeek} disabled={!week.length}>
-                      <ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> Copy my week
+                    <Button type="button" variant="secondary" className="bg-page/80!" onClick={() => setComposing(true)} disabled={!week.length}>
+                      <Send className="size-4" strokeWidth={1.75} aria-hidden /> Edit and send
                     </Button>
                     <Button type="button" variant="ghost" className="text-accent-ink hover:bg-accent-soft/60" onClick={() => { recapStore.reopen(); setStep(0); }}>
                       Redo recap
@@ -174,7 +178,7 @@ export function RecapFlow() {
       </div>
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
       <AnimatePresence>
-        {composing && <UpdateComposer key="wu" week={week} counts={ticks.map((t) => `${t.n} ${t.label.toLowerCase()}`)} range={weekRange(today)} topId={rec?.topId} onClose={() => setComposing(false)} />}
+        {composing && <UpdateComposer key="wu" week={week} counts={counts} range={weekRange(today)} topId={rec?.topId} onClose={() => setComposing(false)} />}
       </AnimatePresence>
     </div>
   );

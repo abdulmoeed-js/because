@@ -4,8 +4,9 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, CalendarDays, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
+import { Award, Bookmark, CalendarDays, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
 import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
 import { toast } from "sonner";
@@ -252,6 +253,9 @@ export function HistoryView() {
           <ExportButton icon={<FileText className="size-4" strokeWidth={1.75} aria-hidden />} label="Markdown" disabled={!shown.length} onClick={() => exportAs("md")} />
           <ExportButton icon={<FileSpreadsheet className="size-4" strokeWidth={1.75} aria-hidden />} label="CSV" disabled={!shown.length} onClick={() => exportAs("csv")} />
           <ExportButton icon={<FileDown className="size-4" strokeWidth={1.75} aria-hidden />} label="PDF" disabled={!shown.length} onClick={() => exportAs("pdf")} />
+          <Link href="/review-pack" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent-strong px-4 text-[14px] font-semibold text-white transition-shadow hover:shadow-[0_8px_20px_rgba(75,42,156,0.28)]">
+            <Award className="size-4" strokeWidth={1.75} aria-hidden /> Review pack
+          </Link>
         </div>
       </div>
 

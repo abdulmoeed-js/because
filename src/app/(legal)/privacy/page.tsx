@@ -15,6 +15,7 @@ export default function Page() {
           <li>Your record is yours. Your employer can&apos;t see it, and we never contact them.</li>
           <li>Without an account, your entries stay in this browser on this device and we don&apos;t have a copy. If you sign in, we keep a private backup so you don&apos;t lose it.</li>
           <li>We don&apos;t sell your data, show ads, or use your entries to train AI.</li>
+          <li>AI is only used when you tap &quot;Fix my English&quot;. Then your two lines go to Anthropic (the maker of Claude) to be rewritten, and nothing else does.</li>
           <li>You can download or delete everything at any time.</li>
         </ul>
       </div>
@@ -25,10 +26,18 @@ export default function Page() {
       <h2>What we collect</h2>
       <h3>Your entries and settings</h3>
       <p>Entries, results, proof (links, quotes, counts, screenshots), counters, recaps, reminder choices, saved views and your role are stored in your browser&apos;s local storage and IndexedDB on your device. If you don&apos;t sign in, they are not sent to our servers, and clearing your browser data or using &quot;Delete everything on this device&quot; removes them for good.</p>
-      <p>Quotes keep the speaker&apos;s role only (for example &quot;Manager&quot;), never their name. Confidential mode keeps only your one-line summary.</p>
+      <p><strong>Other people in your record.</strong> Quotes keep only the speaker&apos;s role (for example &quot;Manager&quot; or &quot;Client&quot;). There is no field for their name, and we ask you not to type names into the quote. Confidential mode keeps only your one-line summary, counts and context.</p>
+      <p><strong>Screenshots</strong> stay on the device where you added them. They are never uploaded, backed up or sent to the AI. Crop or blur client names and private details before you add one.</p>
 
-      <h3>When you use &quot;Fix my English&quot;</h3>
-      <p>When you tap it, the two lines you wrote (&quot;I did&quot; and &quot;So that&quot;) and your chosen role are sent to our server and then to Anthropic&apos;s Claude API to rewrite them. Nothing else is sent. We don&apos;t store the text. We log only the number of tokens used, to keep costs in check. Anthropic processes the text as our service provider and, under its commercial terms, does not use API data to train its models. If you don&apos;t tap the button, nothing leaves your device.</p>
+      <h3 id="ai">When you use &quot;Fix my English&quot; (AI)</h3>
+      <p>&quot;Fix my English&quot; is the only AI feature in Because, and it only runs when you tap it. When you do, the two lines you wrote (&quot;I did&quot; and &quot;So that&quot;) and your chosen role are sent to our server and then to Anthropic&apos;s Claude API to rewrite them. Nothing else is sent: no proof, quotes, screenshots, names or account details. The suggestion is labelled as written by AI, and it is only saved if you tap &quot;Use this&quot;.</p>
+      <ul>
+        <li>We don&apos;t store the text. We log only the number of tokens used, to keep costs in check.</li>
+        <li>Anthropic processes the text as our service provider. Under its commercial terms it does not use API inputs or outputs to train its models.</li>
+        <li>Anthropic deletes API inputs and outputs within 30 days, unless it must keep them longer by law or to enforce its usage policy.</li>
+        <li>The AI never scores you, ranks you or makes decisions about you.</li>
+      </ul>
+      <p>If you don&apos;t tap the button, nothing you write leaves your device (unless you turn on backup, below).</p>
 
       <h3>Usage analytics</h3>
       <p>We use Vercel Web Analytics, which does not use cookies and does not identify you. We record page views and a small set of events, such as &quot;entry saved&quot;, &quot;recap done&quot; or &quot;export&quot;, with simple counts and yes/no flags. We never record what you wrote.</p>
@@ -55,10 +64,10 @@ export default function Page() {
 
       <h3>Service providers</h3>
       <ul>
-        <li><strong>Supabase</strong> stores accounts and backups, in the EU (Frankfurt, Germany).</li>
-        <li><strong>Resend</strong> sends sign-in codes and reminder emails.</li>
-        <li><strong>Vercel</strong> hosts the app.</li>
-        <li><strong>Anthropic</strong> rewrites text only when you tap &quot;Fix my English&quot;.</li>
+        <li><strong>Supabase</strong> (database and sign-in) stores accounts and backups in the EU (Frankfurt, Germany).</li>
+        <li><strong>Vercel</strong> (hosting and cookie-free analytics) runs the app and keeps short-lived technical logs.</li>
+        <li><strong>Resend</strong> (email) sends sign-in codes and reminder emails. Reminders never contain what you wrote.</li>
+        <li><strong>Anthropic</strong> (AI) rewrites your two lines only when you tap &quot;Fix my English&quot;. Not used for training; deleted within 30 days.</li>
         <li><strong>Google</strong> signs you in only if you choose &quot;Continue with Google&quot;.</li>
       </ul>
       <p>They process data on our instructions, under data processing terms. Some of them may process data outside your country; where that happens, they use standard safeguards such as the EU Standard Contractual Clauses.</p>
