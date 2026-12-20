@@ -34,7 +34,6 @@ export function RolesCard() {
         <div className="min-w-0 flex-1">
           <h2 className="flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
             Your roles
-            <span className="rounded-full bg-accent-ink px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.04em] text-accent">Pro · free for now</span>
           </h2>
           <p className="text-[13px] text-ink-600">A day job, a side project, a volunteer role. Each has its own ideas, and you can filter and export by role.</p>
         </div>
