@@ -1,8 +1,13 @@
+import { FileText } from "lucide-react";
+import { ComingSoon } from "@/components/ui/coming-soon";
+
 export default function Page() {
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">History</h1>
-      <p className="text-ink-600">Coming in slice 8.</p>
-    </div>
+    <ComingSoon
+      title="History"
+      icon={<FileText className="size-7" strokeWidth={1.75} aria-hidden />}
+      blurb="Every win you've logged, ready for your review."
+      points={["Filter by date, proof and project", "Search what you did", "Export just what you filtered"]}
+    />
   );
 }

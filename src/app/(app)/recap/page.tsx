@@ -1,8 +1,13 @@
+import { CalendarDays } from "lucide-react";
+import { ComingSoon } from "@/components/ui/coming-soon";
+
 export default function Page() {
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Friday recap</h1>
-      <p className="text-ink-600">Coming in slice 7.</p>
-    </div>
+    <ComingSoon
+      title="Friday recap"
+      icon={<CalendarDays className="size-7" strokeWidth={1.75} aria-hidden />}
+      blurb="Two minutes every Friday to turn the week into proof."
+      points={["Your week's wins in one view", "Fill in missing results fast", "A reminder at the time you pick"]}
+    />
   );
 }

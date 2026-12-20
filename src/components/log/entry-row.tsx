@@ -77,10 +77,10 @@ export function EntryRow({ entry }: { entry: Entry }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             whileTap={{ scale: 0.99 }}
-            className="group flex min-h-[68px] w-full items-center gap-3 rounded-2xl py-2 text-left"
+            className="group -mx-2 flex min-h-[68px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-accent-soft/50"
             aria-label={`Edit: ${entry.did}`}
           >
-            <IconRing>
+            <IconRing className={needsResult ? "bg-warning-soft text-warning-ink" : undefined}>
               <time dateTime={entry.loggedAt} title={fmtFull(entry.loggedAt)}>{fmtDay(entry.loggedAt)}</time>
             </IconRing>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -96,7 +96,7 @@ export function EntryRow({ entry }: { entry: Entry }) {
               {entry.updatedAt ? " · edited" : ""}
             </span>
             {entry.proofHints[0] && <Tag>{entry.proofHints[0]}</Tag>}
-            <Pencil className="size-4 flex-none text-ink-400 opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={1.75} aria-hidden />
+            <Pencil className="size-4 flex-none opacity-0 transition-opacity text-accent-strong group-hover:opacity-100" strokeWidth={1.75} aria-hidden />
           </motion.button>
         )}
       </AnimatePresence>

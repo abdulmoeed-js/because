@@ -36,7 +36,7 @@ export function Suggestions({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0, transition: { ...spring, delay: i * 0.03 } }}
                 whileTap={{ scale: 0.94 }}
-                className="min-h-9 flex-none whitespace-nowrap rounded-full bg-page px-3.5 text-sm text-ink-600 hover:bg-pressed"
+                className="min-h-9 flex-none whitespace-nowrap rounded-full bg-accent-soft px-3.5 text-sm font-medium text-accent-ink hover:bg-accent"
               >
                 {s.trim()}
                 {s.endsWith(" ") ? "…" : ""}
