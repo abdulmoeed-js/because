@@ -4,7 +4,7 @@ import { toast } from "sonner";
 const saved = [
   "Saved. Future you says thanks.",
   "On the record.",
-  "Win logged. Nice work.",
+  "Added to your record. Nice work.",
   "That counts. Saved.",
 ];
 const needsResult = [

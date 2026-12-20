@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/field";
 import { EntryRow } from "@/components/log/entry-row";
 import { Suggestions } from "@/components/log/suggestions";
 import { RolePicker } from "@/components/log/role-picker";
+import { Counters } from "@/components/counters/counters";
 import { ResultHelper } from "@/components/result-helper/result-helper";
 import { toast } from "sonner";
 import type { Entry } from "@/lib/types";
@@ -65,7 +66,7 @@ export function LogHome() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desktop:gap-12">
       <section className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">What did you do?</h1>
+          <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Because I…</h1>
           <motion.span key={thisWeek.length} variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
             {thisWeek.length} {thisWeek.length === 1 ? "win" : "wins"} this week
           </motion.span>
@@ -114,7 +115,7 @@ export function LogHome() {
                 </motion.span>
               ) : (
                 <motion.span key="save" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
-                  Save win
+                  Add to my record
                 </motion.span>
               )}
             </AnimatePresence>
@@ -124,6 +125,9 @@ export function LogHome() {
           </p>
         </form>
         <RolePicker />
+        <div className="pt-2">
+          <Counters />
+        </div>
       </section>
 
       <section aria-labelledby="this-week" className="flex min-w-0 flex-col gap-1">
