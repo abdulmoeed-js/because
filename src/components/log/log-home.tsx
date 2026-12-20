@@ -3,9 +3,10 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Lock } from "lucide-react";
+import { ProofEditor } from "@/components/proof/proof-editor";
+import { emptyDraft, finalizeDraft } from "@/lib/proof";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Chip } from "@/components/ui/chip";
 import { Field } from "@/components/ui/field";
 import { EntryRow } from "@/components/log/entry-row";
 import { Suggestions } from "@/components/log/suggestions";
@@ -15,16 +16,15 @@ import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
 import { pop, spring } from "@/lib/motion";
 
-const proofChips = ["Link", "Quote", "Screenshot", "Count"];
-
 export function LogHome() {
   const entries = useEntries();
   const role = useRole();
   const [did, setDid] = useState("");
   const [result, setResult] = useState("");
-  const [proof, setProof] = useState<string[]>([]);
+  const [proof, setProof] = useState(emptyDraft);
   const [focus, setFocus] = useState<"did" | "result" | null>(null);
   const [justSaved, setJustSaved] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const didRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLInputElement>(null);
 
@@ -43,11 +43,14 @@ export function LogHome() {
       didRef.current?.focus();
       return;
     }
-    entryStore.add({ did, result, proofHints: proof });
-    cheer.saved(Boolean(result.trim()));
+    const fin = finalizeDraft(proof);
+    entryStore.add({ did, result, ...fin });
+    if (fin.proofs.length) cheer.proofAdded();
+    else cheer.saved(Boolean(result.trim()));
     setDid("");
     setResult("");
-    setProof([]);
+    setProof(emptyDraft());
+    setFormKey((k) => k + 1);
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 1200);
     didRef.current?.focus();
@@ -94,15 +97,8 @@ export function LogHome() {
               onChange={(e) => setResult(e.target.value)}
             />
             <Suggestions label="Ideas for what changed" items={resultSuggestions} onPick={(s) => { setResult(s); resultRef.current?.focus(); }} />
-            <div className="flex flex-wrap gap-2 pt-1" role="group" aria-label="Add proof">
-              {proofChips.map((c) => {
-                const on = proof.includes(c);
-                return (
-                  <Chip key={c} selected={on} onFocus={() => setFocus(null)} onClick={() => setProof((p) => (on ? p.filter((x) => x !== c) : [...p, c]))}>
-                    {on ? <Check className="size-4" strokeWidth={1.75} aria-hidden /> : "+"} {c}
-                  </Chip>
-                );
-              })}
+            <div className="pt-1" onFocus={() => setFocus(null)}>
+              <ProofEditor key={formKey} value={proof} onChange={setProof} did={did} result={result} idPrefix="new" />
             </div>
           </Card>
           <Button type="submit" size="lg" onFocus={() => setFocus(null)} className="relative overflow-hidden">

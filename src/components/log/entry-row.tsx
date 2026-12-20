@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Camera, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Trash2 } from "lucide-react";
+import { ProofEditor } from "@/components/proof/proof-editor";
+import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
+import { proofTypeLabel } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { IconRing } from "@/components/ui/card";
 import { Tag } from "@/components/ui/chip";
@@ -19,13 +22,18 @@ export function EntryRow({ entry }: { entry: Entry }) {
   const [editing, setEditing] = useState(false);
   const [did, setDid] = useState(entry.did);
   const [result, setResult] = useState(entry.result);
+  const draftOf = (): ProofDraft => ({ proofs: entry.proofs ?? [], context: entry.context ?? {}, confidential: Boolean(entry.confidential), proofType: entry.proofType });
+  const [proof, setProof] = useState<ProofDraft>(draftOf);
   const needsResult = !entry.result;
 
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!did.trim()) return;
     const addedResult = needsResult && result.trim();
-    entryStore.update(entry.id, { did, result });
+    const hadProof = Boolean(entry.proofs?.length);
+    const fin = finalizeDraft(proof);
+    entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined });
+    if (!hadProof && fin.proofs.length && !addedResult) cheer.proofAdded();
     setEditing(false);
     if (addedResult) cheer.resultAdded();
   }
@@ -56,13 +64,15 @@ export function EntryRow({ entry }: { entry: Entry }) {
               So that
               <input value={result} placeholder="What changed because you did this?" onChange={(e) => setResult(e.target.value)} className="bg-transparent text-[17px] font-semibold text-ink placeholder:font-normal placeholder:text-ink-400 focus:outline-none" />
             </label>
+            <div className="h-px bg-line" />
+            <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={`e-${entry.id}`} />
             <p className="text-[13px] text-ink-600">Logged {fmtFull(entry.loggedAt)}. The logged time never changes.</p>
             <div className="flex gap-2">
               <Button type="button" variant="ghost" className="text-danger" onClick={remove}>
                 <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
               </Button>
               <span className="flex-1" />
-              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setDid(entry.did); setResult(entry.result); }}>
+              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setDid(entry.did); setResult(entry.result); setProof(draftOf()); }}>
                 Cancel
               </Button>
               <Button type="submit">Save</Button>
@@ -90,16 +100,42 @@ export function EntryRow({ entry }: { entry: Entry }) {
               ) : (
                 <span className="truncate text-sm text-ink-600">{entry.result}</span>
               )}
+              <ProofSummary entry={entry} />
             </span>
             <span className="hidden text-xs text-ink-600 tabular tablet:inline">
               {fmtTime(entry.loggedAt)}
               {entry.updatedAt ? " · edited" : ""}
             </span>
-            {entry.proofHints[0] && <Tag>{entry.proofHints[0]}</Tag>}
+            {entry.proofType ? <Tag className="hidden tablet:inline">{proofTypeLabel[entry.proofType]}</Tag> : entry.proofHints[0] && !entry.proofs ? <Tag>{entry.proofHints[0]}</Tag> : null}
             <Pencil className="size-4 flex-none opacity-0 transition-opacity text-accent-strong group-hover:opacity-100" strokeWidth={1.75} aria-hidden />
           </motion.button>
         )}
       </AnimatePresence>
     </motion.li>
+  );
+}
+
+/** Small row of proof markers under an entry. */
+export function ProofSummary({ entry }: { entry: Entry }) {
+  const items: { key: string; icon: typeof Link2; text: string }[] = [];
+  for (const p of entry.proofs ?? []) {
+    if (p.kind === "link" && p.url) items.push({ key: p.id, icon: Link2, text: hostOf(p.url) });
+    if (p.kind === "quote") items.push({ key: p.id, icon: Quote, text: p.speakerRole ? `${p.speakerRole} said` : "Quote" });
+    if (p.kind === "screenshot") items.push({ key: p.id, icon: Camera, text: "Screenshot" });
+    if (p.kind === "count") items.push({ key: p.id, icon: Hash, text: `${p.count}${p.unit ? ` ${p.unit}` : ""}` });
+  }
+  if (entry.context?.where || entry.context?.seenBy?.length) {
+    items.push({ key: "ctx", icon: MapPin, text: [entry.context.where, entry.context.seenBy?.length ? `seen by ${entry.context.seenBy.join(", ").toLowerCase()}` : ""].filter(Boolean).join(" · ") });
+  }
+  if (entry.confidential) items.push({ key: "conf", icon: EyeOff, text: "Confidential" });
+  if (!items.length) return null;
+  return (
+    <span className="mt-1 flex flex-wrap gap-1.5">
+      {items.map(({ key, icon: Icon, text }) => (
+        <span key={key} className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-ink">
+          <Icon className="size-3 flex-none" strokeWidth={2} aria-hidden /> <span className="truncate">{text}</span>
+        </span>
+      ))}
+    </span>
   );
 }

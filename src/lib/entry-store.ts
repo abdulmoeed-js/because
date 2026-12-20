@@ -9,8 +9,8 @@ import type { Entry } from "./types";
  */
 export interface EntryStore {
   list(): Entry[];
-  add(input: Pick<Entry, "did" | "result" | "proofHints"> & { slot?: Entry["slot"] }): Entry;
-  update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType">>): void;
+  add(input: Pick<Entry, "did" | "result" | "proofHints"> & Partial<Pick<Entry, "slot" | "proofs" | "context" | "confidential" | "proofType">>): Entry;
+  update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType" | "proofs" | "context" | "confidential">>): void;
   remove(id: string): Entry | undefined;
   restore(entry: Entry): void;
   subscribe(listener: () => void): () => void;
@@ -58,6 +58,10 @@ function createLocalStore(): EntryStore {
         proofHints: input.proofHints,
         loggedAt: new Date().toISOString(),
         ...(input.slot ? { slot: input.slot } : {}),
+        ...(input.proofs?.length ? { proofs: input.proofs } : {}),
+        ...(input.context && (input.context.where || input.context.seenBy?.length) ? { context: input.context } : {}),
+        ...(input.confidential ? { confidential: true } : {}),
+        ...(input.proofType ? { proofType: input.proofType } : {}),
       };
       write([entry, ...read()]);
       return entry;
