@@ -14,6 +14,8 @@ import { RolePicker } from "@/components/log/role-picker";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { NEW_ENTRY_EVENT } from "@/components/shell/app-shell";
+import { SplitBar } from "@/components/today/split-bar";
+import { splitWins } from "@/lib/split";
 import { emptyDraft, finalizeDraft } from "@/lib/proof";
 import { entryStore } from "@/lib/entry-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
@@ -38,7 +40,7 @@ function useWide() {
  * One-line quick capture. Shows only "I did" until you start; then opens "So that",
  * Fix my English, proof and role ideas. Enter in "I did" moves on; the button saves.
  */
-export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry) => void }) {
+export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => void }) {
   const role = useRole();
   const [did, setDid] = useState("");
   const [result, setResult] = useState("");
@@ -47,6 +49,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry) => void 
   const [showProof, setShowProof] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [keepOne, setKeepOne] = useState("");
   const didRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLFormElement>(null);
@@ -69,6 +72,26 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry) => void 
     return () => window.removeEventListener(NEW_ENTRY_EVENT, go);
   }, []);
 
+  const parts = did && did !== keepOne ? splitWins(did) : [];
+
+  function reset() {
+    setDid("");
+    setResult("");
+    setProof(emptyDraft());
+    setShowProof(false);
+    setFormKey((k) => k + 1);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 1200);
+    didRef.current?.focus();
+  }
+
+  function addMany(picked: string[]) {
+    const saved = picked.map((d) => entryStore.add({ did: d, result: "", proofHints: [] }));
+    track("entry_saved", { has_result: false, has_proof: false, source: "split", count: saved.length });
+    toast(`${saved.length} wins added. What changed because of them?`, { action: { label: "Add results", onClick: () => onNeedsResult(saved) }, duration: 7000 });
+    reset();
+  }
+
   const didSuggestions = focus === "did" ? suggestFor(role.did, did) : [];
   const resultSuggestions = focus === "result" ? suggestFor(role.result, result) : [];
 
@@ -81,17 +104,10 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry) => void 
     const fin = finalizeDraft(proof);
     const saved = entryStore.add({ did, result, ...fin });
     track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "log" });
-    if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => onNeedsResult(saved) }, duration: 6000 });
+    if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => onNeedsResult([saved]) }, duration: 6000 });
     else if (fin.proofs.length) cheer.proofAdded();
     else cheer.saved(true);
-    setDid("");
-    setResult("");
-    setProof(emptyDraft());
-    setShowProof(false);
-    setFormKey((k) => k + 1);
-    setJustSaved(true);
-    setTimeout(() => setJustSaved(false), 1200);
-    didRef.current?.focus();
+    reset();
   }
 
   return (
@@ -115,6 +131,14 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry) => void 
             enterKeyHint="next"
             onFocus={() => setFocus("did")}
             onChange={(e) => setDid(e.target.value)}
+            onPaste={(e) => {
+              // Inputs drop line breaks, so keep pasted lists apart with "; ".
+              const text = e.clipboardData.getData("text");
+              if (/\n/.test(text) && splitWins(text).length > 1) {
+                e.preventDefault();
+                setDid(splitWins(text).join("; "));
+              }
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -157,7 +181,10 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry) => void 
           )}
         </AnimatePresence>
       </div>
-      <Suggestions label="Ideas for what you did" items={didSuggestions} onPick={(s) => { setDid(s); track("suggestion_used", { field: "did" }); didRef.current?.focus(); }} />
+      <AnimatePresence initial={false}>
+        {parts.length > 1 && <SplitBar key={parts.join("|")} parts={parts} onAdd={addMany} onKeep={() => setKeepOne(did)} />}
+      </AnimatePresence>
+      <Suggestions label="Ideas for what you did" items={parts.length > 1 ? [] : didSuggestions} onPick={(s) => { setDid(s); track("suggestion_used", { field: "did" }); didRef.current?.focus(); }} />
 
       <AnimatePresence initial={false}>
         {expanded && (

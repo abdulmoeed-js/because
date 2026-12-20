@@ -7,7 +7,9 @@ import { track as vercelTrack } from "@vercel/analytics";
  * only event names and small flags/counts from this list. Matches PROJECT.md "Product analytics".
  */
 type Events = {
-  entry_saved: { has_result: boolean; has_proof: boolean; source: "log" | "hours" | "quick_wins" };
+  entry_saved: { has_result: boolean; has_proof: boolean; source: "log" | "hours" | "quick_wins" | "split"; count?: number };
+  inbox_action: { reason: "result" | "stronger" | "proof"; action: "fix" | "done" };
+  view_changed: { view: "list" | "board" | "calendar" };
   suggestion_used: { field: "did" | "result" };
   result_added: { via: "helper" };
   polish_used: { source: "ai" | "template"; urdu: boolean };
