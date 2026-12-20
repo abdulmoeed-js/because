@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Coffee, Moon, Plus } from "lucide-react";
+import { Coffee, Moon, Plus } from "lucide-react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { Chip, Tag } from "@/components/ui/chip";
@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Suggestions } from "@/components/log/suggestions";
 import { entryStore } from "@/lib/entry-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
+import { toast } from "sonner";
 import { cheer } from "@/lib/cheer";
 import { SLOT_LENGTHS, fmtDuration, fmtMin, kindLabel, toHHMM, updateSlot, type Shift, type Slot, type SlotKind } from "@/lib/shift-store";
 import type { Entry } from "@/lib/types";
@@ -34,7 +35,7 @@ export function SlotRow({
   state: State;
   open: boolean;
   onToggle: () => void;
-  onLogged: (slotNowDone: boolean) => void;
+  onLogged: (slotNowDone: boolean, keepOpen?: boolean) => void;
 }) {
   const isBreak = slot.kind === "break";
   const logged = entries.length > 0;
@@ -68,12 +69,20 @@ export function SlotRow({
         >
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             {logged ? (
-              entries.map((e) => (
-                <span key={e.id} className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold">{e.did}</span>
-                  {e.result ? <span className="truncate text-sm text-ink-600">So that {e.result}</span> : <span className="text-sm font-medium text-warning-ink">Needs a result</span>}
+              <>
+                <span className="flex flex-col gap-2">
+                  {[...entries].sort((a, b) => a.loggedAt.localeCompare(b.loggedAt)).map((e) => (
+                    <motion.span key={e.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="flex min-w-0 gap-2.5">
+                      <span className="mt-2 size-1.5 flex-none rounded-full bg-accent-strong" aria-hidden />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="line-clamp-2 font-semibold">{e.did}</span>
+                        {e.result ? <span className="line-clamp-2 text-sm text-ink-600">So that {e.result}</span> : <span className="text-sm font-medium text-warning-ink">Needs a result</span>}
+                      </span>
+                    </motion.span>
+                  ))}
                 </span>
-              ))
+                {!open && <span className="text-[13px] font-semibold text-accent-strong">+ Add another{entries.length > 1 ? <span className="tablet:hidden"> · {entries.length} so far</span> : null}</span>}
+              </>
             ) : isBreak ? (
               <span className="flex items-center gap-2 text-ink-600"><Coffee className="size-4" strokeWidth={1.75} aria-hidden /> Break</span>
             ) : slot.quiet ? (
@@ -86,7 +95,10 @@ export function SlotRow({
               <span className="text-ink-400">Later</span>
             )}
           </span>
-          {slot.kind && slot.kind !== "break" && <Tag>{kindLabel[slot.kind]}</Tag>}
+          <span className="flex flex-none flex-col items-end gap-1.5 self-start pt-0.5">
+            {slot.kind && slot.kind !== "break" && <Tag>{kindLabel[slot.kind]}</Tag>}
+            {entries.length > 1 && <Tag className="hidden bg-accent! tabular tablet:inline">{entries.length} entries</Tag>}
+          </span>
           {state === "now" && (
             <span className="flex items-center gap-1.5 rounded-full bg-accent-strong px-2.5 py-1 text-xs font-semibold text-white">
               <span className="relative flex size-2">
@@ -98,20 +110,20 @@ export function SlotRow({
           )}
           {!open && !isBreak && (
             <span className={clsx("flex size-8 flex-none items-center justify-center rounded-full", logged ? "bg-accent text-accent-ink" : "bg-accent-soft text-accent-strong")}>
-              {logged ? <Check className="size-4" strokeWidth={2} aria-hidden /> : <Plus className="size-4" strokeWidth={2} aria-hidden />}
+              <Plus className="size-4" strokeWidth={2} aria-hidden />
             </span>
           )}
         </button>
 
         <AnimatePresence initial={false}>
-          {open && <SlotPanel date={date} shift={shift} slot={slot} wasDone={logged || Boolean(slot.quiet)} onLogged={onLogged} />}
+          {open && <SlotPanel date={date} shift={shift} slot={slot} count={entries.length} wasDone={logged || Boolean(slot.quiet)} onLogged={onLogged} onClose={onToggle} />}
         </AnimatePresence>
       </div>
     </motion.li>
   );
 }
 
-function SlotPanel({ date, shift, slot, wasDone, onLogged }: { date: string; shift: Shift; slot: Slot; wasDone: boolean; onLogged: (slotNowDone: boolean) => void }) {
+function SlotPanel({ date, shift, slot, count, wasDone, onLogged, onClose }: { date: string; shift: Shift; slot: Slot; count: number; wasDone: boolean; onLogged: (slotNowDone: boolean, keepOpen?: boolean) => void; onClose: () => void }) {
   const role = useRole();
   const [did, setDid] = useState("");
   const [result, setResult] = useState("");
@@ -129,8 +141,14 @@ function SlotPanel({ date, shift, slot, wasDone, onLogged }: { date: string; shi
     }
     entryStore.add({ did, result, proofHints: [], slot: { date, start: toHHMM(slot.start), mins: slot.mins } });
     if (slot.quiet) updateSlot(date, shift, slot.index, { quiet: false });
-    cheer.saved(Boolean(result.trim()));
-    onLogged(!wasDone);
+    // Stay open so several things done in the same hour can be logged in a row.
+    if (count === 0) cheer.saved(Boolean(result.trim()));
+    else toast(`Added. ${count + 1} things this hour.`);
+    setDid("");
+    setResult("");
+    setFocus("did");
+    didRef.current?.focus();
+    onLogged(!wasDone && count === 0, true);
   }
 
   function setKind(k: SlotKind) {
@@ -152,6 +170,7 @@ function SlotPanel({ date, shift, slot, wasDone, onLogged }: { date: string; shi
     >
       <div className="flex flex-col gap-3 px-4 pb-4">
         <div className="h-px bg-line" />
+        {count > 0 && <p className="text-[13px] font-semibold text-accent-strong">Add another thing you did this hour</p>}
         <Field
           ref={didRef}
           id={`did-${slot.index}`}
@@ -206,7 +225,7 @@ function SlotPanel({ date, shift, slot, wasDone, onLogged }: { date: string; shi
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          {!slot.quiet && (
+          {!slot.quiet && count === 0 && (
             <Button
               type="button"
               variant="ghost"
@@ -220,7 +239,8 @@ function SlotPanel({ date, shift, slot, wasDone, onLogged }: { date: string; shi
             </Button>
           )}
           <span className="flex-1" />
-          <Button type="submit" className="h-11">Save to this slot</Button>
+          <Button type="button" variant="secondary" className="h-11" onClick={onClose}>Done</Button>
+          <Button type="submit" className="h-11">{count > 0 ? "Add to this slot" : "Save to this slot"}</Button>
         </div>
       </div>
     </motion.form>

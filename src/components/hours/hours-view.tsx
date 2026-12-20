@@ -148,10 +148,10 @@ export function HoursView() {
             state={nowMin >= s.start + s.mins || offset < 0 ? "past" : nowMin >= s.start ? "now" : "future"}
             open={open === s.index}
             onToggle={() => setOpen((o) => (o === s.index ? null : s.index))}
-            onLogged={(slotDone) => {
+            onLogged={(slotDone, keepOpen) => {
               const after = done + (slotDone ? 1 : 0);
               if (slotDone && after === work.length) toast("Shift complete. Every hour accounted for.");
-              setOpen(null);
+              if (!keepOpen) setOpen(null);
             }}
           />
         ))}
