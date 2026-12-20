@@ -1,0 +1,24 @@
+import { toast } from "sonner";
+
+/** Friendly, varied toasts so the product feels alive. Copy stays short and plain. */
+const saved = [
+  "Saved. Future you says thanks.",
+  "On the record.",
+  "Win logged. Nice work.",
+  "That counts. Saved.",
+];
+const needsResult = [
+  "Saved. Add what changed when you can.",
+  "Saved. One tap to add the result later.",
+];
+
+const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+
+export const cheer = {
+  saved: (hasResult: boolean) => toast(pick(hasResult ? saved : needsResult)),
+  resultAdded: () => toast("Result added. That's proof."),
+  streak: (weeks: number) => toast(`${weeks} weeks in a row. Keep it going.`),
+  recapDone: () => toast("Recap done. Your review is writing itself."),
+  copied: () => toast("Copied. Paste it anywhere."),
+  error: (message = "That didn't save. Try again?") => toast(message),
+};

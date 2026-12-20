@@ -1,0 +1,40 @@
+"use client";
+
+import { motion, type HTMLMotionProps } from "motion/react";
+import clsx from "clsx";
+import { spring } from "@/lib/motion";
+
+type Variant = "primary" | "secondary" | "ghost" | "dark";
+type Size = "md" | "lg";
+
+const variants: Record<Variant, string> = {
+  primary: "bg-accent text-accent-ink hover:brightness-[0.97]",
+  secondary: "bg-chip text-ink hover:bg-pressed",
+  ghost: "bg-transparent text-ink-600 hover:bg-chip",
+  dark: "bg-ink text-white hover:bg-ink/90",
+};
+const sizes: Record<Size, string> = {
+  md: "h-12 px-5 text-base",
+  lg: "h-14 px-6 text-[17px]",
+};
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  ...props
+}: HTMLMotionProps<"button"> & { variant?: Variant; size?: Size }) {
+  return (
+    <motion.button
+      whileTap={{ scale: 0.97 }}
+      transition={spring}
+      className={clsx(
+        "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none",
+        variants[variant],
+        sizes[size],
+        className,
+      )}
+      {...props}
+    />
+  );
+}

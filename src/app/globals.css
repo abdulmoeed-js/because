@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Because design tokens: SadaBill Design System v1 with green swapped for purple.
+   Never put white text on the accent fill; use accent-ink. */
+@theme {
+  --color-accent: #C7B5FF;
+  --color-accent-soft: #EEE7FF;
+  --color-accent-ink: #22104A;
+  --color-accent-strong: #4B2A9C;
+
+  --color-ink: #0E0F0C;
+  --color-ink-600: #454745;
+  --color-ink-400: #6A6C6A;
+
+  --color-page: #FFFFFF;
+  --color-canvas: #FBFBFB;
+  --color-surface: #F3F4F3;
+  --color-chip: #F1F1EE;
+  --color-pressed: #EBEBEB;
+  --color-line: #E7E7E3;
+  --color-ring: #CECFCE;
+
+  --color-danger: #BA3836;
+  --color-danger-soft: #FCE8E6;
+  --color-danger-ink: #93241F;
+  --color-warning-soft: #FFF4DB;
+  --color-warning-ink: #8A5A00;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), sans-serif;
+
+  --radius-card: 24px;
+  --radius-action: 20px;
+  --radius-input: 16px;
+
+  --shadow-float: 0 4px 16px rgba(14, 15, 12, 0.08), 0 1px 2px rgba(14, 15, 12, 0.06);
+
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1024px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-accent-strong); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

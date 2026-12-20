@@ -1,0 +1,20 @@
+import clsx from "clsx";
+
+/** Pale grey surface card: 24 px corners, no border, no shadow. */
+export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={clsx("rounded-[var(--radius-card)] bg-surface p-4 desktop:p-6", className)} {...props} />;
+}
+
+/** 44 px icon ring used at the start of list rows. */
+export function IconRing({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span
+      className={clsx(
+        "flex size-11 flex-none items-center justify-center rounded-full border border-ring bg-page text-xs font-semibold",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
