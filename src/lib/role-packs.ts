@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { markTouched, onExternalChange } from "./local-value";
+import { localValue, markTouched, onExternalChange } from "./local-value";
 
 /**
  * Role packs: pre-written suggestions (free to serve, no AI).
@@ -105,6 +105,12 @@ export const roleStore = {
     window.localStorage.setItem(ROLE_KEY, id);
     markTouched(ROLE_KEY);
     listeners.forEach((l) => l());
+    // Changing the pack changes the active role's pack too.
+    const r = rolesValue.get();
+    if (r && r.profiles.length) {
+      const active = r.profiles.find((p) => p.id === r.active);
+      if (active && active.pack !== id) rolesValue.set({ ...r, profiles: r.profiles.map((p) => (p.id === r.active ? { ...p, pack: id } : p)) });
+    }
   },
   subscribe(l: () => void) {
     listeners.add(l);
@@ -115,6 +121,85 @@ export const roleStore = {
 export function useRole(): RolePack {
   const id = useSyncExternalStore(roleStore.subscribe, roleStore.get, () => "general" as RoleId);
   return rolePacks.find((p) => p.id === id) ?? rolePacks[0];
+}
+
+/**
+ * Multiple roles: the hats you wear (a day job, a side project, a volunteer role). Each has its
+ * own name and suggestion pack. New wins are tagged with the active role so you can filter and
+ * export per role. Pro feature, free during early access, up to MAX_ROLES.
+ */
+export type RoleProfile = { id: string; name: string; pack: RoleId };
+export type Roles = { profiles: RoleProfile[]; active: string };
+export const MAX_ROLES = 3;
+
+const rolesValue = localValue<Roles | null>("because.roles.v1", null);
+const packLabel = (id: RoleId) => rolePacks.find((p) => p.id === id)?.label ?? "General";
+
+function currentRoles(): Roles {
+  const r = rolesValue.get();
+  if (r && r.profiles.length) return r;
+  const pack = roleStore.get();
+  return { profiles: [{ id: "main", name: packLabel(pack), pack }], active: "main" };
+}
+
+let snapshot: Roles | null = null;
+let snapshotKey = "";
+const getRoles = () => {
+  const r = currentRoles();
+  const key = JSON.stringify(r);
+  if (key !== snapshotKey) {
+    snapshotKey = key;
+    snapshot = r;
+  }
+  return snapshot!;
+};
+const SERVER_ROLES: Roles = { profiles: [{ id: "main", name: "General", pack: "general" }], active: "main" };
+const subscribeRoles = (l: () => void) => {
+  const a = rolesValue.subscribe(l);
+  const b = roleStore.subscribe(l);
+  return () => {
+    a();
+    b();
+  };
+};
+
+export const useRoles = () => useSyncExternalStore(subscribeRoles, getRoles, () => SERVER_ROLES);
+
+function saveRoles(next: Roles) {
+  rolesValue.set(next);
+  const active = next.profiles.find((p) => p.id === next.active) ?? next.profiles[0];
+  // Keep the single-role key in step so suggestions and the account profile follow the active role.
+  if (active && roleStore.get() !== active.pack) roleStore.set(active.pack);
+}
+
+export const roleProfiles = {
+  add(name: string, pack: RoleId) {
+    const r = currentRoles();
+    if (r.profiles.length >= MAX_ROLES) return null;
+    const p: RoleProfile = { id: crypto.randomUUID().slice(0, 8), name: name.trim().slice(0, 40) || packLabel(pack), pack };
+    saveRoles({ profiles: [...r.profiles, p], active: p.id });
+    return p;
+  },
+  update(id: string, patch: Partial<Omit<RoleProfile, "id">>) {
+    const r = currentRoles();
+    saveRoles({ ...r, profiles: r.profiles.map((p) => (p.id === id ? { ...p, ...patch, name: (patch.name ?? p.name).slice(0, 40) } : p)) });
+  },
+  remove(id: string) {
+    const r = currentRoles();
+    if (r.profiles.length <= 1) return;
+    const profiles = r.profiles.filter((p) => p.id !== id);
+    saveRoles({ profiles, active: r.active === id ? profiles[0].id : r.active });
+  },
+  setActive(id: string) {
+    const r = currentRoles();
+    if (r.profiles.some((p) => p.id === id)) saveRoles({ ...r, active: id });
+  },
+};
+
+/** The active role's id, to tag a new win. Undefined while you have only one role. */
+export function activeRoleTag(): string | undefined {
+  const r = currentRoles();
+  return r.profiles.length > 1 ? r.active : undefined;
 }
 
 /**

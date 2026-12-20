@@ -12,8 +12,9 @@ import { proofTypeLabel, type Entry, type ProofType } from "./types";
 /** History filters. All on this device; the same shape becomes a saved view in the database at sign-up. */
 export type Period = "week" | "month" | "quarter" | "last_quarter" | "year" | "all";
 export type Status = "has_proof" | "needs_result" | "confidential";
-export type Filter = { q: string; period: Period; status: Status[]; types: ProofType[]; said: string[] };
-export type SavedFilter = { id: string; name: string; filter: Filter };
+export type Filter = { q: string; period: Period; status: Status[]; types: ProofType[]; said: string[]; roles?: string[] };
+export type Layout = "list" | "board" | "calendar";
+export type SavedFilter = { id: string; name: string; filter: Filter; layout?: Layout };
 
 export const EMPTY_FILTER: Filter = { q: "", period: "all", status: [], types: [], said: [] };
 export const periodLabel: Record<Period, string> = {
@@ -59,6 +60,7 @@ export function applyFilter(entries: Entry[], f: Filter, now = new Date()) {
     if (f.status.includes("confidential") && !e.confidential) return false;
     if (f.types.length && (!e.proofType || !f.types.includes(e.proofType))) return false;
     if (f.said.length && !saidBy(e).some((r) => f.said.includes(r))) return false;
+    if (f.roles?.length && !f.roles.includes(e.roleId ?? "main")) return false;
     if (q) {
       const hay = [e.did, e.result, ...(e.proofs ?? []).map((p) => `${p.text ?? ""} ${p.url ?? ""} ${p.unit ?? ""}`)].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
@@ -70,13 +72,14 @@ export function applyFilter(entries: Entry[], f: Filter, now = new Date()) {
 /** Speaker roles that appear in any quote, for the "Who said it" filter. */
 export const speakersIn = (entries: Entry[]) => [...new Set(entries.flatMap(saidBy))].sort();
 
-export const isEmptyFilter = (f: Filter) => !f.q.trim() && f.period === "all" && !f.status.length && !f.types.length && !f.said.length;
+export const isEmptyFilter = (f: Filter) => !f.q.trim() && f.period === "all" && !f.status.length && !f.types.length && !f.said.length && !f.roles?.length;
 
 export function describeFilter(f: Filter) {
   const parts = [periodLabel[f.period]];
   f.status.forEach((s) => parts.push(statusLabel[s]));
   f.types.forEach((t) => parts.push(proofTypeLabel[t]));
   if (f.said.length) parts.push(`Said by ${f.said.join(", ")}`);
+  if (f.roles?.length) parts.push(`${f.roles.length} ${f.roles.length === 1 ? "role" : "roles"}`);
   if (f.q.trim()) parts.push(`"${f.q.trim()}"`);
   return parts.join(" · ");
 }
@@ -105,8 +108,8 @@ export function weekTitle(start: Date) {
 const saved = localValue<SavedFilter[]>("because.filters.v1", []);
 export const useSavedFilters = () => useSyncExternalStore(saved.subscribe, saved.get, () => saved.fallback);
 export const savedFilters = {
-  add(name: string, filter: Filter) {
-    const s: SavedFilter = { id: crypto.randomUUID(), name: name.trim().slice(0, 40) || describeFilter(filter), filter };
+  add(name: string, filter: Filter, layout: Layout = "list") {
+    const s: SavedFilter = { id: crypto.randomUUID(), name: name.trim().slice(0, 40) || describeFilter(filter), filter, layout };
     saved.set([...saved.get(), s].slice(-8));
     return s;
   },

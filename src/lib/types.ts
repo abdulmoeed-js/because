@@ -12,6 +12,7 @@ export type Entry = {
   proofs?: Proof[];
   context?: ProofContext; // used when there is no proof to attach
   confidential?: boolean; // keep only the one line: no links, quotes or screenshots
+  roleId?: string; // which of your roles this win belongs to (only set when you have more than one)
 };
 
 export type ProofKind = "link" | "quote" | "screenshot" | "count";

@@ -11,6 +11,7 @@ import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
 import { proofTypeLabel } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
+import { useRoles } from "@/lib/role-packs";
 import { entryStore, freshEntryIds } from "@/lib/entry-store";
 import { cheer, deletedToast } from "@/lib/cheer";
 import { fadeUp, spring, springSoft } from "@/lib/motion";
@@ -157,6 +158,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
                 {entry.updatedAt ? <span className="hidden tablet:inline"> · edited</span> : null}
               </time>
               {entry.proofType ? <Tag className="hidden tablet:inline">{proofTypeLabel[entry.proofType]}</Tag> : null}
+              <RoleTag roleId={entry.roleId} />
             </span>
             <Pencil className="size-4 flex-none opacity-0 transition-opacity text-accent-strong group-hover:opacity-100" strokeWidth={1.75} aria-hidden />
           </motion.button>
@@ -302,4 +304,12 @@ function EntryCard({
       </div>
     </motion.div>
   );
+}
+
+/** Which of your roles a win belongs to. Shown only once you have more than one role. */
+function RoleTag({ roleId }: { roleId?: string }) {
+  const roles = useRoles();
+  if (roles.profiles.length < 2) return null;
+  const p = roles.profiles.find((x) => x.id === (roleId ?? "main")) ?? roles.profiles[0];
+  return <span className="max-w-full truncate rounded-full bg-accent-soft px-2 py-0.5 text-[13px] font-semibold text-accent-strong">{p.name}</span>;
 }

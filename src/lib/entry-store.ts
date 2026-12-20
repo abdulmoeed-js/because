@@ -1,5 +1,6 @@
 "use client";
 
+import { activeRoleTag } from "./role-packs";
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./types";
 import { markTouched, onExternalChange } from "./local-value";
@@ -14,7 +15,7 @@ export const freshEntryIds = new Set<string>();
  */
 export interface EntryStore {
   list(): Entry[];
-  add(input: Pick<Entry, "did" | "result" | "proofHints"> & Partial<Pick<Entry, "slot" | "proofs" | "context" | "confidential" | "proofType">>): Entry;
+  add(input: Pick<Entry, "did" | "result" | "proofHints"> & Partial<Pick<Entry, "slot" | "proofs" | "context" | "confidential" | "proofType" | "roleId">>): Entry;
   update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType" | "proofs" | "context" | "confidential">>): void;
   remove(id: string): Entry | undefined;
   restore(entry: Entry): void;
@@ -64,6 +65,7 @@ function createLocalStore(): EntryStore {
         ...(input.context && (input.context.where || input.context.seenBy?.length) ? { context: input.context } : {}),
         ...(input.confidential ? { confidential: true } : {}),
         ...(input.proofType ? { proofType: input.proofType } : {}),
+        ...((input.roleId ?? activeRoleTag()) ? { roleId: input.roleId ?? activeRoleTag() } : {}),
       };
       write([entry, ...read()]);
       freshEntryIds.add(entry.id);
