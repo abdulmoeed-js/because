@@ -166,7 +166,7 @@ function HelperFlow({ entry, position, onDone, onClose }: { entry: Entry; positi
 }
 
 /** Small purple burst when a result lands. Transforms only, so reduced motion turns it off. */
-function Burst() {
+export function Burst() {
   const dots = Array.from({ length: 14 }, (_, i) => i);
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>

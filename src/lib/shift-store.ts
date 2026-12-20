@@ -15,34 +15,10 @@ export const DEFAULT_SHIFT: Shift = { start: 9 * 60, end: 17 * 60, slotMins: 60 
 export const SLOT_LENGTHS = [15, 30, 45, 60, 90, 120];
 export const kindLabel: Record<SlotKind, string> = { focus: "Focus", meeting: "Meeting", break: "Break" };
 
+import { localValue } from "./local-value";
+
 const SHIFT_KEY = "because.shift.v1";
 const DAYS_KEY = "because.days.v1";
-
-function localValue<T>(key: string, fallback: T) {
-  let cache: T | undefined;
-  const listeners = new Set<() => void>();
-  const get = (): T => {
-    if (cache !== undefined) return cache;
-    if (typeof window === "undefined") return fallback;
-    try {
-      const raw = window.localStorage.getItem(key);
-      cache = raw ? (JSON.parse(raw) as T) : fallback;
-    } catch {
-      cache = fallback;
-    }
-    return cache;
-  };
-  const set = (next: T) => {
-    cache = next;
-    window.localStorage.setItem(key, JSON.stringify(next));
-    listeners.forEach((l) => l());
-  };
-  const subscribe = (l: () => void) => {
-    listeners.add(l);
-    return () => listeners.delete(l);
-  };
-  return { get, set, subscribe, fallback };
-}
 
 const shiftValue = localValue<Shift>(SHIFT_KEY, DEFAULT_SHIFT);
 const daysValue = localValue<Record<string, DayPlan>>(DAYS_KEY, {});
