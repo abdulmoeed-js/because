@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { motion } from "motion/react";
-import { BadgeCheck, Briefcase, ChevronRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, ChevronRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
-import { Card, IconRing } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
-import { Chip } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
 import { ReminderCard } from "@/components/recap/reminder-card";
 import { DataCard } from "@/components/settings/data-card";
 import { AccountCard } from "@/components/settings/account-card";
-import { rolePacks, roleStore, useRole } from "@/lib/role-packs";
+import { RolesCard } from "@/components/settings/roles-card";
 import { useEntries } from "@/lib/entry-store";
 import { localValue } from "@/lib/local-value";
 import { track } from "@/lib/analytics";
@@ -25,7 +24,6 @@ const FREE = ["One-line log, proof and counters", "Backup to your account", "Fri
 const PRO = ["Everything in Free", "SMS and WhatsApp reminders", "Unlimited AI with a stronger model", "Review pack for appraisal season", "Sign in with your phone number"];
 
 export function SettingsView() {
-  const role = useRole();
   const entries = useEntries();
   const interested = useSyncExternalStore(proInterest.subscribe, proInterest.get, () => false);
 
@@ -33,7 +31,7 @@ export function SettingsView() {
     <div className="flex flex-col gap-6">
       <PageHeader title="You" summary="Your account, reminders, role, plan and data." />
       <nav aria-label="On this page" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto bg-page/80 px-4 py-2 backdrop-blur [scrollbar-width:none] tablet:mx-0 tablet:rounded-full tablet:px-2">
-        {[["account", "Account"], ["reminders", "Reminders"], ["role", "Role"], ["plan", "Plan"], ["data", "Data"], ["legal", "Privacy"]].map(([id, label]) => (
+        {[["account", "Account"], ["reminders", "Reminders"], ["role", "Roles"], ["plan", "Plan"], ["data", "Data"], ["legal", "Privacy"]].map(([id, label]) => (
           <a key={id} href={`#${id}`} className="inline-flex min-h-10 flex-none items-center rounded-full bg-chip px-3.5 text-[14px] font-semibold text-ink-600 transition-colors hover:bg-accent-soft hover:text-accent-ink">{label}</a>
         ))}
       </nav>
@@ -41,20 +39,7 @@ export function SettingsView() {
       <div className="flex flex-col gap-4">
           <div id="account" className="scroll-mt-32"><AccountCard /></div>
           <div id="reminders" className="scroll-mt-32"><ReminderCard /></div>
-          <Card id="role" className="flex scroll-mt-32 flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <IconRing><Briefcase className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
-              <div>
-                <h2 className="text-[17px] font-bold text-ink">Your role</h2>
-                <p className="text-[13px] text-ink-600">Changes suggestions, counters and helper words. Optional.</p>
-              </div>
-            </div>
-            <div role="group" aria-label="Role" className="flex flex-wrap gap-2">
-              {rolePacks.map((p) => (
-                <Chip key={p.id} selected={p.id === role.id} onClick={() => { roleStore.set(p.id); toast(`Suggestions set for ${p.label}.`); }}>{p.label}</Chip>
-              ))}
-            </div>
-          </Card>
+          <RolesCard />
 
           <motion.div id="plan" className="scroll-mt-32" variants={fadeUp} initial="hidden" animate="show" transition={spring}>
             <Card className="relative flex flex-col gap-4 overflow-hidden bg-accent! text-accent-ink">

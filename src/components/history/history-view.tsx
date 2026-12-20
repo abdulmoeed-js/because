@@ -4,7 +4,7 @@ import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
+import { Bookmark, CalendarDays, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
 import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
 import { toast } from "sonner";
@@ -31,10 +31,14 @@ import {
   useSavedFilters,
   weekTitle,
   type Filter,
+  type Layout,
   type Period,
   type Status,
 } from "@/lib/history";
 import { useClock } from "@/lib/use-clock";
+import { useRoles } from "@/lib/role-packs";
+import { BoardView } from "@/components/history/board-view";
+import { CalendarView } from "@/components/history/calendar-view";
 import { pop, spring } from "@/lib/motion";
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -49,6 +53,14 @@ export function HistoryView() {
   const [name, setName] = useState("");
   const [helper, setHelper] = useState<Entry[] | null>(null);
   const [more, setMore] = useState(false);
+  const [layout, setLayoutState] = useState<Layout>("list");
+  const roles = useRoles();
+
+  function setLayout(l: Layout) {
+    if (l === layout) return;
+    setLayoutState(l);
+    track("view_changed", { view: l });
+  }
 
   if (!now) return <div className="h-[60vh]" aria-busy="true" />;
 
@@ -57,10 +69,17 @@ export function HistoryView() {
   const speakers = speakersIn(entries);
   const filtered = !isEmptyFilter(f);
   const set = (patch: Partial<Filter>) => setF({ ...f, ...patch });
-  const extra = f.status.length + f.types.length + f.said.length;
+  const extra = f.status.length + f.types.length + f.said.length + (f.roles?.length ?? 0);
+
+  /** From the board: a win without a result opens the helper; otherwise show it in the list. */
+  function openFromBoard(e: Entry) {
+    if (!e.result.trim()) return setHelper([e]);
+    setLayout("list");
+    set({ q: e.did.slice(0, 60) });
+  }
 
   function saveView() {
-    const s = savedFilters.add(name, f);
+    const s = savedFilters.add(name, f, layout);
     setNaming(false);
     setName("");
     toast(`Saved view "${s.name}".`);
@@ -116,10 +135,13 @@ export function HistoryView() {
           </motion.button>
         </div>
 
-        <div role="group" aria-label="When" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:px-0 [&>*]:shrink-0">
-          {(Object.keys(periodLabel) as Period[]).map((p) => (
-            <Chip key={p} selected={f.period === p} onClick={() => set({ period: p })}>{periodLabel[p]}</Chip>
-          ))}
+        <div className="flex flex-col gap-3 tablet:flex-row tablet:items-center">
+          <div role="group" aria-label="When" className="-mx-4 flex min-w-0 flex-1 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:px-0 [&>*]:shrink-0">
+            {(Object.keys(periodLabel) as Period[]).map((p) => (
+              <Chip key={p} selected={f.period === p} onClick={() => set({ period: p })}>{periodLabel[p]}</Chip>
+            ))}
+          </div>
+          <LayoutSwitch value={layout} onChange={setLayout} />
         </div>
 
         <AnimatePresence initial={false}>
@@ -136,6 +158,14 @@ export function HistoryView() {
                     <Chip key={t} selected={f.types.includes(t)} className={f.types.includes(t) ? undefined : "bg-page!"} onClick={() => set({ types: toggle(f.types, t) })}>{proofTypeLabel[t]}</Chip>
                   ))}
                 </FilterRow>
+                {roles.profiles.length > 1 && (
+                  <FilterRow label="Role">
+                    {roles.profiles.map((p) => {
+                      const on = (f.roles ?? []).includes(p.id);
+                      return <Chip key={p.id} selected={on} className={on ? undefined : "bg-page!"} onClick={() => set({ roles: toggle(f.roles ?? [], p.id) })}>{p.name}</Chip>;
+                    })}
+                  </FilterRow>
+                )}
                 {speakers.length > 0 && (
                   <FilterRow label="Who said it">
                     {speakers.map((r) => (
@@ -152,7 +182,7 @@ export function HistoryView() {
           <div className="flex flex-wrap items-center gap-2">
             {saved.map((s) => (
               <span key={s.id} className="inline-flex items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-ink">
-                <button type="button" onClick={() => setF(s.filter)} className="flex items-center gap-1.5 py-2 pl-3 pr-1" title={describeFilter(s.filter)}>
+                <button type="button" onClick={() => { setF(s.filter); if (s.layout) setLayout(s.layout); }} className="flex items-center gap-1.5 py-2 pl-3 pr-1" title={describeFilter(s.filter)}>
                   <Bookmark className="size-3.5" fill="currentColor" aria-hidden /> {s.name}
                 </button>
                 <button type="button" aria-label={`Remove saved view ${s.name}`} onClick={() => savedFilters.remove(s.id)} className="mr-1 rounded-full p-1 hover:bg-accent/50"><X className="size-3.5" aria-hidden /></button>
@@ -188,6 +218,10 @@ export function HistoryView() {
             <p className="font-semibold text-ink">No wins match these filters.</p>
             <button type="button" onClick={() => setF(EMPTY_FILTER)} className="mt-2 text-sm font-semibold text-accent-strong hover:underline">Clear filters</button>
           </div>
+        ) : layout === "board" ? (
+          <BoardView entries={shown} onOpen={openFromBoard} />
+        ) : layout === "calendar" ? (
+          <CalendarView entries={shown} now={now} onFixResult={(x) => setHelper([x])} />
         ) : (
           <div className="flex flex-col gap-6">
             {groups.map((g) => (
@@ -221,6 +255,37 @@ export function HistoryView() {
       <PrintView entries={shown} filter={f} />
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
     </>
+  );
+}
+
+const layouts: { id: Layout; label: string; Icon: typeof List }[] = [
+  { id: "list", label: "List", Icon: List },
+  { id: "board", label: "Board", Icon: Columns3 },
+  { id: "calendar", label: "Calendar", Icon: CalendarDays },
+];
+
+/** List, board by proof type or calendar. A segmented control with a sliding pill. */
+function LayoutSwitch({ value, onChange }: { value: Layout; onChange: (l: Layout) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Layout" className="flex flex-none self-start rounded-full bg-chip p-1 tablet:self-auto">
+      {layouts.map(({ id, label, Icon }) => {
+        const on = value === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(id)}
+            className={clsx("relative inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors", on ? "text-accent-ink" : "text-ink-600 hover:text-ink")}
+          >
+            {on && <motion.span layoutId="layout-pill" transition={spring} className="absolute inset-0 rounded-full bg-accent" aria-hidden />}
+            <Icon className="relative size-4" strokeWidth={1.75} aria-hidden />
+            <span className="relative">{label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

@@ -25,6 +25,7 @@ const KEYS: Record<string, Kind> = {
   "because.days.v1": "map",
   "because.hourmarks.v1": "map",
   "because.inbox.v1": "map",
+  "because.roles.v1": "value",
   "because.role.v1": "raw",
   "because.shift.v1": "value",
   "because.reminder.v1": "value",
