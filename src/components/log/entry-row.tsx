@@ -146,7 +146,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
             <span className="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-0.5 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <span className="line-clamp-2 font-semibold">{entry.did}</span>
               {needsResult ? (
-                <span className="text-sm font-medium text-warning-ink desktop:text-[15px]">Needs a result</span>
+                <span className="text-sm font-medium text-accent-strong desktop:text-[15px]">Needs a result</span>
               ) : (
                 <span className="line-clamp-2 text-sm text-ink-600 desktop:text-[15px]">So that {entry.result}</span>
               )}
@@ -253,7 +253,7 @@ function EntryCard({
           <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">Because I…</p>
           <p className="mt-0.5 text-[19px] font-bold leading-snug text-ink">{entry.did}</p>
           {needsResult ? (
-            <p className="mt-1 text-[15px] font-medium text-warning-ink">Needs a result</p>
+            <p className="mt-1 text-[15px] font-medium text-accent-strong">Needs a result</p>
           ) : (
             <p className="mt-1 text-[16px] leading-snug text-ink-600">so that <span className="font-semibold text-ink">{entry.result}</span></p>
           )}

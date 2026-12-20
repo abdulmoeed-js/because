@@ -79,7 +79,7 @@ export function SlotRow({
                       <span className="mt-2 size-1.5 flex-none rounded-full bg-accent-strong" aria-hidden />
                       <span className="flex min-w-0 flex-col">
                         <span className="line-clamp-2 font-semibold">{e.did}</span>
-                        {e.result ? <span className="line-clamp-2 text-sm text-ink-600">So that {e.result}</span> : <span className="text-sm font-medium text-warning-ink">Needs a result</span>}
+                        {e.result ? <span className="line-clamp-2 text-sm text-ink-600">So that {e.result}</span> : <span className="text-sm font-medium text-accent-strong">Needs a result</span>}
                         <ProofSummary entry={e} />
                       </span>
                     </motion.span>

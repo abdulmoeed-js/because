@@ -60,7 +60,7 @@ export function ViewSwitch({ tabs }: { tabs: keyof typeof subTabs }) {
             <Icon className="relative size-4" strokeWidth={1.75} aria-hidden />
             <span className="relative">{label}</span>
             {href === "/inbox" && total > 0 && (
-              <motion.span key={total} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className="relative rounded-full bg-warning-soft px-1.5 text-[12px] font-bold text-warning-ink tabular">
+              <motion.span key={total} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className="relative rounded-full bg-accent-strong px-1.5 text-[13px] font-bold text-white tabular">
                 {total}
               </motion.span>
             )}

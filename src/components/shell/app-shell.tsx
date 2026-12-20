@@ -202,7 +202,7 @@ function DockItem({
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 500, damping: 15 }}
-            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-ink px-1 text-[11px] font-bold text-white tabular ring-2 ring-white"
+            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-strong px-1 text-[11px] font-bold text-white tabular ring-2 ring-white"
             aria-hidden
           >
             {badge > 9 ? "9+" : badge}

@@ -40,7 +40,7 @@ import { useClock } from "@/lib/use-clock";
 import { useRoles } from "@/lib/role-packs";
 import { BoardView } from "@/components/history/board-view";
 import { CalendarView } from "@/components/history/calendar-view";
-import { pop, spring } from "@/lib/motion";
+import { spring } from "@/lib/motion";
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -104,11 +104,13 @@ export function HistoryView() {
         <PageHeader
           title="Record"
           tabs="record"
-          summary="Every win you've logged, newest first. Filter it, save views and export for reviews."
-          actions={
-            <motion.span variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
-              {filtered ? <><AnimatedNumber value={shown.length} /> of {entries.length}</> : <AnimatedNumber value={entries.length} />} {entries.length === 1 ? "win" : "wins"}
-            </motion.span>
+          summary={
+            <span aria-live="polite">
+              <span className="font-semibold text-ink tabular">
+                {filtered ? <><AnimatedNumber value={shown.length} /> of {entries.length}</> : <AnimatedNumber value={entries.length} />} {entries.length === 1 ? "win" : "wins"}
+              </span>
+              {" · newest first. Filter, save views and export for reviews."}
+            </span>
           }
         />
 
