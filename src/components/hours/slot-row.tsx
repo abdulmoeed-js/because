@@ -1,0 +1,228 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Coffee, Moon, Plus } from "lucide-react";
+import clsx from "clsx";
+import { Button } from "@/components/ui/button";
+import { Chip, Tag } from "@/components/ui/chip";
+import { Field } from "@/components/ui/field";
+import { Suggestions } from "@/components/log/suggestions";
+import { entryStore } from "@/lib/entry-store";
+import { suggestFor, useRole } from "@/lib/role-packs";
+import { cheer } from "@/lib/cheer";
+import { SLOT_LENGTHS, fmtDuration, fmtMin, kindLabel, toHHMM, updateSlot, type Shift, type Slot, type SlotKind } from "@/lib/shift-store";
+import type { Entry } from "@/lib/types";
+import { fadeUp, spring } from "@/lib/motion";
+
+type State = "past" | "now" | "future";
+
+export function SlotRow({
+  date,
+  shift,
+  slot,
+  entries,
+  state,
+  open,
+  onToggle,
+  onLogged,
+}: {
+  date: string;
+  shift: Shift;
+  slot: Slot;
+  entries: Entry[];
+  state: State;
+  open: boolean;
+  onToggle: () => void;
+  onLogged: (slotNowDone: boolean) => void;
+}) {
+  const isBreak = slot.kind === "break";
+  const logged = entries.length > 0;
+  const range = `${fmtMin(slot.start)} – ${fmtMin(slot.start + slot.mins)}`;
+
+  return (
+    <motion.li layout variants={fadeUp} initial="hidden" animate="show" transition={spring} className="grid list-none grid-cols-[64px_minmax(0,1fr)] gap-3 tablet:grid-cols-[88px_minmax(0,1fr)]">
+      <div className="flex flex-col items-end pt-4 text-right">
+        <span className={clsx("text-[13px] font-semibold tabular", state === "now" ? "text-accent-strong" : "text-ink")}>{fmtMin(slot.start)}</span>
+        <span className="text-xs text-ink-600 tabular">{fmtDuration(slot.mins)}</span>
+      </div>
+
+      <div
+        className={clsx(
+          "relative min-w-0 rounded-[var(--radius-action)] transition-colors",
+          open && "bg-page shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.12)]",
+          !open && isBreak && "bg-surface",
+          !open && !isBreak && logged && "bg-accent-soft",
+          !open && !isBreak && !logged && slot.quiet && "bg-surface",
+          !open && !isBreak && !logged && !slot.quiet && state === "now" && "bg-page shadow-[0_0_0_2px_var(--color-accent-strong)]",
+          !open && !isBreak && !logged && !slot.quiet && state === "past" && "border-[1.5px] border-dashed border-accent bg-page/60",
+          !open && !isBreak && !logged && !slot.quiet && state === "future" && "bg-canvas",
+        )}
+      >
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={`${range}. ${logged ? `${entries.length} logged` : isBreak ? "Break" : slot.quiet ? "Nothing to note" : "Nothing logged"}. Tap to ${open ? "close" : "log"}.`}
+          className="flex min-h-[64px] w-full items-center gap-3 rounded-[var(--radius-action)] px-4 py-3 text-left"
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            {logged ? (
+              entries.map((e) => (
+                <span key={e.id} className="flex min-w-0 flex-col">
+                  <span className="truncate font-semibold">{e.did}</span>
+                  {e.result ? <span className="truncate text-sm text-ink-600">So that {e.result}</span> : <span className="text-sm font-medium text-warning-ink">Needs a result</span>}
+                </span>
+              ))
+            ) : isBreak ? (
+              <span className="flex items-center gap-2 text-ink-600"><Coffee className="size-4" strokeWidth={1.75} aria-hidden /> Break</span>
+            ) : slot.quiet ? (
+              <span className="flex items-center gap-2 text-ink-600"><Moon className="size-4" strokeWidth={1.75} aria-hidden /> Nothing to note</span>
+            ) : state === "now" ? (
+              <span className="font-semibold text-accent-strong">What are you working on?</span>
+            ) : state === "past" ? (
+              <span className="text-ink-600">What did you get done?</span>
+            ) : (
+              <span className="text-ink-400">Later</span>
+            )}
+          </span>
+          {slot.kind && slot.kind !== "break" && <Tag>{kindLabel[slot.kind]}</Tag>}
+          {state === "now" && (
+            <span className="flex items-center gap-1.5 rounded-full bg-accent-strong px-2.5 py-1 text-xs font-semibold text-white">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-accent" />
+              </span>
+              Now
+            </span>
+          )}
+          {!open && !isBreak && (
+            <span className={clsx("flex size-8 flex-none items-center justify-center rounded-full", logged ? "bg-accent text-accent-ink" : "bg-accent-soft text-accent-strong")}>
+              {logged ? <Check className="size-4" strokeWidth={2} aria-hidden /> : <Plus className="size-4" strokeWidth={2} aria-hidden />}
+            </span>
+          )}
+        </button>
+
+        <AnimatePresence initial={false}>
+          {open && <SlotPanel date={date} shift={shift} slot={slot} wasDone={logged || Boolean(slot.quiet)} onLogged={onLogged} />}
+        </AnimatePresence>
+      </div>
+    </motion.li>
+  );
+}
+
+function SlotPanel({ date, shift, slot, wasDone, onLogged }: { date: string; shift: Shift; slot: Slot; wasDone: boolean; onLogged: (slotNowDone: boolean) => void }) {
+  const role = useRole();
+  const [did, setDid] = useState("");
+  const [result, setResult] = useState("");
+  const [focus, setFocus] = useState<"did" | "result" | null>("did");
+  const didRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const lengths = SLOT_LENGTHS.includes(slot.mins) ? SLOT_LENGTHS : [...SLOT_LENGTHS, slot.mins].sort((a, b) => a - b);
+
+  function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!did.trim()) {
+      didRef.current?.focus();
+      return;
+    }
+    entryStore.add({ did, result, proofHints: [], slot: { date, start: toHHMM(slot.start), mins: slot.mins } });
+    if (slot.quiet) updateSlot(date, shift, slot.index, { quiet: false });
+    cheer.saved(Boolean(result.trim()));
+    onLogged(!wasDone);
+  }
+
+  function setKind(k: SlotKind) {
+    updateSlot(date, shift, slot.index, { kind: slot.kind === k ? undefined : k });
+  }
+
+  return (
+    <motion.form
+      onSubmit={save}
+      onAnimationComplete={(def) => {
+        if (typeof def === "object" && def && "height" in def) formRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }}
+      ref={formRef}
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={spring}
+      className="overflow-hidden"
+    >
+      <div className="flex flex-col gap-3 px-4 pb-4">
+        <div className="h-px bg-line" />
+        <Field
+          ref={didRef}
+          id={`did-${slot.index}`}
+          label="I did"
+          placeholder="Ran the team stand-up"
+          autoFocus
+          autoComplete="off"
+          enterKeyHint="next"
+          value={did}
+          onFocus={() => setFocus("did")}
+          onChange={(e) => setDid(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              resultRef.current?.focus();
+            }
+          }}
+        />
+        <Suggestions label="Ideas for what you did" items={focus === "did" ? suggestFor(role.did, did) : []} onPick={(s) => { setDid(s); didRef.current?.focus(); }} />
+        <Field
+          ref={resultRef}
+          id={`result-${slot.index}`}
+          label="So that"
+          placeholder="Optional, you can add it later"
+          autoComplete="off"
+          enterKeyHint="done"
+          value={result}
+          onFocus={() => setFocus("result")}
+          onChange={(e) => setResult(e.target.value)}
+        />
+        <Suggestions label="Ideas for what changed" items={focus === "result" ? suggestFor(role.result, result) : []} onPick={(s) => { setResult(s); resultRef.current?.focus(); }} />
+
+        <div className="flex flex-col gap-2 pt-1">
+          <span className="text-[13px] text-ink-600">This slot was</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Slot type">
+            {(Object.keys(kindLabel) as SlotKind[]).map((k) => (
+              <Chip key={k} selected={slot.kind === k} onFocus={() => setFocus(null)} onClick={() => setKind(k)}>
+                {kindLabel[k]}
+              </Chip>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-[13px] text-ink-600">Slot length (later slots move to fit)</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Slot length">
+            {lengths.map((m) => (
+              <Chip key={m} selected={slot.mins === m} onFocus={() => setFocus(null)} onClick={() => updateSlot(date, shift, slot.index, { mins: m })}>
+                {fmtDuration(m)}
+              </Chip>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {!slot.quiet && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-11 px-3 text-sm"
+              onClick={() => {
+                updateSlot(date, shift, slot.index, { quiet: true });
+                onLogged(!wasDone);
+              }}
+            >
+              <Moon className="size-4" strokeWidth={1.75} aria-hidden /> Nothing to note
+            </Button>
+          )}
+          <span className="flex-1" />
+          <Button type="submit" className="h-11">Save to this slot</Button>
+        </div>
+      </div>
+    </motion.form>
+  );
+}

@@ -39,7 +39,7 @@
   --breakpoint-desktop: 1024px;
 }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; scroll-padding-bottom: 140px; }
 body {
   background: var(--color-page);
   color: var(--color-ink);
