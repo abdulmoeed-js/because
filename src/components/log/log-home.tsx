@@ -168,8 +168,8 @@ export function LogHome() {
         ) : (
           <>
             <ul className="flex flex-col">
-              <AnimatePresence initial={false}>
-                {thisWeek.map((e) => <EntryRow key={e.id} entry={e} onFixResult={(x) => setHelper([x])} />)}
+              <AnimatePresence>
+                {thisWeek.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}
               </AnimatePresence>
             </ul>
             {thisWeek.length === 0 && <p className="py-3 text-sm text-ink-600">Nothing yet this week. One line is enough.</p>}
@@ -177,8 +177,8 @@ export function LogHome() {
               <>
                 <h2 className="mt-6 flex items-center gap-2 text-[15px] font-semibold text-ink-600"><span className="size-2 rounded-full bg-accent" aria-hidden />Earlier</h2>
                 <ul className="flex flex-col">
-                  <AnimatePresence initial={false}>
-                    {earlier.map((e) => <EntryRow key={e.id} entry={e} onFixResult={(x) => setHelper([x])} />)}
+                  <AnimatePresence>
+                    {earlier.map((e, i) => <EntryRow key={e.id} index={i + thisWeek.length} entry={e} onFixResult={(x) => setHelper([x])} />)}
                   </AnimatePresence>
                 </ul>
               </>

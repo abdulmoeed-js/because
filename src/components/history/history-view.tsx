@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -79,8 +80,8 @@ export function HistoryView() {
       <div className="flex flex-col gap-5 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">History</h1>
-          <motion.span key={shown.length} variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
-            {filtered ? `${shown.length} of ${entries.length}` : entries.length} {entries.length === 1 ? "win" : "wins"}
+          <motion.span variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
+            {filtered ? <><AnimatedNumber value={shown.length} /> of {entries.length}</> : <AnimatedNumber value={entries.length} />} {entries.length === 1 ? "win" : "wins"}
           </motion.span>
         </div>
 
@@ -177,8 +178,8 @@ export function HistoryView() {
                   <span className="text-[13px] font-medium text-ink-600 tabular">· {g.items.length} {g.items.length === 1 ? "win" : "wins"}</span>
                 </h2>
                 <ul className="flex flex-col">
-                  <AnimatePresence initial={false}>
-                    {g.items.map((e) => <EntryRow key={e.id} entry={e} onFixResult={(x) => setHelper([x])} />)}
+                  <AnimatePresence>
+                    {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}
                   </AnimatePresence>
                 </ul>
               </section>

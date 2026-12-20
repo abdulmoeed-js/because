@@ -54,7 +54,8 @@ export function SlotRow({
 
       <div
         className={clsx(
-          "relative min-w-0 rounded-[var(--radius-action)] transition-colors",
+          "relative min-w-0 rounded-[var(--radius-action)] transition-[background-color,box-shadow,transform] duration-200",
+          !open && "hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(75,42,156,0.12)]",
           open && "bg-page shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.12)]",
           !open && isBreak && "bg-surface",
           !open && !isBreak && logged && "bg-accent-soft",

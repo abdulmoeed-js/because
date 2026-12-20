@@ -2,7 +2,7 @@ import clsx from "clsx";
 
 /** Pale grey surface card: 24 px corners, no border, no shadow. */
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={clsx("rounded-[var(--radius-card)] bg-surface p-4 desktop:p-6", className)} {...props} />;
+  return <div className={clsx("rounded-[var(--radius-card)] bg-surface p-4 transition-[box-shadow,background-color] duration-300 hover:shadow-[0_10px_30px_rgba(75,42,156,0.08)] desktop:p-6", className)} {...props} />;
 }
 
 /** 44 px icon ring used at the start of list rows. */

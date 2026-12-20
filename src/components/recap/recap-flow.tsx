@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatedNumber } from "@/components/motion/animated-number";
+import { Confetti } from "@/components/motion/confetti";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -78,7 +80,7 @@ export function RecapFlow() {
         </div>
         <motion.span key={run} variants={pop} initial="hidden" animate="show" className={clsx("inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold tabular", run ? "bg-accent text-accent-ink" : "bg-accent-soft text-accent-strong")}>
           <Flame className="size-4" strokeWidth={2} aria-hidden />
-          {run ? `${run}-week streak` : "Start a streak"}
+          {run ? <><AnimatedNumber value={run} />-week streak</> : "Start a streak"}
         </motion.span>
       </div>
 
@@ -88,10 +90,11 @@ export function RecapFlow() {
             {rec?.doneAt ? (
               <motion.div key="done" variants={fadeUp} initial="hidden" animate="show" exit="exit" transition={spring}>
                 <Card className="relative flex flex-col gap-4 overflow-hidden bg-accent! text-accent-ink">
-                  <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-accent-soft/50" />
+                  <motion.div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-accent-soft/50" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
+                  <span aria-hidden className="pointer-events-none absolute left-1/2 top-10 size-0"><Confetti seed={week.length + 3} /></span>
                   <p className="relative flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.04em]"><Check className="size-4" strokeWidth={2.5} aria-hidden /> Recap done</p>
                   <p className="relative text-[22px] font-bold leading-tight">
-                    {week.length} {week.length === 1 ? "win" : "wins"} on your record this week.
+                    <AnimatedNumber value={week.length} /> {week.length === 1 ? "win" : "wins"} on your record this week.
                   </p>
                   {topEntry && (
                     <div className="relative rounded-[18px] bg-page/80 p-4">

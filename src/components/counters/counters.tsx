@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -130,7 +131,8 @@ function CounterTile({ counter, week, quarter }: { counter: Counter; week: strin
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={spring}
-      className="relative flex list-none flex-col gap-2 rounded-[var(--radius-action)] bg-page p-3 shadow-[0_1px_2px_rgba(14,15,12,0.04),0_8px_24px_rgba(75,42,156,0.08)]"
+      whileHover={{ y: -3 }}
+      className="relative flex list-none flex-col gap-2 rounded-[var(--radius-action)] bg-page p-3 shadow-[0_1px_2px_rgba(14,15,12,0.04),0_8px_24px_rgba(75,42,156,0.08)] transition-shadow duration-300 hover:shadow-[0_2px_4px_rgba(14,15,12,0.05),0_14px_32px_rgba(75,42,156,0.16)]"
     >
       <div className="flex items-start gap-1.5 pr-6">
         <Hash className="mt-0.5 size-3.5 flex-none text-accent-strong" strokeWidth={2} aria-hidden />
@@ -151,6 +153,7 @@ function CounterTile({ counter, week, quarter }: { counter: Counter; week: strin
         <div className="flex flex-none items-center gap-1">
           <motion.button
             type="button"
+            whileHover={{ scale: 1.08, rotate: 90 }}
             whileTap={{ scale: 0.85 }}
             onClick={plus}
             aria-label={`Add one to ${counter.label}`}
@@ -176,7 +179,7 @@ function CounterTile({ counter, week, quarter }: { counter: Counter; week: strin
         </div>
       </div>
       <div className="flex h-7 items-center justify-between gap-2">
-        <span className="text-[11px] text-ink-600 tabular">{thisQuarter} this quarter</span>
+        <span className="text-[11px] text-ink-600 tabular"><AnimatedNumber value={thisQuarter} /> this quarter</span>
         {thisWeek > 0 && (
           <button type="button" onClick={() => counterStore.untick(counter.id)} aria-label={`Take one off ${counter.label}`} className="flex size-7 items-center justify-center rounded-full text-ink-600 hover:bg-chip">
             <Minus className="size-3.5" strokeWidth={2} aria-hidden />

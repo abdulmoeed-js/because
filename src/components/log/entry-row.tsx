@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Camera, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2 } from "lucide-react";
 import { isVague } from "@/lib/result-helper";
@@ -11,17 +11,30 @@ import { proofTypeLabel } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { IconRing } from "@/components/ui/card";
 import { Tag } from "@/components/ui/chip";
-import { entryStore } from "@/lib/entry-store";
+import { entryStore, freshEntryIds } from "@/lib/entry-store";
 import { cheer, deletedToast } from "@/lib/cheer";
-import { fadeUp, spring } from "@/lib/motion";
+import { fadeUp, spring, springSoft } from "@/lib/motion";
+import type { Variants } from "motion/react";
 import type { Entry } from "@/lib/types";
+
+/** Rows rise in one after another (30 ms apart, capped) on first paint and after filters change. */
+const rowIn: Variants = {
+  hidden: fadeUp.hidden,
+  show: (i: number) => ({ opacity: 1, y: 0, transition: { ...springSoft, delay: Math.min(i, 10) * 0.03 } }),
+  exit: fadeUp.exit,
+};
 
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en", { weekday: "short" });
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
 const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "full", timeStyle: "short" });
 
-export function EntryRow({ entry, onFixResult }: { entry: Entry; onFixResult?: (e: Entry) => void }) {
+export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number }) {
   const [editing, setEditing] = useState(false);
+  // A row added just now flashes purple once, so you can see where it landed.
+  const [fresh] = useState(() => freshEntryIds.has(entry.id));
+  useEffect(() => {
+    freshEntryIds.delete(entry.id);
+  }, [entry.id]);
   const [did, setDid] = useState(entry.did);
   const [result, setResult] = useState(entry.result);
   const draftOf = (): ProofDraft => ({ proofs: entry.proofs ?? [], context: entry.context ?? {}, confidential: Boolean(entry.confidential), proofType: entry.proofType });
@@ -46,7 +59,25 @@ export function EntryRow({ entry, onFixResult }: { entry: Entry; onFixResult?: (
   }
 
   return (
-    <motion.li layout variants={fadeUp} initial="hidden" animate="show" exit="exit" transition={spring} className="list-none">
+    <motion.li
+      layout
+      variants={rowIn}
+      custom={index}
+      initial="hidden"
+      animate="show"
+      exit="exit"
+      transition={spring}
+      className="relative list-none"
+    >
+      {fresh && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute -inset-x-2 inset-y-0 rounded-2xl bg-accent"
+          initial={{ opacity: 0.55 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 1.4, ease: "easeOut", delay: 0.15 }}
+        />
+      )}
       <AnimatePresence mode="wait" initial={false}>
         {editing ? (
           <motion.form
@@ -89,11 +120,13 @@ export function EntryRow({ entry, onFixResult }: { entry: Entry; onFixResult?: (
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            whileHover={{ x: 2 }}
             whileTap={{ scale: 0.99 }}
-            className="group -mx-2 flex min-h-[68px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-accent-soft/50"
+            className="group relative -mx-2 flex min-h-[68px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-accent-soft/50"
             aria-label={`Edit: ${entry.did}`}
           >
-            <IconRing className={needsResult ? "bg-warning-soft text-warning-ink" : undefined}>
+            <span aria-hidden className="absolute -left-1 top-1/2 h-8 w-1 -translate-y-1/2 scale-y-0 rounded-full bg-accent-strong transition-transform duration-200 group-hover:scale-y-100" />
+            <IconRing className={clsxRing(needsResult)}>
               <time dateTime={entry.loggedAt} title={fmtFull(entry.loggedAt)}>{fmtDay(entry.loggedAt)}</time>
             </IconRing>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -154,3 +187,6 @@ export function ProofSummary({ entry }: { entry: Entry }) {
     </span>
   );
 }
+
+const clsxRing = (needsResult: boolean) =>
+  `transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 ${needsResult ? "bg-warning-soft text-warning-ink" : ""}`;
