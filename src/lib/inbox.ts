@@ -17,7 +17,7 @@ export type Reason = "result" | "stronger" | "proof";
 export const reasonLabel: Record<Reason, { title: string; hint: string }> = {
   result: { title: "Needs a result", hint: "Say what changed because you did it." },
   stronger: { title: "Make it stronger", hint: "The result is vague. One more detail makes it proof." },
-  proof: { title: "Add proof", hint: "A link, a quote or a number makes it hard to argue with." },
+  proof: { title: "No evidence yet", hint: "A proof type says what kind of win it is. Evidence is a link, a quote or a number that backs it up." },
 };
 
 const dismissed = localValue<Record<string, Reason[]>>("because.inbox.v1", {});

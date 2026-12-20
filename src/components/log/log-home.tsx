@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Flame } from "lucide-react";
+import { ArrowRight, Flame, Sparkles } from "lucide-react";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { PageHeader } from "@/components/shell/page-header";
 import { Composer } from "@/components/today/composer";
@@ -17,15 +17,23 @@ import { startOfWeek, useEntries } from "@/lib/entry-store";
 import { streak, useRecaps } from "@/lib/recap-store";
 import { useClock } from "@/lib/use-clock";
 import { dayKey, dayTitle } from "@/lib/days";
-import { fadeUp, pop, spring } from "@/lib/motion";
+import { fadeUp, spring } from "@/lib/motion";
+import { noteVisit } from "@/lib/activation";
 
-/** Today: summary, week strip, one-line capture, the Friday card when due, counters, then this week's wins by day. */
+/** Counters appear once someone has logged a few wins, so day one stays about the first win. */
+const COUNTERS_AFTER = 3;
+
+/**
+ * Today: summary, week strip, one-line capture, the Friday card when due, this week's wins by day, then counters.
+ * Before the first win it shows only the box and an example, so day one is about one thing.
+ */
 export function LogHome() {
   const now = useClock();
   const entries = useEntries();
   const recaps = useRecaps();
   const [day, setDay] = useState<string | null>(null);
   const [helper, setHelper] = useState<Entry[] | null>(null);
+  useEffect(() => noteVisit(), []);
 
   // Dates are read only on the client (now > 0), so prerendering stays deterministic.
   const today = now ? dayKey(new Date(now)) : "";
@@ -34,8 +42,7 @@ export function LogHome() {
   const counts: Record<string, number> = {};
   for (const e of thisWeek) counts[dayKey(e.loggedAt)] = (counts[dayKey(e.loggedAt)] ?? 0) + 1;
   const todayCount = counts[today] ?? 0;
-  const needsResult = entries.filter((e) => !e.result);
-  const run = now ? streak(recaps, new Date(now)) : 0;
+    const run = now ? streak(recaps, new Date(now)) : 0;
 
   const shown = day ? thisWeek.filter((e) => dayKey(e.loggedAt) === day) : thisWeek;
   const groups: { key: string; items: Entry[] }[] = [];
@@ -69,39 +76,17 @@ export function LogHome() {
             <span className="invisible">Loading</span>
           )
         }
-        actions={
-          <AnimatePresence>
-            {needsResult.length > 0 && (
-              <motion.button
-                type="button"
-                key="needs"
-                variants={pop}
-                initial="hidden"
-                animate="show"
-                exit={{ opacity: 0, scale: 0.8 }}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setHelper(needsResult)}
-                className="min-h-10 rounded-full bg-warning-soft px-3.5 text-[13px] font-semibold text-warning-ink tabular transition-[filter] hover:brightness-95"
-              >
-                {needsResult.length} need a result · Fix {needsResult.length === 1 ? "it" : "them"}
-              </motion.button>
-            )}
-          </AnimatePresence>
-        }
       />
 
-      {weekStart && <WeekStrip weekStart={weekStart} today={today} counts={counts} selected={day} onSelect={setDay} />}
+      {weekStart && entries.length > 0 && <WeekStrip weekStart={weekStart} today={today} counts={counts} selected={day} onSelect={setDay} />}
 
       <Composer onNeedsResult={(list) => setHelper(list)} />
 
-      <RecapCard now={now} />
+      {now > 0 && entries.length === 0 && <SampleWin />}
 
-      <motion.div layout transition={spring}>
-        <Counters />
-      </motion.div>
+      {entries.length > 0 && <RecapCard now={now} weekCount={thisWeek.length} />}
 
-      <section aria-labelledby="wins" className="flex flex-col gap-1">
+      {entries.length > 0 && <section aria-labelledby="wins" className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
           <h2 id="wins" className="text-[15px] font-semibold text-ink">
             {day ? dayTitle(day, new Date(now)) : "This week"}
@@ -113,12 +98,7 @@ export function LogHome() {
             </button>
           )}
         </div>
-        {entries.length === 0 ? (
-          <motion.div variants={fadeUp} initial="hidden" animate="show" className="mt-1 rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
-            <p className="font-semibold text-accent-ink">Your first win goes here.</p>
-            <p className="mt-1 text-sm text-ink-600">Small things count. If it changed something for someone, it&apos;s a result.</p>
-          </motion.div>
-        ) : shown.length === 0 ? (
+        {shown.length === 0 ? (
           <p className="py-3 text-[15px] text-ink-600">{day ? "Nothing logged that day." : "Nothing yet this week. One line is enough."}</p>
         ) : (
           <div className="flex flex-col gap-2">
@@ -140,9 +120,34 @@ export function LogHome() {
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
           </Link>
         )}
-      </section>
+      </section>}
+
+      <AnimatePresence initial={false}>
+        {entries.length >= COUNTERS_AFTER && (
+          <motion.div key="counters" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+            <Counters />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
     </div>
+  );
+}
+
+/** First run: one example of a good win, so a new person sees the shape before they type. */
+function SampleWin() {
+  return (
+    <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex flex-col gap-3 rounded-[var(--radius-card)] border-[1.5px] border-dashed border-accent bg-accent-soft/50 p-4 desktop:p-5">
+      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-page px-2.5 py-1 text-[13px] font-semibold text-accent-strong">
+        <Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> Example
+      </span>
+      <p className="text-[17px] font-semibold leading-snug text-accent-ink">
+        Because I rebuilt the intake form, new joiners finish onboarding in 2 days, not 5.
+      </p>
+      <p className="text-[14px] text-ink-600">
+        Write what you did, then what changed because of it. Small things count. Your first win shows up here.
+      </p>
+    </motion.div>
   );
 }

@@ -10,17 +10,16 @@ import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
 import { EntryRow } from "@/components/log/entry-row";
 import { ResultHelper } from "@/components/result-helper/result-helper";
-import { AnimatedNumber } from "@/components/motion/animated-number";
 import { Confetti } from "@/components/motion/confetti";
 import { dismiss, reasonLabel, undismiss, useInbox, type Reason } from "@/lib/inbox";
 import { useClock } from "@/lib/use-clock";
 import { track } from "@/lib/analytics";
 import type { Entry } from "@/lib/types";
-import { fadeUp, pop, spring } from "@/lib/motion";
+import { fadeUp, spring } from "@/lib/motion";
 
 const order: Reason[] = ["result", "stronger", "proof"];
 const tone: Record<Reason, string> = {
-  result: "bg-warning-soft text-warning-ink",
+  result: "bg-accent-strong text-white",
   stronger: "bg-accent text-accent-ink",
   proof: "bg-accent-soft text-accent-strong",
 };
@@ -47,12 +46,7 @@ export function InboxView() {
       <PageHeader
         title="Inbox"
         tabs="record"
-        summary="Wins that need one more step before they count as proof."
-        actions={
-          <motion.span variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
-            <AnimatedNumber value={total} /> to do
-          </motion.span>
-        }
+        summary={total ? `${total} ${total === 1 ? "win needs" : "wins need"} one more step before ${total === 1 ? "it counts" : "they count"} as proof.` : "Wins that need one more step before they count as proof."}
       />
 
       {total > 0 && (

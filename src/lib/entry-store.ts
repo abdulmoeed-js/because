@@ -1,5 +1,6 @@
 "use client";
 
+import { checkActivation } from "@/lib/activation";
 import { activeRoleTag } from "./role-packs";
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./types";
@@ -69,6 +70,7 @@ function createLocalStore(): EntryStore {
       };
       write([entry, ...read()]);
       freshEntryIds.add(entry.id);
+      checkActivation(Boolean(entry.result));
       return entry;
     },
     update(id, patch) {
@@ -79,6 +81,7 @@ function createLocalStore(): EntryStore {
             : e,
         ),
       );
+      if (patch.result?.trim()) checkActivation(true);
     },
     remove(id) {
       const found = read().find((e) => e.id === id);

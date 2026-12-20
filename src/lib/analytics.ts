@@ -8,6 +8,7 @@ import { track as vercelTrack } from "@vercel/analytics";
  */
 type Events = {
   entry_saved: { has_result: boolean; has_proof: boolean; source: "log" | "hours" | "quick_wins" | "split"; count?: number };
+  activated: { first_session: boolean; minutes: number };
   inbox_action: { reason: "result" | "stronger" | "proof"; action: "fix" | "done" };
   view_changed: { view: "list" | "board" | "calendar" };
   suggestion_used: { field: "did" | "result" };

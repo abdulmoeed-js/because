@@ -81,7 +81,7 @@ export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: E
                           {e.result ? (
                             <span className="mt-1 line-clamp-2 block text-[13px] text-ink-600">So that {e.result}</span>
                           ) : (
-                            <span className="mt-1 block text-[13px] font-medium text-warning-ink">Needs a result</span>
+                            <span className="mt-1 block text-[13px] font-medium text-accent-strong">Needs a result</span>
                           )}
                         </button>
                         <div className="flex items-center justify-between gap-2">
