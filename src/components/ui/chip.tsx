@@ -19,7 +19,7 @@ export function Chip({
       aria-pressed={selected}
       className={clsx(
         "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors",
-        selected ? "bg-accent-soft font-semibold text-accent-ink" : "bg-page text-ink-600 hover:bg-pressed",
+        selected ? "bg-accent-soft font-semibold text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink",
         className,
       )}
       {...props}

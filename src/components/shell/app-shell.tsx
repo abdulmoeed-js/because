@@ -33,13 +33,15 @@ export function Wordmark({ className }: { className?: string }) {
 /**
  * Layout for every screen size:
  * - Top bar with the purple wordmark.
- * - Floating dock centred at the bottom, like the macOS Dock. On pointer devices the icons
- *   magnify as the cursor passes over them (off when the user asks for reduced motion).
+ * - Floating dock centred at the bottom, like the macOS Dock, with a label under every icon.
+ *   On pointer devices the icons magnify as the cursor passes over them (off with reduced motion).
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl">
+    <div className="relative min-h-dvh">
+      {/* Soft purple wash behind the top of every page. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(120%_100%_at_50%_0%,var(--color-accent-soft)_0%,rgba(238,231,255,0.45)_45%,transparent_100%)]" />
+      <header className="sticky top-0 z-30 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center px-4 tablet:px-10">
           <Link href="/" aria-label="Because, home" className="rounded-full">
             <Wordmark />
@@ -66,7 +68,7 @@ function Dock() {
         transition={{ ...spring, delay: 0.1 }}
         onMouseMove={(e) => !reduce && mouseX.set(e.clientX)}
         onMouseLeave={() => mouseX.set(Infinity)}
-        className="pointer-events-auto flex w-full max-w-[420px] items-end justify-between gap-1 rounded-[28px] border border-white/60 bg-white/70 px-2 py-2 shadow-[var(--shadow-float)] backdrop-blur-2xl tablet:w-auto tablet:justify-center tablet:gap-2 tablet:px-3"
+        className="pointer-events-auto flex w-full max-w-[420px] items-end justify-between gap-1 rounded-[28px] border border-white/60 bg-white/75 px-2 py-2 shadow-[var(--shadow-float)] backdrop-blur-2xl tablet:w-auto tablet:justify-center tablet:gap-3 tablet:px-4 desktop:gap-5 desktop:rounded-[32px] desktop:px-6 desktop:pt-3"
       >
         {nav.map((item) => (
           <DockItem
@@ -107,25 +109,21 @@ function DockItem({
       ref={ref}
       href={href}
       aria-current={active ? "page" : undefined}
-      className="group relative flex flex-1 flex-col items-center gap-1 rounded-2xl outline-none tablet:flex-none"
+      className="group relative flex flex-1 flex-col items-center gap-1 rounded-2xl outline-none tablet:flex-none desktop:min-w-[72px] desktop:gap-1.5"
     >
-      {/* Hover label, like the macOS Dock (pointer devices only). */}
-      <span className="pointer-events-none absolute -top-9 hidden rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-[var(--shadow-float)] transition-opacity group-hover:opacity-100 [@media(hover:hover)]:block">
-        {label}
-      </span>
       <motion.span
         style={{ width: size, height: size }}
         whileTap={{ scale: 0.88 }}
         className={clsx(
           "relative flex items-center justify-center rounded-2xl transition-colors group-focus-visible:ring-2 group-focus-visible:ring-accent-strong",
-          active ? "bg-accent text-accent-ink" : "bg-chip text-ink group-hover:bg-pressed",
+          active ? "bg-accent text-accent-ink shadow-[0_6px_16px_rgba(75,42,156,0.25)]" : "bg-accent-soft text-accent-strong group-hover:bg-accent/60",
         )}
       >
         <motion.span style={{ width: iconSize, height: iconSize }} className="flex">
           <Icon className="size-full" strokeWidth={1.75} aria-hidden />
         </motion.span>
       </motion.span>
-      <span className={clsx("text-[11px] font-medium leading-none tablet:hidden", active ? "text-ink" : "text-ink-600")}>{label}</span>
+      <span className={clsx("text-[11px] leading-none desktop:text-[13px]", active ? "font-semibold text-accent-strong" : "font-medium text-ink-600 group-hover:text-ink")}>{label}</span>
       {/* Running-app dot under the active item. */}
       <span className="flex h-1 items-center">
         {active && <motion.span layoutId="dock-dot" transition={spring} className="size-1 rounded-full bg-accent-strong" />}
