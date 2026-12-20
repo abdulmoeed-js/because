@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ClipboardCopy, Lock, Mail, MessageSquare, Pencil, X } from "lucide-react";
@@ -46,6 +47,7 @@ export function UpdateComposer({ week, counts, range, topId, onClose }: { week: 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
+      track("update_copied", { format: prefs.format, wins: wins.length, via: "copy" });
       toast(prefs.format === "slack" ? "Copied. Paste it in Slack." : "Copied. Paste it in your email.");
     } catch {
       toast("Couldn't copy. Select the text and copy it instead.");
@@ -133,7 +135,7 @@ export function UpdateComposer({ week, counts, range, topId, onClose }: { week: 
                 <ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> {prefs.format === "slack" ? "Copy for Slack" : "Copy"}
               </Button>
               {prefs.format === "email" && (
-                <a href={wins.length ? mailtoFor(subject, text) : undefined} onClick={() => wins.length && cheer.recapDone()} aria-disabled={!wins.length} className={clsx("inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-5 font-semibold text-white hover:bg-ink/90", !wins.length && "pointer-events-none opacity-50")}>
+                <a href={wins.length ? mailtoFor(subject, text) : undefined} onClick={() => { if (wins.length) { track("update_copied", { format: "email", wins: wins.length, via: "mailto" }); cheer.recapDone(); } }} aria-disabled={!wins.length} className={clsx("inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-5 font-semibold text-white hover:bg-ink/90", !wins.length && "pointer-events-none opacity-50")}>
                   <Mail className="size-4" strokeWidth={1.75} aria-hidden /> Open in email
                 </a>
               )}

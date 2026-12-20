@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { motion } from "motion/react";
 import { Bell, Lock, Mail, MessageCircle, Smartphone } from "lucide-react";
 import clsx from "clsx";
@@ -12,7 +13,9 @@ import { spring } from "@/lib/motion";
 export function ReminderCard() {
   const r = useReminder();
   const save = (patch: Partial<Reminder>, msg?: string) => {
-    setReminder({ ...r, ...patch });
+    const next = { ...r, ...patch };
+    setReminder(next);
+    track("reminder_changed", { day: next.day, email: next.email, push: next.push });
     if (msg) toast(msg);
   };
   const dayLabel = DAYS.find((d) => d.day === r.day)?.label ?? "Fri";

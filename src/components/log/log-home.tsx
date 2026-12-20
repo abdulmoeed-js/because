@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Lock } from "lucide-react";
@@ -52,6 +54,7 @@ export function LogHome() {
     }
     const fin = finalizeDraft(proof);
     const saved = entryStore.add({ did, result, ...fin });
+    track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "log" });
     if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => setHelper([saved]) }, duration: 6000 });
     else if (fin.proofs.length) cheer.proofAdded();
     else cheer.saved(true);
@@ -93,7 +96,7 @@ export function LogHome() {
                 }
               }}
             />
-            <Suggestions label="Ideas for what you did" items={didSuggestions} onPick={(s) => { setDid(s); didRef.current?.focus(); }} />
+            <Suggestions label="Ideas for what you did" items={didSuggestions} onPick={(s) => { setDid(s); track("suggestion_used", { field: "did" }); didRef.current?.focus(); }} />
             <div className="h-px bg-line" />
             <Field
               ref={resultRef}
@@ -105,7 +108,7 @@ export function LogHome() {
               onFocus={() => setFocus("result")}
               onChange={(e) => setResult(e.target.value)}
             />
-            <Suggestions label="Ideas for what changed" items={resultSuggestions} onPick={(s) => { setResult(s); resultRef.current?.focus(); }} />
+            <Suggestions label="Ideas for what changed" items={resultSuggestions} onPick={(s) => { setResult(s); track("suggestion_used", { field: "result" }); resultRef.current?.focus(); }} />
             <div onFocus={() => setFocus(null)}>
               <PolishBar key={formKey} did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
             </div>
@@ -127,7 +130,7 @@ export function LogHome() {
             </AnimatePresence>
           </Button>
           <p className="-mt-1 flex items-center justify-center gap-1.5 text-[13px] text-ink-600">
-            <Lock className="size-3.5 text-accent-strong" strokeWidth={1.75} aria-hidden /> Private to you. Your employer can&apos;t see this.
+            <Lock className="size-3.5 text-accent-strong" strokeWidth={1.75} aria-hidden /> Private to you. Your employer can&apos;t see this. <Link href="/privacy" className="font-semibold text-accent-strong underline-offset-4 hover:underline">How</Link>
           </p>
         </form>
         <RolePicker />

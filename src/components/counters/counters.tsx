@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
@@ -109,6 +110,7 @@ function CounterTile({ counter, week, quarter }: { counter: Counter; week: strin
 
   function plus() {
     counterStore.tick(counter.id);
+    track("counter_tick");
     const id = Date.now();
     setBursts((b) => [...b, id]);
     setTimeout(() => setBursts((b) => b.filter((x) => x !== id)), 700);

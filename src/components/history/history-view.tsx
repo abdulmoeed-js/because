@@ -1,22 +1,20 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, Download, FileDown, FileSpreadsheet, FileText, Search, Trash2, X } from "lucide-react";
+import { Bookmark, Download, FileDown, FileSpreadsheet, FileText, Search, X } from "lucide-react";
 import { toast } from "sonner";
-import clsx from "clsx";
 import { Button } from "@/components/ui/button";
-import { Card, IconRing } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { EntryRow } from "@/components/log/entry-row";
 import { ResultHelper } from "@/components/result-helper/result-helper";
+import { DataCard } from "@/components/settings/data-card";
 import { useEntries } from "@/lib/entry-store";
 import { becauseSentence } from "@/lib/polish";
 import { proofTypeLabel, type Entry, type ProofType } from "@/lib/types";
 import {
-  allLocalData,
   applyFilter,
-  deleteAllLocalData,
   describeFilter,
   download,
   EMPTY_FILTER,
@@ -48,7 +46,6 @@ export function HistoryView() {
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
   const [helper, setHelper] = useState<Entry[] | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (!now) return <div className="h-[60vh]" aria-busy="true" />;
 
@@ -67,6 +64,7 @@ export function HistoryView() {
 
   function exportAs(kind: "md" | "csv" | "pdf") {
     if (!shown.length) return;
+    track("export", { format: kind, count: shown.length, filtered });
     if (kind === "md") download(`because-record-${stamp()}.md`, toMarkdown(shown, f), "text/markdown;charset=utf-8");
     if (kind === "csv") download(`because-record-${stamp()}.csv`, toCsv(shown), "text/csv;charset=utf-8");
     if (kind === "pdf") {
@@ -74,16 +72,6 @@ export function HistoryView() {
       return;
     }
     toast(`Exported ${shown.length} ${shown.length === 1 ? "win" : "wins"}. Ready for your review.`);
-  }
-
-  function deleteAll() {
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      setTimeout(() => setConfirmDelete(false), 4000);
-      return;
-    }
-    deleteAllLocalData();
-    window.location.reload();
   }
 
   return (
@@ -198,23 +186,7 @@ export function HistoryView() {
           </div>
         )}
 
-        <Card className="mt-4 flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <IconRing><Download className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
-            <div>
-              <h2 className="text-[17px] font-bold text-ink">Your data</h2>
-              <p className="text-[13px] text-ink-600">It&apos;s yours. Take all of it, or wipe it, any time.</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="secondary" onClick={() => { download(`because-all-data-${stamp()}.json`, JSON.stringify(allLocalData(), null, 2), "application/json"); toast("Downloaded all your data."); }}>
-              <Download className="size-4" strokeWidth={1.75} aria-hidden /> Download all my data
-            </Button>
-            <Button type="button" variant="ghost" className={clsx("text-danger", confirmDelete && "bg-danger/10")} onClick={deleteAll}>
-              <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> {confirmDelete ? "Tap again to delete everything" : "Delete everything on this device"}
-            </Button>
-          </div>
-        </Card>
+        <DataCard className="mt-4" count={entries.length} />
       </div>
 
       <PrintView entries={shown} filter={f} />
