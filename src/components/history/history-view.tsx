@@ -4,13 +4,14 @@ import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, Download, FileDown, FileSpreadsheet, FileText, Search, X } from "lucide-react";
+import { Bookmark, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
+import clsx from "clsx";
+import { PageHeader } from "@/components/shell/page-header";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EntryRow } from "@/components/log/entry-row";
 import { ResultHelper } from "@/components/result-helper/result-helper";
-import { DataCard } from "@/components/settings/data-card";
 import { useEntries } from "@/lib/entry-store";
 import { becauseSentence } from "@/lib/polish";
 import { proofTypeLabel, type Entry, type ProofType } from "@/lib/types";
@@ -47,6 +48,7 @@ export function HistoryView() {
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
   const [helper, setHelper] = useState<Entry[] | null>(null);
+  const [more, setMore] = useState(false);
 
   if (!now) return <div className="h-[60vh]" aria-busy="true" />;
 
@@ -55,6 +57,7 @@ export function HistoryView() {
   const speakers = speakersIn(entries);
   const filtered = !isEmptyFilter(f);
   const set = (patch: Partial<Filter>) => setF({ ...f, ...patch });
+  const extra = f.status.length + f.types.length + f.said.length;
 
   function saveView() {
     const s = savedFilters.add(name, f);
@@ -78,45 +81,72 @@ export function HistoryView() {
   return (
     <>
       <div className="flex flex-col gap-5 print:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">History</h1>
-          <motion.span variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
-            {filtered ? <><AnimatedNumber value={shown.length} /> of {entries.length}</> : <AnimatedNumber value={entries.length} />} {entries.length === 1 ? "win" : "wins"}
-          </motion.span>
+        <PageHeader
+          title="Record"
+          tabs="record"
+          summary="Every win you've logged, newest first. Filter it, save views and export for reviews."
+          actions={
+            <motion.span variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
+              {filtered ? <><AnimatedNumber value={shown.length} /> of {entries.length}</> : <AnimatedNumber value={entries.length} />} {entries.length === 1 ? "win" : "wins"}
+            </motion.span>
+          }
+        />
+
+        <div className="flex items-center gap-2">
+          <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-page px-4 shadow-[0_1px_2px_rgba(14,15,12,0.04),0_8px_24px_rgba(75,42,156,0.08)] transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-[0_1px_2px_rgba(14,15,12,0.05),0_12px_28px_rgba(75,42,156,0.14)]">
+            <Search className="size-5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden />
+            <input data-search dir="auto" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search wins, results and quotes" aria-label="Search" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-400 focus:outline-none" />
+            {f.q ? (
+              <button type="button" aria-label="Clear search" onClick={() => set({ q: "" })} className="flex size-8 items-center justify-center rounded-full text-ink-600 hover:bg-chip"><X className="size-4" aria-hidden /></button>
+            ) : (
+              <kbd className="hidden rounded-md bg-chip px-1.5 py-0.5 text-[13px] font-semibold text-ink-600 desktop:inline">/</kbd>
+            )}
+          </label>
+          <motion.button
+            type="button"
+            aria-expanded={more}
+            aria-controls="more-filters"
+            onClick={() => setMore((v) => !v)}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.95 }}
+            className={clsx("inline-flex h-12 flex-none items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors", more || extra ? "bg-accent text-accent-ink" : "bg-chip text-ink hover:bg-accent-soft")}
+          >
+            <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
+            Filters{extra ? ` · ${extra}` : ""}
+          </motion.button>
         </div>
 
-        <label className="flex h-12 items-center gap-2.5 rounded-full bg-page px-4 shadow-[0_1px_2px_rgba(14,15,12,0.04),0_8px_24px_rgba(75,42,156,0.08)] focus-within:ring-2 focus-within:ring-accent">
-          <Search className="size-5 text-accent-strong" strokeWidth={1.75} aria-hidden />
-          <input dir="auto" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search what you did, results and quotes" aria-label="Search" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-400 focus:outline-none" />
-          {f.q && (
-            <button type="button" aria-label="Clear search" onClick={() => set({ q: "" })} className="rounded-full p-1 text-ink-600 hover:bg-chip"><X className="size-4" aria-hidden /></button>
-          )}
-        </label>
-
-        <div className="flex flex-col gap-3">
-          <FilterRow label="When">
-            {(Object.keys(periodLabel) as Period[]).map((p) => (
-              <Chip key={p} selected={f.period === p} onClick={() => set({ period: p })}>{periodLabel[p]}</Chip>
-            ))}
-          </FilterRow>
-          <FilterRow label="Show">
-            {(Object.keys(statusLabel) as Status[]).map((s) => (
-              <Chip key={s} selected={f.status.includes(s)} onClick={() => set({ status: toggle(f.status, s) })}>{statusLabel[s]}</Chip>
-            ))}
-          </FilterRow>
-          <FilterRow label="Proof type">
-            {(Object.keys(proofTypeLabel) as ProofType[]).map((t) => (
-              <Chip key={t} selected={f.types.includes(t)} onClick={() => set({ types: toggle(f.types, t) })}>{proofTypeLabel[t]}</Chip>
-            ))}
-          </FilterRow>
-          {speakers.length > 0 && (
-            <FilterRow label="Who said it">
-              {speakers.map((r) => (
-                <Chip key={r} selected={f.said.includes(r)} onClick={() => set({ said: toggle(f.said, r) })}>{r}</Chip>
-              ))}
-            </FilterRow>
-          )}
+        <div role="group" aria-label="When" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:px-0 [&>*]:shrink-0">
+          {(Object.keys(periodLabel) as Period[]).map((p) => (
+            <Chip key={p} selected={f.period === p} onClick={() => set({ period: p })}>{periodLabel[p]}</Chip>
+          ))}
         </div>
+
+        <AnimatePresence initial={false}>
+          {more && (
+            <motion.div id="more-filters" key="more" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
+              <div className="flex flex-col gap-3 rounded-[20px] bg-surface p-4">
+                <FilterRow label="Show">
+                  {(Object.keys(statusLabel) as Status[]).map((s) => (
+                    <Chip key={s} selected={f.status.includes(s)} className={f.status.includes(s) ? undefined : "bg-page!"} onClick={() => set({ status: toggle(f.status, s) })}>{statusLabel[s]}</Chip>
+                  ))}
+                </FilterRow>
+                <FilterRow label="Proof type">
+                  {(Object.keys(proofTypeLabel) as ProofType[]).map((t) => (
+                    <Chip key={t} selected={f.types.includes(t)} className={f.types.includes(t) ? undefined : "bg-page!"} onClick={() => set({ types: toggle(f.types, t) })}>{proofTypeLabel[t]}</Chip>
+                  ))}
+                </FilterRow>
+                {speakers.length > 0 && (
+                  <FilterRow label="Who said it">
+                    {speakers.map((r) => (
+                      <Chip key={r} selected={f.said.includes(r)} className={f.said.includes(r) ? undefined : "bg-page!"} onClick={() => set({ said: toggle(f.said, r) })}>{r}</Chip>
+                    ))}
+                  </FilterRow>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {(saved.length > 0 || filtered) && (
           <div className="flex flex-wrap items-center gap-2">
@@ -148,16 +178,6 @@ export function HistoryView() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 rounded-[20px] bg-accent-soft p-3">
-          <span className="flex w-full items-center gap-2 pl-1 text-[14px] font-semibold text-accent-ink tablet:w-auto">
-            <Download className="size-4" strokeWidth={1.75} aria-hidden /> Export {filtered ? "this view" : "everything"}
-          </span>
-          <span className="hidden flex-1 tablet:block" />
-          <ExportButton icon={<FileText className="size-4" strokeWidth={1.75} aria-hidden />} label="Markdown" disabled={!shown.length} onClick={() => exportAs("md")} />
-          <ExportButton icon={<FileSpreadsheet className="size-4" strokeWidth={1.75} aria-hidden />} label="CSV" disabled={!shown.length} onClick={() => exportAs("csv")} />
-          <ExportButton icon={<FileDown className="size-4" strokeWidth={1.75} aria-hidden />} label="PDF" disabled={!shown.length} onClick={() => exportAs("pdf")} />
-        </div>
-
         {entries.length === 0 ? (
           <div className="rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
             <p className="font-semibold text-accent-ink">Nothing here yet.</p>
@@ -187,7 +207,15 @@ export function HistoryView() {
           </div>
         )}
 
-        <DataCard className="mt-4" count={entries.length} />
+        <div className="flex flex-wrap items-center gap-2 rounded-[20px] bg-accent-soft p-3">
+          <span className="flex w-full items-center gap-2 pl-1 text-[14px] font-semibold text-accent-ink tablet:w-auto">
+            <Download className="size-4" strokeWidth={1.75} aria-hidden /> Export {filtered ? "this view" : "everything"}
+          </span>
+          <span className="hidden flex-1 tablet:block" />
+          <ExportButton icon={<FileText className="size-4" strokeWidth={1.75} aria-hidden />} label="Markdown" disabled={!shown.length} onClick={() => exportAs("md")} />
+          <ExportButton icon={<FileSpreadsheet className="size-4" strokeWidth={1.75} aria-hidden />} label="CSV" disabled={!shown.length} onClick={() => exportAs("csv")} />
+          <ExportButton icon={<FileDown className="size-4" strokeWidth={1.75} aria-hidden />} label="PDF" disabled={!shown.length} onClick={() => exportAs("pdf")} />
+        </div>
       </div>
 
       <PrintView entries={shown} filter={f} />
@@ -199,7 +227,7 @@ export function HistoryView() {
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-1.5 tablet:flex-row tablet:items-center tablet:gap-3">
-      <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-600 tablet:w-24 tablet:shrink-0">{label}</span>
+      <span className="text-[13px] font-semibold uppercase tracking-[0.04em] text-ink-600 tablet:w-24 tablet:shrink-0">{label}</span>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:overflow-visible tablet:px-0 tablet:pb-0 [&>*]:shrink-0">{children}</div>
     </div>
   );
@@ -226,7 +254,7 @@ function PrintView({ entries, filter }: { entries: Entry[]; filter: Filter }) {
             {g.items.map((e) => (
               <li key={e.id} className="break-inside-avoid text-sm">
                 <p className="font-semibold">{becauseSentence(e)}</p>
-                <p className="text-xs text-black/70">
+                <p className="text-[13px] text-black/70">
                   {new Date(e.loggedAt).toLocaleDateString("en", { weekday: "short", day: "numeric", month: "short" })}
                   {e.proofType ? ` · ${proofTypeLabel[e.proofType]}` : ""}
                   {!e.confidential && e.proofs?.filter((p) => p.kind === "quote" && p.text).map((p) => ` · "${p.text}"${p.speakerRole ? ` (${p.speakerRole})` : ""}`).join("")}
@@ -236,7 +264,7 @@ function PrintView({ entries, filter }: { entries: Entry[]; filter: Filter }) {
           </ul>
         </section>
       ))}
-      <p className="mt-6 text-xs text-black/60">Made with Because. Private record kept by its owner.</p>
+      <p className="mt-6 text-[13px] text-black/60">Made with Because. Private record kept by its owner.</p>
     </div>
   );
 }

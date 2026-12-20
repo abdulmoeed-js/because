@@ -49,7 +49,7 @@ export function SlotRow({
     <motion.li layout variants={fadeUp} initial="hidden" animate="show" transition={spring} className="grid list-none grid-cols-[64px_minmax(0,1fr)] gap-3 tablet:grid-cols-[88px_minmax(0,1fr)]">
       <div className="flex flex-col items-end pt-4 text-right">
         <span className={clsx("text-[13px] font-semibold tabular", state === "now" ? "text-accent-strong" : "text-ink")}>{fmtMin(slot.start)}</span>
-        <span className="text-xs text-ink-600 tabular">{fmtDuration(slot.mins)}</span>
+        <span className="text-[13px] text-ink-600 tabular">{fmtDuration(slot.mins)}</span>
       </div>
 
       <div
@@ -106,7 +106,7 @@ export function SlotRow({
             {entries.length > 1 && <Tag className="hidden bg-accent! tabular tablet:inline">{entries.length} entries</Tag>}
           </span>
           {state === "now" && (
-            <span className="flex items-center gap-1.5 rounded-full bg-accent-strong px-2.5 py-1 text-xs font-semibold text-white">
+            <span className="flex items-center gap-1.5 rounded-full bg-accent-strong px-2.5 py-1 text-[13px] font-semibold text-white">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-accent" />

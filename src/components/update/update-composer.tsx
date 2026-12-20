@@ -140,7 +140,7 @@ export function UpdateComposer({ week, counts, range, topId, onClose }: { week: 
                 </a>
               )}
             </div>
-            <p className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-600">
+            <p className="flex items-start gap-1.5 text-[13px] leading-snug text-ink-600">
               <Lock className="mt-0.5 size-3.5 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden />
               Because never sends this. You choose what to share. Only the one-line sentences go in, never your proof or quotes.
             </p>
@@ -153,7 +153,7 @@ export function UpdateComposer({ week, counts, range, topId, onClose }: { week: 
 
 function Input({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
-    <label className="flex flex-col gap-1 text-[12px] font-semibold text-ink-600">
+    <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-600">
       {label}
       <input dir="auto" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="h-11 rounded-[14px] bg-surface px-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent" />
     </label>

@@ -11,11 +11,13 @@ import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Burst, ResultHelper } from "@/components/result-helper/result-helper";
-import { ReminderCard } from "@/components/recap/reminder-card";
+import { PageHeader } from "@/components/shell/page-header";
+import Link from "next/link";
+import { Bell, ChevronRight } from "lucide-react";
 import { UpdateComposer } from "@/components/update/update-composer";
 import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
 import { countSince, useCounters } from "@/lib/counter-store";
-import { canSkip, recapStore, streak, useRecaps, weekKey, weekRange } from "@/lib/recap-store";
+import { DAYS, canSkip, recapStore, streak, useRecaps, useReminder, weekKey, weekRange } from "@/lib/recap-store";
 import { becauseSentence } from "@/lib/polish";
 import { useRole } from "@/lib/role-packs";
 import { useClock } from "@/lib/use-clock";
@@ -73,18 +75,19 @@ export function RecapFlow() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Friday recap</h1>
-          <p className="mt-1 text-[15px] text-ink-600">{weekRange(today)} · Two minutes to turn the week into proof.</p>
-        </div>
-        <motion.span key={run} variants={pop} initial="hidden" animate="show" className={clsx("inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold tabular", run ? "bg-accent text-accent-ink" : "bg-accent-soft text-accent-strong")}>
-          <Flame className="size-4" strokeWidth={2} aria-hidden />
-          {run ? <><AnimatedNumber value={run} />-week streak</> : "Start a streak"}
-        </motion.span>
-      </div>
+      <PageHeader
+        title="Friday recap"
+        tabs="record"
+        summary={<>{weekRange(today)} · Two minutes to turn the week into proof.</>}
+        actions={
+          <motion.span key={run} variants={pop} initial="hidden" animate="show" className={clsx("inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold tabular", run ? "bg-accent text-accent-ink" : "bg-accent-soft text-accent-strong")}>
+            <Flame className="size-4" strokeWidth={2} aria-hidden />
+            {run ? <><AnimatedNumber value={run} />-week streak</> : "Start a streak"}
+          </motion.span>
+        }
+      />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 desktop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] desktop:gap-10">
+      <div className="flex flex-col gap-4">
         <div className="relative flex min-w-0 flex-col gap-4">
           <AnimatePresence mode="wait" initial={false}>
             {rec?.doneAt ? (
@@ -98,7 +101,7 @@ export function RecapFlow() {
                   </p>
                   {topEntry && (
                     <div className="relative rounded-[18px] bg-page/80 p-4">
-                      <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.04em] text-accent-strong"><Star className="size-3.5" fill="currentColor" aria-hidden /> Top win</p>
+                      <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong"><Star className="size-3.5" fill="currentColor" aria-hidden /> Top win</p>
                       <p className="mt-1 text-[17px] font-semibold text-ink">{becauseSentence(topEntry)}</p>
                     </div>
                   )}
@@ -124,7 +127,7 @@ export function RecapFlow() {
                         <span className="h-1.5 overflow-hidden rounded-full bg-accent-soft">
                           <motion.span className="block h-full rounded-full bg-accent-strong" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={spring} />
                         </span>
-                        <span className={clsx("text-[12px] font-semibold", i === step ? "text-accent-strong" : "text-ink-600")}>{s}</span>
+                        <span className={clsx("text-[13px] font-semibold", i === step ? "text-accent-strong" : "text-ink-600")}>{s}</span>
                       </button>
                     </li>
                   ))}
@@ -162,7 +165,7 @@ export function RecapFlow() {
           <AnimatePresence>{celebrate && <Burst />}</AnimatePresence>
         </div>
 
-        <ReminderCard />
+        <ReminderLink />
       </div>
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
       <AnimatePresence>
@@ -184,7 +187,7 @@ function WeekSummary({ week, withProof, ticks }: { week: Entry[]; withProof: num
         {stats.map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.05 * i }} className="rounded-[18px] bg-accent-soft p-3">
             <p className="text-[28px] font-bold leading-none text-accent-ink tabular">{s.n}</p>
-            <p className="mt-1 text-[12px] font-medium text-accent-strong">{s.label}</p>
+            <p className="mt-1 text-[13px] font-medium text-accent-strong">{s.label}</p>
           </motion.div>
         ))}
       </div>
@@ -298,5 +301,24 @@ function TopStep({ week, top, onPick }: { week: Entry[]; top?: string; onPick: (
         })}
       </div>
     </>
+  );
+}
+
+/** Reminder settings live on You; this row shows the current one and links there. */
+function ReminderLink() {
+  const r = useReminder();
+  const day = DAYS.find((d) => d.day === r.day)?.label ?? "Fri";
+  const [h, m] = r.time.split(":").map(Number);
+  const time = new Date(2000, 0, 1, h || 0, m || 0).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
+  const how = [r.email && "email", r.push && "push"].filter(Boolean).join(" and ") || "in the app only";
+  return (
+    <Link href="/settings#reminders" className="group flex items-center gap-3 rounded-[20px] bg-surface p-4 transition-colors hover:bg-accent-soft/60">
+      <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent-soft text-accent-strong transition-transform group-hover:rotate-12"><Bell className="size-5" strokeWidth={1.75} aria-hidden /></span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[15px] font-semibold text-ink">Reminder: {day} at {time}</span>
+        <span className="text-[13px] text-ink-600">By {how}. Change it in You.</span>
+      </span>
+      <ChevronRight className="size-5 text-ink-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
+    </Link>
   );
 }
