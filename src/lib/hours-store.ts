@@ -1,0 +1,36 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { localValue } from "./local-value";
+import type { SlotKind } from "./shift-store";
+
+/**
+ * The Hours view covers the whole day: 24 one-hour rows, no shift to set up, so overtime and
+ * changing shifts just work. Per hour you can mark what it was (focus, meeting, break) or
+ * "nothing to note". Kept per local date.
+ */
+export type HourMark = { kind?: SlotKind; quiet?: boolean };
+export type HourMarks = Record<string, Record<string, HourMark>>;
+
+const marks = localValue<HourMarks>("because.hourmarks.v1", {});
+
+export const useHourMarks = () => useSyncExternalStore(marks.subscribe, marks.get, () => marks.fallback);
+
+export function setHourMark(date: string, hour: number, patch: HourMark) {
+  const all = marks.get();
+  const day = { ...(all[date] ?? {}) };
+  const next = { ...(day[hour] ?? {}), ...patch };
+  if (!next.kind && !next.quiet) delete day[hour];
+  else day[hour] = next;
+  marks.set({ ...all, [date]: day });
+}
+
+export const SEGMENTS = [
+  { id: "night", label: "Night", from: 0, to: 6 },
+  { id: "morning", label: "Morning", from: 6, to: 12 },
+  { id: "afternoon", label: "Afternoon", from: 12, to: 18 },
+  { id: "evening", label: "Evening", from: 18, to: 24 },
+] as const;
+
+/** "9 AM", "12 PM". */
+export const hourLabel = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h % 24 < 12 ? "AM" : "PM"}`;
