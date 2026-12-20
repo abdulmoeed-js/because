@@ -67,7 +67,7 @@ export function Counters() {
             <div className="flex flex-col gap-2 rounded-[var(--radius-action)] bg-accent-soft/60 p-3">
               {suggestions.length > 0 && (
                 <>
-                  <span className="text-[13px] font-medium text-accent-ink">Suggested for {role.label.toLowerCase()}</span>
+                  <span className="text-[13px] font-medium text-accent-ink">{role.id === "general" ? "Ideas for your work" : `Ideas for ${role.label.toLowerCase()} work`}</span>
                   <div className="flex flex-wrap gap-2" role="group" aria-label="Suggested counters">
                     {suggestions.map((s) => (
                       <Chip key={s} className="bg-page!" onClick={() => add(s)}>

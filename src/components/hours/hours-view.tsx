@@ -89,26 +89,28 @@ export function HoursView() {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader
-        title="Today"
-        tabs="today"
-        summary="Every hour of the day, midnight to midnight. Log what you got done when you did it."
-        actions={
-          <div className="flex items-center gap-1 rounded-full bg-page p-1 shadow-[var(--shadow-float)]">
-            <button type="button" aria-label="Previous day" onClick={() => go(-1)} className="flex size-10 items-center justify-center rounded-full text-accent-strong transition-colors hover:bg-accent-soft">
-              <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
-            </button>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={date} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={spring} className="min-w-[104px] text-center text-sm font-semibold tabular">
-                {dayLabel}
-              </motion.span>
-            </AnimatePresence>
-            <button type="button" aria-label="Next day" onClick={() => go(1)} className="flex size-10 items-center justify-center rounded-full text-accent-strong transition-colors hover:bg-accent-soft">
-              <ChevronRight className="size-5" strokeWidth={1.75} aria-hidden />
-            </button>
-          </div>
-        }
-      />
+      <PageHeader title="Hours" tabs="today" summary="Every hour, midnight to midnight. Log what you did when you did it." />
+
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1 rounded-full bg-page p-1 shadow-[var(--shadow-float)]">
+          <button type="button" aria-label="Previous day" onClick={() => go(-1)} className="flex size-10 items-center justify-center rounded-full text-accent-strong transition-colors hover:bg-accent-soft">
+            <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
+          </button>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={date} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={spring} aria-live="polite" className="min-w-[104px] text-center text-sm font-semibold tabular">
+              {dayLabel}
+            </motion.span>
+          </AnimatePresence>
+          <button type="button" aria-label="Next day" onClick={() => go(1)} className="flex size-10 items-center justify-center rounded-full text-accent-strong transition-colors hover:bg-accent-soft">
+            <ChevronRight className="size-5" strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
+        {offset !== 0 && (
+          <button type="button" onClick={() => go(-offset)} className="min-h-10 rounded-full px-3 text-[14px] font-semibold text-accent-strong hover:bg-accent-soft">
+            Back to today
+          </button>
+        )}
+      </div>
 
       {/* Day at a glance: 24 cells, darker where more was logged. Tap one to jump to that hour. */}
       <div className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-accent p-4 text-accent-ink desktop:p-5">
@@ -119,7 +121,7 @@ export function HoursView() {
           </p>
           <p className="text-[13px] font-medium">{span ? `Active ${span}` : offset > 0 ? "Plan ahead or log later." : "Nothing logged yet."}</p>
         </div>
-        <div role="group" aria-label="Jump to an hour" className="grid grid-cols-12 gap-1 tablet:grid-cols-24">
+        <div role="group" aria-label="Jump to an hour" className="grid grid-cols-8 gap-x-1 gap-y-6 pb-5 tablet:grid-cols-24 tablet:gap-y-1">
           {slots.map((s) => {
             const n = byHour.get(s.index)?.length ?? 0;
             return (
@@ -140,13 +142,13 @@ export function HoursView() {
                 )}
               >
                 {s.index === nowHour && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-md ring-2 ring-accent-ink motion-safe:animate-ping" />}
-                {s.index % 6 === 0 && <span className="pointer-events-none absolute -bottom-5 left-0 hidden text-[13px] font-semibold text-accent-ink/80 tablet:block">{hourLabel(s.index)}</span>}
+                {s.index % 8 === 0 && <span aria-hidden className="pointer-events-none absolute -bottom-5 left-0 whitespace-nowrap text-[13px] font-semibold text-accent-ink/80 tablet:hidden">{hourLabel(s.index)}</span>}
+                {s.index % 6 === 0 && <span aria-hidden className="pointer-events-none absolute -bottom-5 left-0 hidden whitespace-nowrap text-[13px] font-semibold text-accent-ink/80 tablet:block">{hourLabel(s.index)}</span>}
               </motion.button>
             );
           })}
         </div>
-        <p className="text-[12px] font-medium text-accent-ink/80 tablet:hidden">Top row 12 AM – 11 AM · bottom row 12 PM – 11 PM</p>
-        <div className="hidden h-3 tablet:block" aria-hidden />
+
       </div>
 
       <div className="flex flex-col gap-3">
@@ -166,7 +168,7 @@ export function HoursView() {
                 <ChevronDown className={clsx("size-4 text-accent-strong transition-transform duration-200", !opened && "-rotate-90")} strokeWidth={2} aria-hidden />
                 <span className="text-[15px] font-semibold text-ink">{seg.label}</span>
                 <span className="text-[13px] text-ink-600 tabular">{hourLabel(seg.from)} – {hourLabel(seg.to)}</span>
-                {hasNow && <span className="rounded-full bg-accent-strong px-2 py-0.5 text-[12px] font-semibold text-white">Now</span>}
+                {hasNow && <span className="rounded-full bg-accent-strong px-2 py-0.5 text-[13px] font-semibold text-white">Now</span>}
                 <span className="flex-1" />
                 <span className={clsx("rounded-full px-2.5 py-1 text-[13px] font-semibold tabular transition-colors", count ? "bg-accent-soft text-accent-ink" : "text-ink-600 group-hover:bg-chip")}>
                   {count ? `${count} logged` : opened ? "Hide" : "Show"}

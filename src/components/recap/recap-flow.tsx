@@ -79,12 +79,16 @@ export function RecapFlow() {
       <PageHeader
         title="Friday recap"
         tabs="record"
-        summary={<>{weekRange(today)} · Two minutes to turn the week into proof.</>}
-        actions={
-          <motion.span key={run} variants={pop} initial="hidden" animate="show" className={clsx("inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold tabular", run ? "bg-accent text-accent-ink" : "bg-accent-soft text-accent-strong")}>
-            <Flame className="size-4" strokeWidth={2} aria-hidden />
-            {run ? <><AnimatedNumber value={run} />-week streak</> : "Start a streak"}
-          </motion.span>
+        summary={
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{weekRange(today)}</span>
+            <span aria-hidden>·</span>
+            {run ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><AnimatedNumber value={run} />-week streak</span>
+            ) : (
+              <span>Finish this recap to start a streak.</span>
+            )}
+          </span>
         }
       />
 

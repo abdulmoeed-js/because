@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, X } from "lucide-react";
+import { Camera, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { becauseSentence } from "@/lib/polish";
 import { isVague } from "@/lib/result-helper";
 import { ProofEditor } from "@/components/proof/proof-editor";
@@ -311,5 +311,10 @@ function RoleTag({ roleId }: { roleId?: string }) {
   const roles = useRoles();
   if (roles.profiles.length < 2) return null;
   const p = roles.profiles.find((x) => x.id === (roleId ?? "main")) ?? roles.profiles[0];
-  return <span className="max-w-full truncate rounded-full bg-accent-soft px-2 py-0.5 text-[13px] font-semibold text-accent-strong">{p.name}</span>;
+  return (
+    <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-accent-soft px-2 py-0.5 text-[13px] font-semibold text-accent-strong">
+      <UserRound className="size-3.5 flex-none" strokeWidth={2} aria-hidden />
+      <span className="truncate">{p.name}</span>
+    </span>
+  );
 }
