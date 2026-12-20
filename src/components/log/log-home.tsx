@@ -11,6 +11,9 @@ import { Field } from "@/components/ui/field";
 import { EntryRow } from "@/components/log/entry-row";
 import { Suggestions } from "@/components/log/suggestions";
 import { RolePicker } from "@/components/log/role-picker";
+import { ResultHelper } from "@/components/result-helper/result-helper";
+import { toast } from "sonner";
+import type { Entry } from "@/lib/types";
 import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
@@ -25,6 +28,7 @@ export function LogHome() {
   const [focus, setFocus] = useState<"did" | "result" | null>(null);
   const [justSaved, setJustSaved] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [helper, setHelper] = useState<Entry[] | null>(null);
   const didRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLInputElement>(null);
 
@@ -44,9 +48,10 @@ export function LogHome() {
       return;
     }
     const fin = finalizeDraft(proof);
-    entryStore.add({ did, result, ...fin });
-    if (fin.proofs.length) cheer.proofAdded();
-    else cheer.saved(Boolean(result.trim()));
+    const saved = entryStore.add({ did, result, ...fin });
+    if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => setHelper([saved]) }, duration: 6000 });
+    else if (fin.proofs.length) cheer.proofAdded();
+    else cheer.saved(true);
     setDid("");
     setResult("");
     setProof(emptyDraft());
@@ -126,9 +131,19 @@ export function LogHome() {
           <h2 id="this-week" className="flex items-center gap-2 text-[15px] font-semibold text-ink"><span className="size-2 rounded-full bg-accent-strong" aria-hidden />This week</h2>
           <AnimatePresence>
             {needsResult > 0 && (
-              <motion.span key={needsResult} variants={pop} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.8 }} className="rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning-ink tabular">
-                {needsResult} need a result
-              </motion.span>
+              <motion.button
+                type="button"
+                key={needsResult}
+                variants={pop}
+                initial="hidden"
+                animate="show"
+                exit={{ opacity: 0, scale: 0.8 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setHelper(entries.filter((e) => !e.result))}
+                className="rounded-full bg-warning-soft px-3 py-1.5 text-xs font-semibold text-warning-ink tabular hover:brightness-95"
+              >
+                {needsResult} need a result · Fix {needsResult === 1 ? "it" : "them"}
+              </motion.button>
             )}
           </AnimatePresence>
         </div>
@@ -141,7 +156,7 @@ export function LogHome() {
           <>
             <ul className="flex flex-col">
               <AnimatePresence initial={false}>
-                {thisWeek.map((e) => <EntryRow key={e.id} entry={e} />)}
+                {thisWeek.map((e) => <EntryRow key={e.id} entry={e} onFixResult={(x) => setHelper([x])} />)}
               </AnimatePresence>
             </ul>
             {thisWeek.length === 0 && <p className="py-3 text-sm text-ink-600">Nothing yet this week. One line is enough.</p>}
@@ -150,7 +165,7 @@ export function LogHome() {
                 <h2 className="mt-6 flex items-center gap-2 text-[15px] font-semibold text-ink-600"><span className="size-2 rounded-full bg-accent" aria-hidden />Earlier</h2>
                 <ul className="flex flex-col">
                   <AnimatePresence initial={false}>
-                    {earlier.map((e) => <EntryRow key={e.id} entry={e} />)}
+                    {earlier.map((e) => <EntryRow key={e.id} entry={e} onFixResult={(x) => setHelper([x])} />)}
                   </AnimatePresence>
                 </ul>
               </>
@@ -158,6 +173,7 @@ export function LogHome() {
           </>
         )}
       </section>
+      <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
     </div>
   );
 }

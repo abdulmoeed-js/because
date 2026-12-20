@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Trash2 } from "lucide-react";
+import { Camera, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2 } from "lucide-react";
+import { isVague } from "@/lib/result-helper";
 import { ProofEditor } from "@/components/proof/proof-editor";
 import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
 import { proofTypeLabel } from "@/lib/types";
@@ -18,7 +19,7 @@ const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en", { weekday
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
 const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "full", timeStyle: "short" });
 
-export function EntryRow({ entry }: { entry: Entry }) {
+export function EntryRow({ entry, onFixResult }: { entry: Entry; onFixResult?: (e: Entry) => void }) {
   const [editing, setEditing] = useState(false);
   const [did, setDid] = useState(entry.did);
   const [result, setResult] = useState(entry.result);
@@ -96,7 +97,7 @@ export function EntryRow({ entry }: { entry: Entry }) {
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate font-semibold">{entry.did}</span>
               {needsResult ? (
-                <span className="text-sm font-medium text-warning-ink">Needs a result · tap to add</span>
+                <span className="text-sm font-medium text-warning-ink">Needs a result</span>
               ) : (
                 <span className="truncate text-sm text-ink-600">{entry.result}</span>
               )}
@@ -111,6 +112,18 @@ export function EntryRow({ entry }: { entry: Entry }) {
           </motion.button>
         )}
       </AnimatePresence>
+      {!editing && onFixResult && (needsResult || isVague(entry.result)) && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={() => onFixResult(entry)}
+          className="mb-2 ml-14 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink"
+        >
+          <Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result in 3 taps" : "Make it stronger"}
+        </motion.button>
+      )}
     </motion.li>
   );
 }
