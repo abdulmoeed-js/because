@@ -13,6 +13,7 @@ import { Suggestions } from "@/components/log/suggestions";
 import { RolePicker } from "@/components/log/role-picker";
 import { Counters } from "@/components/counters/counters";
 import { PolishBar } from "@/components/polish/polish-bar";
+import { RecapNudge } from "@/components/recap/recap-nudge";
 import { ResultHelper } from "@/components/result-helper/result-helper";
 import { toast } from "sonner";
 import type { Entry } from "@/lib/types";
@@ -73,6 +74,7 @@ export function LogHome() {
           </motion.span>
         </div>
 
+        <RecapNudge />
         <form onSubmit={save} className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3 bg-page! shadow-[0_1px_2px_rgba(14,15,12,0.04),0_12px_32px_rgba(75,42,156,0.10)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.14)]">
             <Field
