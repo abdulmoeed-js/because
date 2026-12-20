@@ -18,6 +18,7 @@ const colLabel = (c: Col) => (c === "none" ? "No type yet" : proofTypeLabel[c]);
  */
 export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: Entry) => void }) {
   const [over, setOver] = useState<Col | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
   const byCol = (c: Col) => entries.filter((e) => (e.proofType ?? "none") === c);
 
   function move(id: string, c: Col) {
@@ -46,6 +47,7 @@ export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: E
               onDrop={(ev) => {
                 ev.preventDefault();
                 setOver(null);
+                setDragging(null);
                 move(ev.dataTransfer.getData("text/plain"), c);
               }}
               className={clsx(
@@ -55,7 +57,7 @@ export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: E
             >
               <header className="flex items-center justify-between gap-2 px-1.5 pt-1" title={c === "none" ? "Pick a type to show what kind of proof this is" : proofTypeHint[c]}>
                 <h3 className="text-[14px] font-semibold text-ink">{colLabel(c)}</h3>
-                <span className="rounded-full bg-page px-2 text-[13px] font-bold text-ink-600 tabular">{items.length}</span>
+                <motion.span key={items.length} initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={spring} className="rounded-full bg-page px-2 text-[13px] font-bold text-ink-600 tabular">{items.length}</motion.span>
               </header>
               <ul className="flex flex-col gap-2">
                 <AnimatePresence initial={false}>
@@ -66,8 +68,13 @@ export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: E
                         onDragStart={(ev) => {
                           ev.dataTransfer.setData("text/plain", e.id);
                           ev.dataTransfer.effectAllowed = "move";
+                          setDragging(e.id);
                         }}
-                        className="group flex cursor-grab flex-col gap-1.5 rounded-2xl bg-page p-3 shadow-[0_1px_2px_rgba(14,15,12,0.05)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(75,42,156,0.14)] active:cursor-grabbing"
+                        onDragEnd={() => setDragging(null)}
+                        className={clsx(
+                          "group flex cursor-grab flex-col gap-1.5 rounded-2xl bg-page p-3 shadow-[0_1px_2px_rgba(14,15,12,0.05)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(75,42,156,0.14)] active:cursor-grabbing",
+                          dragging === e.id && "rotate-2 scale-[0.98] opacity-50",
+                        )}
                       >
                         <button type="button" onClick={() => onOpen(e)} className="text-left">
                           <span className="line-clamp-3 text-[15px] font-semibold leading-snug text-ink">{e.did}</span>

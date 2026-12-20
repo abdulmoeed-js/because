@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { BadgeCheck, ChevronRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ import { fadeUp, spring } from "@/lib/motion";
 
 const proInterest = localValue<boolean>("because.pro-interest.v1", false);
 
-const FREE = ["One-line log, proof and counters", "Backup to your account", "Friday recap and weekly update", "Email and push reminders", "10 AI English fixes a week", "Markdown, CSV and PDF export"];
+const FREE = ["One-line log, proof and counters", "Backup to your account", "Friday recap and weekly update", "Email and push reminders", "10 AI English fixes a week", "Up to 3 roles", "Board, calendar and saved views", "Markdown, CSV and PDF export"];
 const PRO = ["Everything in Free", "SMS and WhatsApp reminders", "Unlimited AI with a stronger model", "Review pack for appraisal season", "Sign in with your phone number"];
 
 export function SettingsView() {
@@ -29,12 +29,8 @@ export function SettingsView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="You" summary="Your account, reminders, role, plan and data." />
-      <nav aria-label="On this page" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto bg-page/80 px-4 py-2 backdrop-blur [scrollbar-width:none] tablet:mx-0 tablet:rounded-full tablet:px-2">
-        {[["account", "Account"], ["reminders", "Reminders"], ["role", "Roles"], ["plan", "Plan"], ["data", "Data"], ["legal", "Privacy"]].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="inline-flex min-h-10 flex-none items-center rounded-full bg-chip px-3.5 text-[14px] font-semibold text-ink-600 transition-colors hover:bg-accent-soft hover:text-accent-ink">{label}</a>
-        ))}
-      </nav>
+      <PageHeader title="You" summary="Your account, reminders, roles, plan and data." />
+      <JumpNav />
 
       <div className="flex flex-col gap-4">
           <div id="account" className="scroll-mt-32"><AccountCard /></div>
@@ -101,5 +97,61 @@ function LinkRow({ href, icon, label, note }: { href: string; icon: React.ReactN
       </span>
       <ChevronRight className="size-5 text-ink-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>
+  );
+}
+
+const sections = [["account", "Account"], ["reminders", "Reminders"], ["role", "Roles"], ["plan", "Plan"], ["data", "Data"], ["legal", "Privacy"]] as const;
+
+/** Sticky jump links. A pill slides to the section you are reading. */
+function JumpNav() {
+  const [current, setCurrent] = useState<string>("account");
+  const lockUntil = useRef(0);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        // Right after a tap on a link, keep the section that was tapped.
+        if (Date.now() < lockUntil.current) return;
+        // The current section is the last one whose top is in the upper part of the screen.
+        let id: string = sections[0][0];
+        for (const [sid] of sections) {
+          const el = document.getElementById(sid);
+          if (el && el.getBoundingClientRect().top <= Math.max(200, window.innerHeight * 0.35)) id = sid;
+        }
+        // At the very bottom, the last section counts even if it is short.
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) id = sections[sections.length - 1][0];
+        setCurrent(id);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  return (
+    <nav aria-label="On this page" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto bg-page/80 px-4 py-2 backdrop-blur [scrollbar-width:none] tablet:mx-0 tablet:rounded-full tablet:px-2">
+      {sections.map(([id, label]) => {
+        const on = current === id;
+        return (
+          <a
+            key={id}
+            href={`#${id}`}
+            aria-current={on ? "location" : undefined}
+            onClick={() => {
+              lockUntil.current = Date.now() + 1000;
+              setCurrent(id);
+            }}
+            className={clsx("relative inline-flex min-h-10 flex-none items-center rounded-full px-3.5 text-[14px] font-semibold transition-colors", on ? "text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink")}
+          >
+            {on && <motion.span layoutId="jump-pill" transition={spring} aria-hidden className="absolute inset-0 rounded-full bg-accent" />}
+            <span className="relative">{label}</span>
+          </a>
+        );
+      })}
+    </nav>
   );
 }

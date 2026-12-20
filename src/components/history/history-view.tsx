@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
@@ -62,7 +63,7 @@ export function HistoryView() {
     track("view_changed", { view: l });
   }
 
-  if (!now) return <div className="h-[60vh]" aria-busy="true" />;
+  if (!now) return <PageSkeleton />;
 
   const shown = applyFilter(entries, f, new Date(now));
   const groups = groupByWeek(shown);
@@ -225,7 +226,7 @@ export function HistoryView() {
         ) : (
           <div className="flex flex-col gap-6">
             {groups.map((g) => (
-              <section key={g.key} aria-label={weekTitle(g.start)}>
+              <motion.section key={g.key} aria-label={weekTitle(g.start)} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={spring}>
                 <h2 className="sticky top-16 z-10 -mx-1 flex items-center gap-2 bg-page/85 px-1 py-2 text-[15px] font-semibold text-ink backdrop-blur">
                   <span className="size-2 rounded-full bg-accent-strong" aria-hidden />
                   {weekTitle(g.start)}
@@ -236,7 +237,7 @@ export function HistoryView() {
                     {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}
                   </AnimatePresence>
                 </ul>
-              </section>
+              </motion.section>
             ))}
           </div>
         )}

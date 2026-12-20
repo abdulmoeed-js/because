@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
@@ -45,7 +46,7 @@ export function HoursView() {
     }
   }, [now, offset]);
 
-  if (!now) return <div className="h-[60vh]" aria-busy="true" />;
+  if (!now) return <PageSkeleton />;
 
   const dayMarks = marks[date] ?? {};
   const byHour = new Map<number, Entry[]>();
@@ -138,7 +139,8 @@ export function HoursView() {
                   s.index === nowHour && "ring-2 ring-accent-ink ring-offset-2 ring-offset-accent",
                 )}
               >
-                {s.index % 6 === 0 && <span className="pointer-events-none absolute -bottom-5 left-0 hidden text-[12px] font-semibold text-accent-ink/80 tablet:block">{hourLabel(s.index)}</span>}
+                {s.index === nowHour && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-md ring-2 ring-accent-ink motion-safe:animate-ping" />}
+                {s.index % 6 === 0 && <span className="pointer-events-none absolute -bottom-5 left-0 hidden text-[13px] font-semibold text-accent-ink/80 tablet:block">{hourLabel(s.index)}</span>}
               </motion.button>
             );
           })}

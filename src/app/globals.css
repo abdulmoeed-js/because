@@ -70,3 +70,41 @@ body {
 .legal .meta { margin-top: 4px; font-size: 14px; color: var(--color-ink-600); }
 .legal .tldr { margin-top: 20px; border-radius: 24px; background: var(--color-accent-soft); padding: 16px 20px 18px; }
 .legal .tldr p, .legal .tldr li { color: var(--color-accent-ink); }
+
+/* R5 motion: pointer spotlight on cards, and a shimmer for loading placeholders. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(199, 181, 255, 0.35), transparent 70%);
+}
+@media (hover: hover) {
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+.shimmer {
+  background-image: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; }
+  .spotlight::before { display: none; }
+}

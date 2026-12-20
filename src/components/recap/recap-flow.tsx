@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { Confetti } from "@/components/motion/confetti";
 import { track } from "@/lib/analytics";
@@ -39,7 +40,7 @@ export function RecapFlow() {
   const [celebrate, setCelebrate] = useState(false);
   const [composing, setComposing] = useState(false);
 
-  if (!now) return <div className="h-[60vh]" aria-busy="true" />;
+  if (!now) return <PageSkeleton />;
 
   const today = new Date(now);
   const since = startOfWeek(today).toISOString();
