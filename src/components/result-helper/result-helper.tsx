@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Sparkles, X } from "lucide-react";
@@ -80,6 +81,7 @@ function HelperFlow({ entry, position, onDone, onClose }: { entry: Entry; positi
     const r = buildResult(who, changeText, finalSize);
     if (!r) return;
     entryStore.update(entry.id, { result: r });
+    track("result_added", { via: "helper" });
     setCelebrate(true);
     toast(pickCheer());
     setTimeout(() => onDone(true), 900);

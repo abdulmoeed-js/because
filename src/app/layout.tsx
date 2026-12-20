@@ -1,14 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const interTight = Inter_Tight({ subsets: ["latin"], weight: ["900"], variable: "--font-inter-tight" });
 
+import { SITE } from "@/lib/site";
+
+const description = "A private work log that turns everyday work into proof of impact, even when your job doesn't have numbers.";
+
 export const metadata: Metadata = {
+  ...(SITE.url ? { metadataBase: new URL(SITE.url) } : {}),
   title: "Because — proof of your work",
-  description: "A private work log that turns everyday work into proof of impact, even without numbers.",
+  description,
+  applicationName: "Because",
+  openGraph: { title: "Because — proof of your work", description, siteName: "Because", type: "website" },
+  twitter: { card: "summary_large_image", title: "Because — proof of your work", description },
+  appleWebApp: { capable: true, title: "Because", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFFFFF" };
@@ -18,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${interTight.variable}`}>
       <body className="min-h-dvh antialiased">
         <Providers>{children}</Providers>
+        <Analytics />
       </body>
     </html>
   );

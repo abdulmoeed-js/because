@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ClipboardCopy, Flame, Send, Star, Wand2 } from "lucide-react";
@@ -51,12 +52,14 @@ export function RecapFlow() {
     setCelebrate(true);
     setTimeout(() => setCelebrate(false), 1000);
     const next = streak({ ...recaps, [weekKey(today)]: { doneAt: new Date().toISOString() } }, today);
+    track("recap_done", { wins: week.length, streak: next });
     if (next >= 2) cheer.streak(next);
     else cheer.recapDone();
   }
 
   function skip() {
     recapStore.skip();
+    track("recap_skipped");
     toast("Week skipped. Your streak is safe. See you next week.");
   }
 
@@ -207,6 +210,7 @@ function QuickWins({ starters }: { starters: string[] }) {
   const filled = lines.filter((l) => l.trim());
   function save() {
     filled.forEach((did) => entryStore.add({ did, result: "", proofHints: [] }));
+    filled.forEach(() => track("entry_saved", { has_result: false, has_proof: false, source: "quick_wins" }));
     cheer.saved(false);
     setLines(["", "", ""]);
   }

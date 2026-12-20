@@ -1,0 +1,29 @@
+"use client";
+
+import { track as vercelTrack } from "@vercel/analytics";
+
+/**
+ * Product analytics. Cookieless (Vercel Web Analytics), no user id, and never any text the person wrote:
+ * only event names and small flags/counts from this list. Matches PROJECT.md "Product analytics".
+ */
+type Events = {
+  entry_saved: { has_result: boolean; has_proof: boolean; source: "log" | "hours" | "quick_wins" };
+  suggestion_used: { field: "did" | "result" };
+  result_added: { via: "helper" };
+  polish_used: { source: "ai" | "template"; urdu: boolean };
+  counter_tick: Record<string, never>;
+  recap_done: { wins: number; streak: number };
+  recap_skipped: Record<string, never>;
+  reminder_changed: { day: number; email: boolean; push: boolean };
+  export: { format: "md" | "csv" | "pdf" | "json"; count: number; filtered: boolean };
+  update_copied: { format: "email" | "slack"; wins: number; via: "copy" | "mailto" };
+  pro_interest: Record<string, never>;
+};
+
+export function track<K extends keyof Events>(name: K, props?: Events[K]) {
+  try {
+    vercelTrack(name, props as Record<string, string | number | boolean> | undefined);
+  } catch {
+    // Analytics must never break the app.
+  }
+}

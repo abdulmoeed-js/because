@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Languages, Loader2, Sparkles, Wand2 } from "lucide-react";
@@ -66,6 +67,7 @@ export function PolishBar({ did, result, onApply, className }: Polished & { onAp
   function apply() {
     if (!suggestion) return;
     onApply({ did: suggestion.did, result: suggestion.result });
+    track("polish_used", { source: suggestion.source, urdu });
     setSuggestion(null);
     toast(suggestion.source === "ai" ? "Polished. Your words, only clearer." : "Tidied up.");
   }

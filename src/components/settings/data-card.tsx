@@ -1,0 +1,53 @@
+"use client";
+
+import { useState } from "react";
+import { Download, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import clsx from "clsx";
+import { Button } from "@/components/ui/button";
+import { Card, IconRing } from "@/components/ui/card";
+import { allLocalData, deleteAllLocalData, download } from "@/lib/history";
+import { track } from "@/lib/analytics";
+
+const stamp = () => new Date().toISOString().slice(0, 10);
+
+/** Download everything as JSON, or wipe it from this device (two taps, no pop-up). */
+export function DataCard({ count, className }: { count: number; className?: string }) {
+  const [confirm, setConfirm] = useState(false);
+  function remove() {
+    if (!confirm) {
+      setConfirm(true);
+      setTimeout(() => setConfirm(false), 4000);
+      return;
+    }
+    deleteAllLocalData();
+    window.location.reload();
+  }
+  return (
+    <Card className={clsx("flex flex-col gap-3", className)}>
+      <div className="flex items-center gap-3">
+        <IconRing><Download className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
+        <div>
+          <h2 className="text-[17px] font-bold text-ink">Your data</h2>
+          <p className="text-[13px] text-ink-600">It&apos;s yours. Take all of it, or wipe it, any time.</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            download(`because-all-data-${stamp()}.json`, JSON.stringify(allLocalData(), null, 2), "application/json");
+            track("export", { format: "json", count, filtered: false });
+            toast("Downloaded all your data.");
+          }}
+        >
+          <Download className="size-4" strokeWidth={1.75} aria-hidden /> Download all my data
+        </Button>
+        <Button type="button" variant="ghost" className={clsx("text-danger", confirm && "bg-danger/10")} onClick={remove}>
+          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> {confirm ? "Tap again to delete everything" : "Delete everything on this device"}
+        </Button>
+      </div>
+    </Card>
+  );
+}

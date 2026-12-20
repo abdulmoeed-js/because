@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Coffee, Moon, Plus } from "lucide-react";
@@ -148,6 +149,7 @@ function SlotPanel({ date, shift, slot, count, wasDone, onLogged, onClose }: { d
     }
     const fin = finalizeDraft(proof);
     entryStore.add({ did, result, ...fin, slot: { date, start: toHHMM(slot.start), mins: slot.mins } });
+    track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "hours" });
     setProof(emptyDraft());
     setProofKey((k) => k + 1);
     setShowProof(false);

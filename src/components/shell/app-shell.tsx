@@ -40,6 +40,7 @@ export function Wordmark({ className }: { className?: string }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-dvh">
+      <a href="#main" className="sr-only z-50 rounded-full bg-ink px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       {/* Soft purple wash behind the top of every page. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] print:hidden bg-[radial-gradient(120%_100%_at_50%_0%,var(--color-accent-soft)_0%,rgba(238,231,255,0.45)_45%,transparent_100%)]" />
       <header className="sticky top-0 z-30 backdrop-blur-xl print:hidden">
@@ -49,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[1120px] px-4 pb-36 pt-2 tablet:px-10 tablet:pt-6 print:p-0">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1120px] px-4 pb-36 pt-2 tablet:px-10 tablet:pt-6 print:p-0">{children}</main>
       <Dock />
     </div>
   );
