@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ClipboardCopy, Flame, Star, Wand2 } from "lucide-react";
+import { Check, ClipboardCopy, Flame, Send, Star, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Burst, ResultHelper } from "@/components/result-helper/result-helper";
 import { ReminderCard } from "@/components/recap/reminder-card";
+import { UpdateComposer } from "@/components/update/update-composer";
 import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
 import { countSince, useCounters } from "@/lib/counter-store";
 import { canSkip, recapStore, streak, useRecaps, weekKey, weekRange } from "@/lib/recap-store";
@@ -31,6 +32,7 @@ export function RecapFlow() {
   const [helper, setHelper] = useState<Entry[] | null>(null);
   const [top, setTop] = useState<string | undefined>();
   const [celebrate, setCelebrate] = useState(false);
+  const [composing, setComposing] = useState(false);
 
   if (!now) return <div className="h-[60vh]" aria-busy="true" />;
 
@@ -95,7 +97,10 @@ export function RecapFlow() {
                     </div>
                   )}
                   <div className="relative flex flex-wrap gap-2">
-                    <Button type="button" variant="dark" onClick={copyWeek} disabled={!week.length}>
+                    <Button type="button" variant="dark" onClick={() => setComposing(true)} disabled={!week.length}>
+                      <Send className="size-4" strokeWidth={1.75} aria-hidden /> Write my weekly update
+                    </Button>
+                    <Button type="button" variant="secondary" className="bg-page/80!" onClick={copyWeek} disabled={!week.length}>
                       <ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> Copy my week
                     </Button>
                     <Button type="button" variant="ghost" className="text-accent-ink hover:bg-accent-soft/60" onClick={() => { recapStore.reopen(); setStep(0); }}>
@@ -154,6 +159,9 @@ export function RecapFlow() {
         <ReminderCard />
       </div>
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
+      <AnimatePresence>
+        {composing && <UpdateComposer key="wu" week={week} counts={ticks.map((t) => `${t.n} ${t.label.toLowerCase()}`)} range={weekRange(today)} topId={rec?.topId} onClose={() => setComposing(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
