@@ -17,6 +17,7 @@ const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
 export const cheer = {
   saved: (hasResult: boolean) => toast(pick(hasResult ? saved : needsResult)),
   resultAdded: () => toast("Result added. That's proof."),
+  proofAdded: () => toast(pick(["Proof added. Hard to argue with that.", "Receipts saved.", "Proof attached. Review season, sorted."])),
   streak: (weeks: number) => toast(`${weeks} weeks in a row. Keep it going.`),
   recapDone: () => toast("Recap done. Your review is writing itself."),
   copied: () => toast("Copied. Paste it anywhere."),

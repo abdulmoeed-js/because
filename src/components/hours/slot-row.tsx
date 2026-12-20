@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Chip, Tag } from "@/components/ui/chip";
 import { Field } from "@/components/ui/field";
 import { Suggestions } from "@/components/log/suggestions";
+import { ProofSummary } from "@/components/log/entry-row";
+import { ProofEditor } from "@/components/proof/proof-editor";
+import { emptyDraft, finalizeDraft } from "@/lib/proof";
 import { entryStore } from "@/lib/entry-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
 import { toast } from "sonner";
@@ -77,6 +80,7 @@ export function SlotRow({
                       <span className="flex min-w-0 flex-col">
                         <span className="line-clamp-2 font-semibold">{e.did}</span>
                         {e.result ? <span className="line-clamp-2 text-sm text-ink-600">So that {e.result}</span> : <span className="text-sm font-medium text-warning-ink">Needs a result</span>}
+                        <ProofSummary entry={e} />
                       </span>
                     </motion.span>
                   ))}
@@ -131,6 +135,9 @@ function SlotPanel({ date, shift, slot, count, wasDone, onLogged, onClose }: { d
   const didRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [proof, setProof] = useState(emptyDraft);
+  const [showProof, setShowProof] = useState(false);
+  const [proofKey, setProofKey] = useState(0);
   const lengths = SLOT_LENGTHS.includes(slot.mins) ? SLOT_LENGTHS : [...SLOT_LENGTHS, slot.mins].sort((a, b) => a - b);
 
   function save(e: React.FormEvent) {
@@ -139,7 +146,11 @@ function SlotPanel({ date, shift, slot, count, wasDone, onLogged, onClose }: { d
       didRef.current?.focus();
       return;
     }
-    entryStore.add({ did, result, proofHints: [], slot: { date, start: toHHMM(slot.start), mins: slot.mins } });
+    const fin = finalizeDraft(proof);
+    entryStore.add({ did, result, ...fin, slot: { date, start: toHHMM(slot.start), mins: slot.mins } });
+    setProof(emptyDraft());
+    setProofKey((k) => k + 1);
+    setShowProof(false);
     if (slot.quiet) updateSlot(date, shift, slot.index, { quiet: false });
     // Stay open so several things done in the same hour can be logged in a row.
     if (count === 0) cheer.saved(Boolean(result.trim()));
@@ -203,6 +214,15 @@ function SlotPanel({ date, shift, slot, count, wasDone, onLogged, onClose }: { d
         />
         <Suggestions label="Ideas for what changed" items={focus === "result" ? suggestFor(role.result, result) : []} onPick={(s) => { setResult(s); resultRef.current?.focus(); }} />
 
+        {showProof ? (
+          <div onFocus={() => setFocus(null)}>
+            <ProofEditor key={proofKey} value={proof} onChange={setProof} did={did} result={result} idPrefix={`s${slot.index}`} />
+          </div>
+        ) : (
+          <button type="button" onClick={() => setShowProof(true)} className="self-start text-[13px] font-semibold text-accent-strong">
+            + Add proof or context
+          </button>
+        )}
         <div className="flex flex-col gap-2 pt-1">
           <span className="text-[13px] text-ink-600">This slot was</span>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Slot type">
