@@ -104,14 +104,14 @@ function HelperFlow({ entry, position, onDone, onClose }: { entry: Entry; positi
             <motion.span key={i} className="h-1.5 flex-1 rounded-full bg-accent-soft" animate={{ backgroundColor: i <= step ? "var(--color-accent-strong)" : "var(--color-accent-soft)" }} />
           ))}
         </div>
-        {position && <span className="text-xs font-semibold text-ink-600 tabular">{position}</span>}
+        {position && <span className="text-[13px] font-semibold text-ink-600 tabular">{position}</span>}
         <button type="button" onClick={onClose} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-ink-600 hover:bg-chip">
           <X className="size-5" strokeWidth={1.75} aria-hidden />
         </button>
       </div>
 
       <div className="rounded-[var(--radius-action)] bg-accent-soft p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">Your sentence</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wide text-accent-strong">Your sentence</p>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.p key={sentence} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={spring} className="mt-1 text-[17px] font-semibold leading-snug text-accent-ink">
             {sentence}

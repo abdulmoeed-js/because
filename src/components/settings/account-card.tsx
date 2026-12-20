@@ -89,7 +89,7 @@ export function AccountCard() {
           <RefreshCw className={clsx("size-3.5", sync.state === "syncing" && "animate-spin")} aria-hidden /> Sync now
         </motion.button>
       </div>
-      <p className="text-[12px] leading-snug text-ink-600">Screenshots stay on the device you took them on. Everything else is backed up.</p>
+      <p className="text-[13px] leading-snug text-ink-600">Screenshots stay on the device you took them on. Everything else is backed up.</p>
 
       <div className="flex flex-wrap gap-2">
         <Button

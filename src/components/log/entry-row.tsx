@@ -9,7 +9,6 @@ import { PolishBar } from "@/components/polish/polish-bar";
 import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
 import { proofTypeLabel } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { IconRing } from "@/components/ui/card";
 import { Tag } from "@/components/ui/chip";
 import { entryStore, freshEntryIds } from "@/lib/entry-store";
 import { cheer, deletedToast } from "@/lib/cheer";
@@ -24,7 +23,6 @@ const rowIn: Variants = {
   exit: fadeUp.exit,
 };
 
-const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en", { weekday: "short" });
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
 const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "full", timeStyle: "short" });
 
@@ -122,27 +120,30 @@ export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFi
             exit={{ opacity: 0 }}
             whileHover={{ x: 2 }}
             whileTap={{ scale: 0.99 }}
-            className="group relative -mx-2 flex min-h-[68px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-accent-soft/50"
+            className="group relative -mx-2 flex min-h-[56px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-accent-soft/50"
             aria-label={`Edit: ${entry.did}`}
           >
             <span aria-hidden className="absolute -left-1 top-1/2 h-8 w-1 -translate-y-1/2 scale-y-0 rounded-full bg-accent-strong transition-transform duration-200 group-hover:scale-y-100" />
-            <IconRing className={clsxRing(needsResult)}>
-              <time dateTime={entry.loggedAt} title={fmtFull(entry.loggedAt)}>{fmtDay(entry.loggedAt)}</time>
-            </IconRing>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate font-semibold">{entry.did}</span>
+            <span
+              aria-hidden
+              className={`mt-1.5 size-2.5 flex-none self-start rounded-full transition-transform duration-200 group-hover:scale-125 ${needsResult ? "bg-warning-ink/70 ring-4 ring-warning-soft" : "bg-accent-strong ring-4 ring-accent-soft"}`}
+            />
+            <span className="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-0.5 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <span className="line-clamp-2 font-semibold">{entry.did}</span>
               {needsResult ? (
-                <span className="text-sm font-medium text-warning-ink">Needs a result</span>
+                <span className="text-sm font-medium text-warning-ink desktop:text-[15px]">Needs a result</span>
               ) : (
-                <span className="truncate text-sm text-ink-600">{entry.result}</span>
+                <span className="line-clamp-2 text-sm text-ink-600 desktop:text-[15px]">So that {entry.result}</span>
               )}
-              <ProofSummary entry={entry} />
+              <span className="desktop:col-span-2"><ProofSummary entry={entry} /></span>
             </span>
-            <span className="hidden text-xs text-ink-600 tabular tablet:inline">
-              {fmtTime(entry.loggedAt)}
-              {entry.updatedAt ? " · edited" : ""}
+            <span className="flex flex-none flex-col items-end gap-1 self-start desktop:w-40">
+              <time dateTime={entry.loggedAt} title={fmtFull(entry.loggedAt)} className="text-[13px] text-ink-600 tabular">
+                {fmtTime(entry.loggedAt)}
+                {entry.updatedAt ? <span className="hidden tablet:inline"> · edited</span> : null}
+              </time>
+              {entry.proofType ? <Tag className="hidden tablet:inline">{proofTypeLabel[entry.proofType]}</Tag> : null}
             </span>
-            {entry.proofType ? <Tag className="hidden tablet:inline">{proofTypeLabel[entry.proofType]}</Tag> : entry.proofHints[0] && !entry.proofs ? <Tag>{entry.proofHints[0]}</Tag> : null}
             <Pencil className="size-4 flex-none opacity-0 transition-opacity text-accent-strong group-hover:opacity-100" strokeWidth={1.75} aria-hidden />
           </motion.button>
         )}
@@ -154,7 +155,7 @@ export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFi
           animate={{ opacity: 1, y: 0 }}
           whileTap={{ scale: 0.96 }}
           onClick={() => onFixResult(entry)}
-          className="mb-2 ml-14 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink"
+          className="mb-2 ml-6 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink"
         >
           <Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result in 3 taps" : "Make it stronger"}
         </motion.button>
@@ -180,13 +181,10 @@ export function ProofSummary({ entry }: { entry: Entry }) {
   return (
     <span className="mt-1 flex flex-wrap gap-1.5">
       {items.map(({ key, icon: Icon, text }) => (
-        <span key={key} className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-ink">
+        <span key={key} className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-accent-soft px-2 py-0.5 text-[13px] font-medium text-accent-ink">
           <Icon className="size-3 flex-none" strokeWidth={2} aria-hidden /> <span className="truncate">{text}</span>
         </span>
       ))}
     </span>
   );
 }
-
-const clsxRing = (needsResult: boolean) =>
-  `transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 ${needsResult ? "bg-warning-soft text-warning-ink" : ""}`;

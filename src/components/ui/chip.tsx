@@ -21,7 +21,7 @@ export function Chip({
       transition={spring}
       aria-pressed={selected}
       className={clsx(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors duration-200",
+        "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors duration-200",
         selected ? "bg-accent font-semibold text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink",
         className,
       )}
@@ -49,7 +49,7 @@ export function Chip({
 
 export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={clsx("rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-ink", className)}>
+    <span className={clsx("rounded-full bg-accent-soft px-2.5 py-1 text-[13px] font-semibold text-accent-ink", className)}>
       {children}
     </span>
   );

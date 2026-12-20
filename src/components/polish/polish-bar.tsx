@@ -31,7 +31,11 @@ export function PolishBar({ did, result, onApply, className }: Polished & { onAp
   const empty = !did.trim();
 
   async function run() {
-    if (empty || busy) return;
+    if (busy) return;
+    if (empty) {
+      toast("Write what you did first, in any words. Then I'll tidy it up.");
+      return;
+    }
     const input = { did, result };
     if (capped) return show({ ...templatePolish(input), source: "template" }, input);
     setBusy(true);
@@ -78,10 +82,11 @@ export function PolishBar({ did, result, onApply, className }: Polished & { onAp
         <motion.button
           type="button"
           onClick={run}
-          disabled={empty || busy}
+          aria-disabled={busy}
+          whileHover={{ y: -1 }}
           whileTap={{ scale: 0.96 }}
           transition={spring}
-          className="relative inline-flex h-9 items-center gap-1.5 overflow-hidden rounded-full bg-accent-soft px-3.5 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent/60 disabled:opacity-50"
+          className="relative inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-full bg-accent-soft px-3.5 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent/60"
         >
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : capped ? <Wand2 className="size-4" strokeWidth={1.75} aria-hidden /> : <Sparkles className="size-4" strokeWidth={1.75} aria-hidden />}
           {busy ? "Fixing…" : capped ? "Quick tidy-up" : "Fix my English"}
@@ -95,12 +100,12 @@ export function PolishBar({ did, result, onApply, className }: Polished & { onAp
             />
           )}
         </motion.button>
-        <span className="text-[12px] text-ink-600 tabular">
+        <span className="text-[13px] text-ink-600 tabular">
           {capped ? "10 free AI fixes used this week. Unlimited with Pro." : used > 0 ? `${left} of ${FREE_WEEKLY} free left this week` : "Write in English, Urdu or Roman Urdu"}
         </span>
         <AnimatePresence>
           {urdu && !capped && (
-            <motion.span key="urdu" variants={pop} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.9 }} className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[12px] font-semibold text-accent-ink">
+            <motion.span key="urdu" variants={pop} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.9 }} className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-ink">
               <Languages className="size-3.5" strokeWidth={1.75} aria-hidden /> Urdu → English
             </motion.span>
           )}
@@ -118,7 +123,7 @@ export function PolishBar({ did, result, onApply, className }: Polished & { onAp
             className="overflow-hidden"
           >
             <div role="status" className="flex flex-col gap-3 rounded-[18px] border-[1.5px] border-accent bg-accent-soft p-3.5">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.04em] text-accent-strong">
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">
                 <Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> {suggestion.source === "ai" ? "Suggested" : "Tidied up"}
               </p>
               <p className="text-[17px] font-semibold leading-snug text-accent-ink">{becauseSentence(suggestion)}</p>

@@ -1,191 +1,147 @@
 "use client";
 
-import { track } from "@/lib/analytics";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Lock } from "lucide-react";
-import { ProofEditor } from "@/components/proof/proof-editor";
-import { emptyDraft, finalizeDraft } from "@/lib/proof";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Field } from "@/components/ui/field";
+import { ArrowRight, Flame } from "lucide-react";
+import { AnimatedNumber } from "@/components/motion/animated-number";
+import { PageHeader } from "@/components/shell/page-header";
+import { Composer } from "@/components/today/composer";
+import { WeekStrip } from "@/components/today/week-strip";
+import { RecapCard } from "@/components/today/recap-card";
 import { EntryRow } from "@/components/log/entry-row";
-import { Suggestions } from "@/components/log/suggestions";
-import { RolePicker } from "@/components/log/role-picker";
 import { Counters } from "@/components/counters/counters";
-import { PolishBar } from "@/components/polish/polish-bar";
-import { RecapNudge } from "@/components/recap/recap-nudge";
 import { ResultHelper } from "@/components/result-helper/result-helper";
-import { toast } from "sonner";
 import type { Entry } from "@/lib/types";
-import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
-import { suggestFor, useRole } from "@/lib/role-packs";
-import { cheer } from "@/lib/cheer";
-import { pop, spring } from "@/lib/motion";
+import { startOfWeek, useEntries } from "@/lib/entry-store";
+import { streak, useRecaps } from "@/lib/recap-store";
+import { useClock } from "@/lib/use-clock";
+import { dayKey, dayTitle } from "@/lib/days";
+import { fadeUp, pop, spring } from "@/lib/motion";
 
+/** Today: summary, week strip, one-line capture, the Friday card when due, counters, then this week's wins by day. */
 export function LogHome() {
+  const now = useClock();
   const entries = useEntries();
-  const role = useRole();
-  const [did, setDid] = useState("");
-  const [result, setResult] = useState("");
-  const [proof, setProof] = useState(emptyDraft);
-  const [focus, setFocus] = useState<"did" | "result" | null>(null);
-  const [justSaved, setJustSaved] = useState(false);
-  const [formKey, setFormKey] = useState(0);
+  const recaps = useRecaps();
+  const [day, setDay] = useState<string | null>(null);
   const [helper, setHelper] = useState<Entry[] | null>(null);
-  const didRef = useRef<HTMLInputElement>(null);
-  const resultRef = useRef<HTMLInputElement>(null);
 
-  // Dates are read only once entries exist (client side), so prerendering stays deterministic.
-  const weekStart = entries.length ? startOfWeek().toISOString() : "";
-  const thisWeek = entries.filter((e) => e.loggedAt >= weekStart);
-  const earlier = entries.filter((e) => e.loggedAt < weekStart).slice(0, 10);
-  const needsResult = entries.filter((e) => !e.result).length;
+  // Dates are read only on the client (now > 0), so prerendering stays deterministic.
+  const today = now ? dayKey(new Date(now)) : "";
+  const weekStart = now ? startOfWeek(new Date(now)) : null;
+  const thisWeek = weekStart ? entries.filter((e) => e.loggedAt >= weekStart.toISOString()) : [];
+  const counts: Record<string, number> = {};
+  for (const e of thisWeek) counts[dayKey(e.loggedAt)] = (counts[dayKey(e.loggedAt)] ?? 0) + 1;
+  const todayCount = counts[today] ?? 0;
+  const needsResult = entries.filter((e) => !e.result);
+  const run = now ? streak(recaps, new Date(now)) : 0;
 
-  const didSuggestions = focus === "did" ? suggestFor(role.did, did) : [];
-  const resultSuggestions = focus === "result" ? suggestFor(role.result, result) : [];
-
-  function save(e?: React.FormEvent) {
-    e?.preventDefault();
-    if (!did.trim()) {
-      didRef.current?.focus();
-      return;
-    }
-    const fin = finalizeDraft(proof);
-    const saved = entryStore.add({ did, result, ...fin });
-    track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "log" });
-    if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => setHelper([saved]) }, duration: 6000 });
-    else if (fin.proofs.length) cheer.proofAdded();
-    else cheer.saved(true);
-    setDid("");
-    setResult("");
-    setProof(emptyDraft());
-    setFormKey((k) => k + 1);
-    setJustSaved(true);
-    setTimeout(() => setJustSaved(false), 1200);
-    didRef.current?.focus();
+  const shown = day ? thisWeek.filter((e) => dayKey(e.loggedAt) === day) : thisWeek;
+  const groups: { key: string; items: Entry[] }[] = [];
+  for (const e of shown) {
+    const k = dayKey(e.loggedAt);
+    const g = groups.find((x) => x.key === k);
+    if (g) g.items.push(e);
+    else groups.push({ key: k, items: [e] });
   }
+  const earlierCount = entries.length - thisWeek.length;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] desktop:gap-12">
-      <section className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Because I…</h1>
-          <motion.span key={thisWeek.length} variants={pop} initial="hidden" animate="show" className="rounded-full bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink tabular">
-            {thisWeek.length} {thisWeek.length === 1 ? "win" : "wins"} this week
-          </motion.span>
-        </div>
-
-        <RecapNudge />
-        <form onSubmit={save} className="flex flex-col gap-4">
-          <Card className="flex flex-col gap-3 bg-page! shadow-[0_1px_2px_rgba(14,15,12,0.04),0_12px_32px_rgba(75,42,156,0.10)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.14)]">
-            <Field
-              ref={didRef}
-              label="I did"
-              placeholder="Rebuilt the intake form"
-              value={did}
-              autoComplete="off"
-              enterKeyHint="next"
-              onFocus={() => setFocus("did")}
-              onChange={(e) => setDid(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  resultRef.current?.focus();
-                }
-              }}
-            />
-            <Suggestions label="Ideas for what you did" items={didSuggestions} onPick={(s) => { setDid(s); track("suggestion_used", { field: "did" }); didRef.current?.focus(); }} />
-            <div className="h-px bg-line" />
-            <Field
-              ref={resultRef}
-              label="So that"
-              placeholder="Sales could launch two weeks early"
-              value={result}
-              autoComplete="off"
-              enterKeyHint="done"
-              onFocus={() => setFocus("result")}
-              onChange={(e) => setResult(e.target.value)}
-            />
-            <Suggestions label="Ideas for what changed" items={resultSuggestions} onPick={(s) => { setResult(s); track("suggestion_used", { field: "result" }); resultRef.current?.focus(); }} />
-            <div onFocus={() => setFocus(null)}>
-              <PolishBar key={formKey} did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
-            </div>
-            <div className="pt-1" onFocus={() => setFocus(null)}>
-              <ProofEditor key={formKey} value={proof} onChange={setProof} did={did} result={result} idPrefix="new" />
-            </div>
-          </Card>
-          <Button type="submit" size="lg" onFocus={() => setFocus(null)} className="relative overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
-              {justSaved ? (
-                <motion.span key="ok" variants={pop} initial="hidden" animate="show" exit={{ opacity: 0 }} className="flex items-center gap-2">
-                  <Check className="size-5" strokeWidth={2} aria-hidden /> Saved
-                </motion.span>
-              ) : (
-                <motion.span key="save" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
-                  Add to my record
-                </motion.span>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Today"
+        tabs="today"
+        summary={
+          now ? (
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1" aria-live="polite">
+              <span>{new Date(now).toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long" })}</span>
+              <span aria-hidden>·</span>
+              <span className="font-semibold text-ink"><AnimatedNumber value={todayCount} /> {todayCount === 1 ? "win" : "wins"} today</span>
+              {run > 0 && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><AnimatedNumber value={run} />-week streak</span>
+                </>
               )}
-            </AnimatePresence>
-          </Button>
-          <p className="-mt-1 flex items-center justify-center gap-1.5 text-[13px] text-ink-600">
-            <Lock className="size-3.5 text-accent-strong" strokeWidth={1.75} aria-hidden /> Private to you. Your employer can&apos;t see this. <Link href="/privacy" className="font-semibold text-accent-strong underline-offset-4 hover:underline">How</Link>
-          </p>
-        </form>
-        <RolePicker />
-        <div className="pt-2">
-          <Counters />
-        </div>
-      </section>
-
-      <section aria-labelledby="this-week" className="flex min-w-0 flex-col gap-1">
-        <div className="flex items-center justify-between desktop:pt-3">
-          <h2 id="this-week" className="flex items-center gap-2 text-[15px] font-semibold text-ink"><span className="size-2 rounded-full bg-accent-strong" aria-hidden />This week</h2>
+            </span>
+          ) : (
+            <span className="invisible">Loading</span>
+          )
+        }
+        actions={
           <AnimatePresence>
-            {needsResult > 0 && (
+            {needsResult.length > 0 && (
               <motion.button
                 type="button"
-                key={needsResult}
+                key="needs"
                 variants={pop}
                 initial="hidden"
                 animate="show"
                 exit={{ opacity: 0, scale: 0.8 }}
+                whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setHelper(entries.filter((e) => !e.result))}
-                className="rounded-full bg-warning-soft px-3 py-1.5 text-xs font-semibold text-warning-ink tabular hover:brightness-95"
+                onClick={() => setHelper(needsResult)}
+                className="min-h-10 rounded-full bg-warning-soft px-3.5 text-[13px] font-semibold text-warning-ink tabular transition-[filter] hover:brightness-95"
               >
-                {needsResult} need a result · Fix {needsResult === 1 ? "it" : "them"}
+                {needsResult.length} need a result · Fix {needsResult.length === 1 ? "it" : "them"}
               </motion.button>
             )}
           </AnimatePresence>
+        }
+      />
+
+      {weekStart && <WeekStrip weekStart={weekStart} today={today} counts={counts} selected={day} onSelect={setDay} />}
+
+      <Composer onNeedsResult={(e) => setHelper([e])} />
+
+      <RecapCard now={now} />
+
+      <motion.div layout transition={spring}>
+        <Counters />
+      </motion.div>
+
+      <section aria-labelledby="wins" className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="wins" className="text-[15px] font-semibold text-ink">
+            {day ? dayTitle(day, new Date(now)) : "This week"}
+            <span className="ml-1.5 font-medium text-ink-600 tabular">· {shown.length} {shown.length === 1 ? "win" : "wins"}</span>
+          </h2>
+          {day && (
+            <button type="button" onClick={() => setDay(null)} className="min-h-10 rounded-full px-3 text-[13px] font-semibold text-accent-strong hover:bg-accent-soft">
+              Show whole week
+            </button>
+          )}
         </div>
         {entries.length === 0 ? (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
+          <motion.div variants={fadeUp} initial="hidden" animate="show" className="mt-1 rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
             <p className="font-semibold text-accent-ink">Your first win goes here.</p>
             <p className="mt-1 text-sm text-ink-600">Small things count. If it changed something for someone, it&apos;s a result.</p>
           </motion.div>
+        ) : shown.length === 0 ? (
+          <p className="py-3 text-[15px] text-ink-600">{day ? "Nothing logged that day." : "Nothing yet this week. One line is enough."}</p>
         ) : (
-          <>
-            <ul className="flex flex-col">
-              <AnimatePresence>
-                {thisWeek.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}
-              </AnimatePresence>
-            </ul>
-            {thisWeek.length === 0 && <p className="py-3 text-sm text-ink-600">Nothing yet this week. One line is enough.</p>}
-            {earlier.length > 0 && (
-              <>
-                <h2 className="mt-6 flex items-center gap-2 text-[15px] font-semibold text-ink-600"><span className="size-2 rounded-full bg-accent" aria-hidden />Earlier</h2>
+          <div className="flex flex-col gap-2">
+            {groups.map((g) => (
+              <div key={g.key}>
+                {!day && <h3 className="pb-0.5 pt-2 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">{dayTitle(g.key, new Date(now))}</h3>}
                 <ul className="flex flex-col">
                   <AnimatePresence>
-                    {earlier.map((e, i) => <EntryRow key={e.id} index={i + thisWeek.length} entry={e} onFixResult={(x) => setHelper([x])} />)}
+                    {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}
                   </AnimatePresence>
                 </ul>
-              </>
-            )}
-          </>
+              </div>
+            ))}
+          </div>
+        )}
+        {earlierCount > 0 && (
+          <Link href="/history" className="group mt-2 inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-accent-strong hover:bg-accent-soft">
+            {earlierCount} earlier {earlierCount === 1 ? "win" : "wins"} in your Record
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
+          </Link>
         )}
       </section>
+
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewSwitch } from "@/components/shell/page-header";
 import { useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
@@ -86,9 +87,10 @@ export function HoursView() {
     offset === 0 ? "Today" : offset === -1 ? "Yesterday" : offset === 1 ? "Tomorrow" : day.toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" });
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
+      <ViewSwitch tabs="today" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Your hours</h1>
+        <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Hours</h1>
         <div className="flex items-center gap-1 rounded-full bg-page p-1 shadow-[var(--shadow-float)]">
           <button type="button" aria-label="Previous day" onClick={() => { setOffset((o) => o - 1); setOpen(null); }} className="flex size-9 items-center justify-center rounded-full text-accent-strong hover:bg-accent-soft">
             <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />

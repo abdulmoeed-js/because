@@ -67,7 +67,7 @@ export function ReminderCard() {
         <Channel icon={<Smartphone className="size-4" strokeWidth={1.75} aria-hidden />} label="Push notification" note="Coming soon. We'll save your choice" on={r.push} onToggle={() => save({ push: !r.push })} />
         <Channel icon={<MessageCircle className="size-4" strokeWidth={1.75} aria-hidden />} label="SMS and WhatsApp" pro />
       </div>
-      <p className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-600">
+      <p className="flex items-start gap-1.5 text-[13px] leading-snug text-ink-600">
         <Lock className="mt-0.5 size-3.5 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden />
         Reminders only go to you. We never message your employer. Every reminder has a one-tap unsubscribe.
       </p>
@@ -81,10 +81,10 @@ function Channel({ icon, label, note, on, onToggle, pro }: { icon: React.ReactNo
       <span className="text-accent-strong">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[15px] font-semibold text-ink">{label}</span>
-        <span className="text-[12px] text-ink-600">{pro ? "Pro · opt-in, reply STOP to end" : note}</span>
+        <span className="text-[13px] text-ink-600">{pro ? "Pro · opt-in, reply STOP to end" : note}</span>
       </span>
       {pro ? (
-        <span className="rounded-full bg-accent-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Pro</span>
+        <span className="rounded-full bg-accent-ink px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-white">Pro</span>
       ) : (
         <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className={clsx("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-accent-strong" : "bg-pressed")}>
           <motion.span className="absolute top-1 size-5 rounded-full bg-white shadow" initial={false} animate={{ left: on ? 24 : 4 }} transition={spring} />

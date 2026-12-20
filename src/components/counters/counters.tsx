@@ -52,7 +52,7 @@ export function Counters() {
       {counters.length === 0 && <p className="text-sm text-ink-600">Count the things you do again and again. Small numbers add up to proof.</p>}
 
       {counters.length > 0 && (
-        <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 desktop:grid-cols-2">
+        <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 desktop:grid-cols-4">
           <AnimatePresence initial={false}>
             {counters.map((c) => (
               <CounterTile key={c.id} counter={c} week={week} quarter={quarter} />
@@ -148,7 +148,7 @@ function CounterTile({ counter, week, quarter }: { counter: Counter; week: strin
               {thisWeek}
             </motion.span>
           </AnimatePresence>
-          <span className="whitespace-nowrap text-[11px] text-ink-600">this week</span>
+          <span className="whitespace-nowrap text-[13px] text-ink-600">this week</span>
         </span>
         <div className="flex flex-none items-center gap-1">
           <motion.button
@@ -179,7 +179,7 @@ function CounterTile({ counter, week, quarter }: { counter: Counter; week: strin
         </div>
       </div>
       <div className="flex h-7 items-center justify-between gap-2">
-        <span className="text-[11px] text-ink-600 tabular"><AnimatedNumber value={thisQuarter} /> this quarter</span>
+        <span className="text-[13px] text-ink-600 tabular"><AnimatedNumber value={thisQuarter} /> this quarter</span>
         {thisWeek > 0 && (
           <button type="button" onClick={() => counterStore.untick(counter.id)} aria-label={`Take one off ${counter.label}`} className="flex size-7 items-center justify-center rounded-full text-ink-600 hover:bg-chip">
             <Minus className="size-3.5" strokeWidth={2} aria-hidden />

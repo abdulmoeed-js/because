@@ -10,7 +10,7 @@ export function IconRing({ children, className }: { children: React.ReactNode; c
   return (
     <span
       className={clsx(
-        "flex size-11 flex-none items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-strong",
+        "flex size-11 flex-none items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-strong",
         className,
       )}
     >
