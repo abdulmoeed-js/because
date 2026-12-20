@@ -11,6 +11,7 @@ export const Field = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
         <input
           ref={ref}
           id={fieldId}
+          dir="auto"
           className={clsx(
             "w-full bg-transparent text-[17px] font-semibold text-ink placeholder:font-normal placeholder:text-ink-400 focus:outline-none",
             className,
