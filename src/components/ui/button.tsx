@@ -8,10 +8,10 @@ type Variant = "primary" | "secondary" | "ghost" | "dark";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-ink hover:brightness-[0.97]",
+  primary: "bg-accent text-accent-ink hover:brightness-[0.97] hover:shadow-[0_8px_20px_rgba(75,42,156,0.28)]",
   secondary: "bg-chip text-ink hover:bg-pressed",
   ghost: "bg-transparent text-ink-600 hover:bg-chip",
-  dark: "bg-ink text-white hover:bg-ink/90",
+  dark: "bg-ink text-white hover:bg-ink/90 hover:shadow-[0_8px_20px_rgba(14,15,12,0.22)]",
 };
 const sizes: Record<Size, string> = {
   md: "h-12 px-5 text-base",
@@ -26,10 +26,11 @@ export function Button({
 }: HTMLMotionProps<"button"> & { variant?: Variant; size?: Size }) {
   return (
     <motion.button
-      whileTap={{ scale: 0.97 }}
+      whileHover={{ y: -1 }}
+      whileTap={{ scale: 0.97, y: 0 }}
       transition={spring}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,box-shadow,filter,color] duration-200 disabled:opacity-50 disabled:pointer-events-none",
         variants[variant],
         sizes[size],
         className,

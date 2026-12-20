@@ -5,6 +5,9 @@ import type { Entry } from "./types";
 import { markTouched, onExternalChange } from "./local-value";
 import { recordDeleted, clearDeleted } from "./tombstones";
 
+/** Ids added in this tab session, so the list can flash them once. */
+export const freshEntryIds = new Set<string>();
+
 /**
  * Entry store. For now entries live on this device (localStorage) so the log works
  * before sign-up exists. The same interface will be backed by Supabase in the sign-up slice.
@@ -63,6 +66,7 @@ function createLocalStore(): EntryStore {
         ...(input.proofType ? { proofType: input.proofType } : {}),
       };
       write([entry, ...read()]);
+      freshEntryIds.add(entry.id);
       return entry;
     },
     update(id, patch) {
