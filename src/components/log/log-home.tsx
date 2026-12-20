@@ -93,7 +93,7 @@ export function LogHome() {
 
       {weekStart && <WeekStrip weekStart={weekStart} today={today} counts={counts} selected={day} onSelect={setDay} />}
 
-      <Composer onNeedsResult={(e) => setHelper([e])} />
+      <Composer onNeedsResult={(list) => setHelper(list)} />
 
       <RecapCard now={now} />
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2 } from "lucide-react";
+import { Camera, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, X } from "lucide-react";
+import { becauseSentence } from "@/lib/polish";
 import { isVague } from "@/lib/result-helper";
 import { ProofEditor } from "@/components/proof/proof-editor";
 import { PolishBar } from "@/components/polish/polish-bar";
@@ -26,8 +27,10 @@ const rowIn: Variants = {
 const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
 const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "full", timeStyle: "short" });
 
-export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number }) {
+export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div" }) {
+  const Item = as === "div" ? motion.div : motion.li;
   const [editing, setEditing] = useState(false);
+  const [opened, setOpened] = useState(false);
   // A row added just now flashes purple once, so you can see where it landed.
   const [fresh] = useState(() => freshEntryIds.has(entry.id));
   useEffect(() => {
@@ -48,6 +51,7 @@ export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFi
     entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined });
     if (!hadProof && fin.proofs.length && !addedResult) cheer.proofAdded();
     setEditing(false);
+    setOpened(true);
     if (addedResult) cheer.resultAdded();
   }
 
@@ -57,7 +61,7 @@ export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFi
   }
 
   return (
-    <motion.li
+    <Item
       layout
       variants={rowIn}
       custom={index}
@@ -104,24 +108,34 @@ export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFi
                 <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
               </Button>
               <span className="flex-1" />
-              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setDid(entry.did); setResult(entry.result); setProof(draftOf()); }}>
+              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setOpened(true); setDid(entry.did); setResult(entry.result); setProof(draftOf()); }}>
                 Cancel
               </Button>
               <Button type="submit">Save</Button>
             </div>
           </motion.form>
+        ) : opened ? (
+          <EntryCard
+            key="card"
+            entry={entry}
+            onClose={() => setOpened(false)}
+            onEdit={() => setEditing(true)}
+            onFixResult={onFixResult}
+            onDelete={remove}
+          />
         ) : (
           <motion.button
             key="view"
             type="button"
-            onClick={() => setEditing(true)}
+            onClick={() => setOpened(true)}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             whileHover={{ x: 2 }}
             whileTap={{ scale: 0.99 }}
             className="group relative -mx-2 flex min-h-[56px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-accent-soft/50"
-            aria-label={`Edit: ${entry.did}`}
+            aria-label={`Open: ${entry.did}`}
+            aria-expanded={false}
           >
             <span aria-hidden className="absolute -left-1 top-1/2 h-8 w-1 -translate-y-1/2 scale-y-0 rounded-full bg-accent-strong transition-transform duration-200 group-hover:scale-y-100" />
             <span
@@ -148,7 +162,7 @@ export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFi
           </motion.button>
         )}
       </AnimatePresence>
-      {!editing && onFixResult && (needsResult || isVague(entry.result)) && (
+      {!editing && !opened && onFixResult && (needsResult || isVague(entry.result)) && (
         <motion.button
           type="button"
           initial={{ opacity: 0, y: -4 }}
@@ -160,7 +174,7 @@ export function EntryRow({ entry, onFixResult, index = 0 }: { entry: Entry; onFi
           <Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result in 3 taps" : "Make it stronger"}
         </motion.button>
       )}
-    </motion.li>
+    </Item>
   );
 }
 
@@ -186,5 +200,106 @@ export function ProofSummary({ entry }: { entry: Entry }) {
         </span>
       ))}
     </span>
+  );
+}
+
+/**
+ * Open-in-place card: the full win, its proof and quick actions, right where the row was.
+ * Esc or Close folds it back into a row.
+ */
+function EntryCard({
+  entry,
+  onClose,
+  onEdit,
+  onFixResult,
+  onDelete,
+}: {
+  entry: Entry;
+  onClose: () => void;
+  onEdit: () => void;
+  onFixResult?: (e: Entry) => void;
+  onDelete: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const needsResult = !entry.result;
+  const vague = !needsResult && isVague(entry.result);
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+  }, []);
+  const quotes = (entry.proofs ?? []).filter((p) => p.kind === "quote" && p.text);
+  const links = (entry.proofs ?? []).filter((p) => p.kind === "link" && p.url);
+
+  function copy() {
+    navigator.clipboard?.writeText(becauseSentence(entry)).then(cheer.copied, () => {});
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      tabIndex={-1}
+      role="group"
+      aria-label={`Win: ${entry.did}`}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      initial={{ opacity: 0, scale: 0.97, y: -4 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={spring}
+      className="-mx-2 my-2 flex flex-col gap-3 rounded-[var(--radius-card)] bg-page p-4 shadow-[0_0_0_1.5px_var(--color-accent),0_16px_40px_rgba(75,42,156,0.16)] outline-none desktop:p-5"
+    >
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">Because I…</p>
+          <p className="mt-0.5 text-[19px] font-bold leading-snug text-ink">{entry.did}</p>
+          {needsResult ? (
+            <p className="mt-1 text-[15px] font-medium text-warning-ink">Needs a result</p>
+          ) : (
+            <p className="mt-1 text-[16px] leading-snug text-ink-600">so that <span className="font-semibold text-ink">{entry.result}</span></p>
+          )}
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close" className="flex size-10 flex-none items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-chip hover:text-ink">
+          <X className="size-5" strokeWidth={1.75} aria-hidden />
+        </button>
+      </div>
+
+      {(quotes.length > 0 || links.length > 0) && !entry.confidential && (
+        <div className="flex flex-col gap-2">
+          {quotes.map((q) => (
+            <blockquote key={q.id} className="rounded-2xl bg-accent-soft px-4 py-3 text-[15px] italic text-accent-ink">
+              &ldquo;{q.text}&rdquo;{q.speakerRole && <span className="not-italic text-[13px] font-semibold"> · {q.speakerRole}</span>}
+            </blockquote>
+          ))}
+          {links.map((l) => (
+            <a key={l.id} href={/^https?:/i.test(l.url!) ? l.url : `https://${l.url}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent-soft">
+              <Link2 className="size-4" strokeWidth={1.75} aria-hidden /> {hostOf(l.url!)}
+            </a>
+          ))}
+        </div>
+      )}
+      <ProofSummary entry={entry} />
+
+      <p className="text-[13px] text-ink-600">
+        Logged {fmtFull(entry.loggedAt)}
+        {entry.proofType ? ` · ${proofTypeLabel[entry.proofType]}` : ""}
+        {entry.updatedAt ? " · edited" : ""}
+      </p>
+
+      <div className="flex flex-wrap gap-2">
+        {(needsResult || vague) && onFixResult && (
+          <Button type="button" className="h-10 px-4 text-[15px]" onClick={() => onFixResult(entry)}>
+            <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result" : "Make it stronger"}
+          </Button>
+        )}
+        <Button type="button" variant="secondary" className="h-10 px-4 text-[15px]" onClick={onEdit} aria-label={`Edit: ${entry.did}`}>
+          <Pencil className="size-4" strokeWidth={1.75} aria-hidden /> Edit
+        </Button>
+        <Button type="button" variant="secondary" className="h-10 px-4 text-[15px]" onClick={copy}>
+          <Copy className="size-4" strokeWidth={1.75} aria-hidden /> Copy sentence
+        </Button>
+        <span className="flex-1" />
+        <Button type="button" variant="ghost" className="h-10 px-3 text-[15px] text-danger" onClick={onDelete}>
+          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
+        </Button>
+      </div>
+    </motion.div>
   );
 }

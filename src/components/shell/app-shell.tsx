@@ -16,6 +16,8 @@ import { Plus, type LucideIcon } from "lucide-react";
 import { spring } from "@/lib/motion";
 import { AccountPill } from "@/components/auth/account-pill";
 import { sections } from "@/components/shell/nav";
+import { useInbox } from "@/lib/inbox";
+import { useClock } from "@/lib/use-clock";
 
 /** Opens the quick-capture box from anywhere: on Today it focuses, elsewhere it goes to Today first. */
 export const NEW_ENTRY_EVENT = "because:new-entry";
@@ -100,6 +102,7 @@ function Dock() {
   const mouseX = useMotionValue(Infinity);
   const reduce = useReducedMotion();
   const newEntry = useNewEntry();
+  const { total } = useInbox(useClock());
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex print:hidden justify-center px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
@@ -113,7 +116,7 @@ function Dock() {
         className="pointer-events-auto flex w-full max-w-[360px] items-end justify-between gap-1 rounded-[28px] border border-white/60 bg-white/75 px-2 py-2 shadow-[var(--shadow-float)] backdrop-blur-2xl tablet:w-auto tablet:justify-center tablet:gap-3 tablet:px-4 desktop:gap-5 desktop:rounded-[32px] desktop:px-6 desktop:pt-3"
       >
         {sections.map((item) => (
-          <DockItem key={item.href} href={item.href} label={item.label} icon={item.icon} shortcut={item.key} mouseX={mouseX} active={item.match(path)} />
+          <DockItem key={item.href} href={item.href} label={item.label} icon={item.icon} shortcut={item.key} badge={item.href === "/history" ? total : 0} mouseX={mouseX} active={item.match(path)} />
         ))}
         <span aria-hidden className="mb-6 h-8 w-px self-end bg-line" />
         <NewButton mouseX={mouseX} onClick={newEntry} />
@@ -161,6 +164,7 @@ function DockItem({
   active,
   mouseX,
   shortcut,
+  badge = 0,
 }: {
   href: string;
   label: string;
@@ -168,6 +172,7 @@ function DockItem({
   active: boolean;
   mouseX: MotionValue<number>;
   shortcut?: string;
+  badge?: number;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const { size, iconSize } = useMagnify(mouseX, ref);
@@ -191,7 +196,20 @@ function DockItem({
         <motion.span style={{ width: iconSize, height: iconSize }} className="flex">
           <Icon className="size-full" strokeWidth={1.75} aria-hidden />
         </motion.span>
+        {badge > 0 && (
+          <motion.span
+            key={badge}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 500, damping: 15 }}
+            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-ink px-1 text-[11px] font-bold text-white tabular ring-2 ring-white"
+            aria-hidden
+          >
+            {badge > 9 ? "9+" : badge}
+          </motion.span>
+        )}
       </motion.span>
+      {badge > 0 && <span className="sr-only">, {badge} in your inbox</span>}
       <span className={clsx("text-[12px] leading-none desktop:text-[13px]", active ? "font-semibold text-accent-strong" : "font-medium text-ink-600 group-hover:text-ink")}>{label}</span>
       {/* Running-app dot under the active item. */}
       <span className="flex h-1 items-center">
