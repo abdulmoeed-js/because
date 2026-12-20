@@ -1,9 +1,10 @@
 "use client";
 
+import { PageSkeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, PartyPopper, Sparkles } from "lucide-react";
+import { PartyPopper, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
@@ -31,7 +32,7 @@ export function InboxView() {
   const [helper, setHelper] = useState<Entry[] | null>(null);
   const [only, setOnly] = useState<Reason | null>(null);
 
-  if (!now) return <div className="h-[60vh]" aria-busy="true" />;
+  if (!now) return <PageSkeleton />;
 
   function done(e: Entry, r: Reason) {
     dismiss(e.id, r);
@@ -102,17 +103,7 @@ export function InboxView() {
                       <div className="min-w-0 flex-1">
                         <EntryRow as="div" index={i} entry={e} onFixResult={(x) => setHelper([x])} />
                       </div>
-                      <motion.button
-                        type="button"
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.9 }}
-                        onClick={() => done(e, r)}
-                        aria-label={`Mark done: ${e.did}`}
-                        title="Done, hide it from the inbox"
-                        className="mt-2 flex size-10 flex-none items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-accent-soft hover:text-accent-strong"
-                      >
-                        <Check className="size-5" strokeWidth={2} aria-hidden />
-                      </motion.button>
+                      <DoneButton label={e.did} onDone={() => done(e, r)} />
                     </motion.li>
                   ))}
                 </AnimatePresence>
@@ -139,6 +130,37 @@ function FilterPill({ active, onClick, label, n }: { active: boolean; onClick: (
     >
       {label}
       <span className={clsx("rounded-full px-1.5 text-[12px] tabular", active ? "bg-white/20" : "bg-page")}>{n}</span>
+    </motion.button>
+  );
+}
+
+/** Tick that fills and draws its check before the row slides away. */
+function DoneButton({ label, onDone }: { label: string; onDone: () => void }) {
+  const [ticked, setTicked] = useState(false);
+  return (
+    <motion.button
+      type="button"
+      whileHover={{ scale: 1.08 }}
+      whileTap={{ scale: 0.9 }}
+      onClick={() => {
+        if (ticked) return;
+        setTicked(true);
+        window.setTimeout(onDone, 260);
+      }}
+      aria-label={`Mark done: ${label}`}
+      title="Done, hide it from the inbox"
+      className={clsx(
+        "group/done mt-2 flex size-10 flex-none items-center justify-center rounded-full transition-colors",
+        ticked ? "bg-accent-strong text-white" : "text-ink-600 ring-[1.5px] ring-inset ring-ink-400/40 hover:bg-accent-soft hover:text-accent-strong hover:ring-accent",
+      )}
+    >
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {ticked ? (
+          <motion.path key="draw" d="M5 12.5l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.22, ease: "easeOut" }} />
+        ) : (
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        )}
+      </svg>
     </motion.button>
   );
 }

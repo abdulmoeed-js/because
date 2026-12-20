@@ -147,7 +147,7 @@ function NewButton({ mouseX, onClick }: { mouseX: MotionValue<number>; onClick: 
         transition={spring}
         className="flex items-center justify-center rounded-full bg-accent-strong text-white shadow-[0_6px_16px_rgba(75,42,156,0.35)] group-focus-visible:ring-2 group-focus-visible:ring-accent-strong group-focus-visible:ring-offset-2"
       >
-        <motion.span style={{ width: iconSize, height: iconSize }} className="flex">
+        <motion.span style={{ width: iconSize, height: iconSize }} className="flex transition-transform duration-300 group-hover:-rotate-8">
           <Plus className="size-full" strokeWidth={2.25} aria-hidden />
         </motion.span>
       </motion.span>
