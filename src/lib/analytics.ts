@@ -19,8 +19,8 @@ type Events = {
   recap_skipped: Record<string, never>;
   reminder_changed: { day: number; email: boolean; push: boolean };
   export: { format: "md" | "csv" | "pdf" | "json"; count: number; filtered: boolean };
-  update_copied: { format: "email" | "slack"; wins: number; via: "copy" | "mailto" };
-  pro_interest: Record<string, never>;
+  update_copied: { format: "email" | "slack"; wins: number; via: "copy" | "mailto" | "recap" };
+  pro_interest: { from: "plan" | "review_pack" };
   signin_started: { method: "email" | "google" };
   signin_done: { method: "email" | "google" };
   welcome_done: { role_set: boolean; email_reminder: boolean };

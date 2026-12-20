@@ -57,7 +57,7 @@ export function ViewSwitch({ tabs }: { tabs: keyof typeof subTabs }) {
             )}
           >
             {active && <motion.span layoutId={`view-${tabs}`} transition={spring} className="absolute inset-0 rounded-full bg-page shadow-[0_1px_2px_rgba(14,15,12,0.06),0_4px_12px_rgba(75,42,156,0.12)]" />}
-            <Icon className="relative size-4" strokeWidth={1.75} aria-hidden />
+            <Icon className={clsx("relative size-4", items.length > 3 && "hidden tablet:block")} strokeWidth={1.75} aria-hidden />
             <span className="relative">{label}</span>
             {href === "/inbox" && total > 0 && (
               <motion.span key={total} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className="relative rounded-full bg-accent-strong px-1.5 text-[13px] font-bold text-white tabular">
