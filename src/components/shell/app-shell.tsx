@@ -41,15 +41,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-dvh">
       {/* Soft purple wash behind the top of every page. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(120%_100%_at_50%_0%,var(--color-accent-soft)_0%,rgba(238,231,255,0.45)_45%,transparent_100%)]" />
-      <header className="sticky top-0 z-30 backdrop-blur-xl">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] print:hidden bg-[radial-gradient(120%_100%_at_50%_0%,var(--color-accent-soft)_0%,rgba(238,231,255,0.45)_45%,transparent_100%)]" />
+      <header className="sticky top-0 z-30 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center px-4 tablet:px-10">
           <Link href="/" aria-label="Because, home" className="rounded-full">
             <Wordmark />
           </Link>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[1120px] px-4 pb-36 pt-2 tablet:px-10 tablet:pt-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1120px] px-4 pb-36 pt-2 tablet:px-10 tablet:pt-6 print:p-0">{children}</main>
       <Dock />
     </div>
   );
@@ -61,7 +61,7 @@ function Dock() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex print:hidden justify-center px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
       <motion.nav
         aria-label="Main"
         initial={{ y: 40, opacity: 0 }}

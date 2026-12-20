@@ -4,7 +4,7 @@ import { motion, type HTMLMotionProps } from "motion/react";
 import clsx from "clsx";
 import { spring } from "@/lib/motion";
 
-/** Pill chip. Selected chips use the soft accent fill with accent ink. */
+/** Pill chip. Selected chips use the accent fill with accent ink. */
 export function Chip({
   selected = false,
   className,
@@ -19,7 +19,7 @@ export function Chip({
       aria-pressed={selected}
       className={clsx(
         "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors",
-        selected ? "bg-accent-soft font-semibold text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink",
+        selected ? "bg-accent font-semibold text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink",
         className,
       )}
       {...props}
