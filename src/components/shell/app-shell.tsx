@@ -14,6 +14,7 @@ import {
 import clsx from "clsx";
 import { CalendarDays, Clock, FileText, Plus, Settings, type LucideIcon } from "lucide-react";
 import { spring } from "@/lib/motion";
+import { AccountPill } from "@/components/auth/account-pill";
 
 const nav: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Log", icon: Plus },
@@ -44,13 +45,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Soft purple wash behind the top of every page. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] print:hidden bg-[radial-gradient(120%_100%_at_50%_0%,var(--color-accent-soft)_0%,rgba(238,231,255,0.45)_45%,transparent_100%)]" />
       <header className="sticky top-0 z-30 backdrop-blur-xl print:hidden">
-        <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center px-4 tablet:px-10">
+        <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between px-4 tablet:px-10">
           <Link href="/" aria-label="Because, home" className="rounded-full">
             <Wordmark />
           </Link>
+          <AccountPill />
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1120px] px-4 pb-36 pt-2 tablet:px-10 tablet:pt-6 print:p-0">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1120px] px-4 pb-44 pt-2 tablet:px-10 tablet:pt-6 print:p-0">{children}</main>
       <Dock />
     </div>
   );

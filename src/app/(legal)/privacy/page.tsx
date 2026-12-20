@@ -13,7 +13,7 @@ export default function Page() {
         <p><strong>The short version</strong></p>
         <ul>
           <li>Your record is yours. Your employer can&apos;t see it, and we never contact them.</li>
-          <li>Right now your entries stay in this browser on this device. We don&apos;t have a copy.</li>
+          <li>Without an account, your entries stay in this browser on this device and we don&apos;t have a copy. If you sign in, we keep a private backup so you don&apos;t lose it.</li>
           <li>We don&apos;t sell your data, show ads, or use your entries to train AI.</li>
           <li>You can download or delete everything at any time.</li>
         </ul>
@@ -24,7 +24,7 @@ export default function Page() {
 
       <h2>What we collect</h2>
       <h3>Your entries and settings</h3>
-      <p>Entries, results, proof (links, quotes, counts, screenshots), counters, recaps, reminder choices, saved views and your role are stored in your browser&apos;s local storage and IndexedDB on your device. They are not sent to our servers. If you clear your browser data or use &quot;Delete everything on this device&quot;, they are gone.</p>
+      <p>Entries, results, proof (links, quotes, counts, screenshots), counters, recaps, reminder choices, saved views and your role are stored in your browser&apos;s local storage and IndexedDB on your device. If you don&apos;t sign in, they are not sent to our servers, and clearing your browser data or using &quot;Delete everything on this device&quot; removes them for good.</p>
       <p>Quotes keep the speaker&apos;s role only (for example &quot;Manager&quot;), never their name. Confidential mode keeps only your one-line summary.</p>
 
       <h3>When you use &quot;Fix my English&quot;</h3>
@@ -44,13 +44,33 @@ export default function Page() {
         <li>No automated scoring or decisions about you.</li>
       </ul>
 
-      <h2>Accounts (coming soon)</h2>
-      <p>When sign-in launches, we will store your email (and phone number only if you choose SMS or WhatsApp on Pro) to sign you in and send the reminders you turn on, and we will sync your record so you can use it on more than one device. Every reminder will have a one-tap unsubscribe. We will update this policy before that happens.</p>
+      <h2>If you create an account</h2>
+      <p>Signing in is optional. If you do:</p>
+      <ul>
+        <li><strong>Sign-in details.</strong> We keep your email address. If you use Google, we receive your email address and basic profile from Google and nothing else. We don&apos;t see your Google password.</li>
+        <li><strong>Backup.</strong> Your entries, proof text, counters, recaps, saved views and settings are copied to a private backup in your account, so you can restore them or use another device. Screenshots are not uploaded; they stay on the device where you added them. Only you can read your backup: every row is locked to your account.</li>
+        <li><strong>Reminder settings.</strong> We keep your recap day, time and time zone so we can email you at the right moment. The reminder email never contains anything you wrote; it only says how many things you logged this week. Every reminder has a one-tap unsubscribe, and you can switch it off in Settings.</li>
+      </ul>
+      <p>Why we can do this: to provide the service you asked for (sign-in, backup and the reminders you turned on). We don&apos;t use your account for marketing.</p>
+
+      <h3>Service providers</h3>
+      <ul>
+        <li><strong>Supabase</strong> stores accounts and backups, in the EU (Frankfurt, Germany).</li>
+        <li><strong>Resend</strong> sends sign-in codes and reminder emails.</li>
+        <li><strong>Vercel</strong> hosts the app.</li>
+        <li><strong>Anthropic</strong> rewrites text only when you tap &quot;Fix my English&quot;.</li>
+        <li><strong>Google</strong> signs you in only if you choose &quot;Continue with Google&quot;.</li>
+      </ul>
+      <p>They process data on our instructions, under data processing terms. Some of them may process data outside your country; where that happens, they use standard safeguards such as the EU Standard Contractual Clauses.</p>
+
+      <h3>How long we keep it</h3>
+      <p>We keep your account and backup until you delete your account. When you do, your account, backup and reminder settings are deleted straight away from the live database; copies in our provider&apos;s routine backups expire within their normal cycle (usually within 7 days). The copy on your device stays until you delete it.</p>
 
       <h2>Your choices and rights</h2>
       <ul>
-        <li><strong>Access and portability:</strong> History → Your data → Download all my data.</li>
-        <li><strong>Deletion:</strong> History → Your data → Delete everything on this device.</li>
+        <li><strong>Access and portability:</strong> Settings → Your data → Download all my data.</li>
+        <li><strong>Deletion:</strong> Settings → Your data → Delete everything on this device. If you have an account, Settings → Your account → Delete account removes it and your backup.</li>
+        <li><strong>Reminders:</strong> turn them off in Settings, or use the unsubscribe link in any reminder.</li>
         <li><strong>Objection to analytics:</strong> block analytics in your browser; the app works the same.</li>
       </ul>
       <p>Depending on where you live (for example the EU, UK or Pakistan), you may have further rights under laws such as the GDPR or Pakistan&apos;s data protection rules, including the right to complain to your data protection authority.</p>

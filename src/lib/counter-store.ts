@@ -2,12 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 import type { RoleId } from "./role-packs";
+import { markTouched, onExternalChange } from "./local-value";
+import { recordDeleted, clearDeleted } from "./tombstones";
 
 /**
  * Counters for repeat work that adds up ("how often" proof). One tap = one tick with a time.
  * Kept on this device until sign-up; maps to the counters and counter_ticks tables.
  */
-export type Counter = { id: string; label: string; createdAt: string; ticks: string[] };
+export type Counter = { id: string; label: string; createdAt: string; ticks: string[]; updatedAt?: string };
 
 export const MAX_COUNTERS = 6;
 
@@ -42,8 +44,14 @@ const read = (): Counter[] => {
 const write = (next: Counter[]) => {
   cache = next;
   window.localStorage.setItem(KEY, JSON.stringify(next));
+  markTouched(KEY);
   listeners.forEach((l) => l());
 };
+onExternalChange(KEY, () => {
+  cache = null;
+  listeners.forEach((l) => l());
+});
+const now = () => new Date().toISOString();
 
 export const counterStore = {
   list: read,
@@ -56,21 +64,23 @@ export const counterStore = {
     return c;
   },
   tick(id: string) {
-    write(read().map((c) => (c.id === id ? { ...c, ticks: [...c.ticks, new Date().toISOString()] } : c)));
+    write(read().map((c) => (c.id === id ? { ...c, ticks: [...c.ticks, now()], updatedAt: now() } : c)));
   },
   untick(id: string) {
-    write(read().map((c) => (c.id === id ? { ...c, ticks: c.ticks.slice(0, -1) } : c)));
+    write(read().map((c) => (c.id === id ? { ...c, ticks: c.ticks.slice(0, -1), updatedAt: now() } : c)));
   },
   remove(id: string): { counter: Counter; index: number } | undefined {
     const index = read().findIndex((c) => c.id === id);
     if (index < 0) return;
     const counter = read()[index];
+    recordDeleted(id);
     write(read().filter((c) => c.id !== id));
     return { counter, index };
   },
   restore({ counter, index }: { counter: Counter; index: number }) {
+    clearDeleted(counter.id);
     const next = [...read()];
-    next.splice(index, 0, counter);
+    next.splice(index, 0, { ...counter, updatedAt: now() });
     write(next);
   },
   subscribe(l: () => void) {

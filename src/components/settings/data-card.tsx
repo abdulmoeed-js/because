@@ -8,18 +8,22 @@ import { Button } from "@/components/ui/button";
 import { Card, IconRing } from "@/components/ui/card";
 import { allLocalData, deleteAllLocalData, download } from "@/lib/history";
 import { track } from "@/lib/analytics";
+import { signOut, useAuth } from "@/lib/auth";
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
 /** Download everything as JSON, or wipe it from this device (two taps, no pop-up). */
 export function DataCard({ count, className }: { count: number; className?: string }) {
   const [confirm, setConfirm] = useState(false);
-  function remove() {
+  const signedIn = useAuth().status === "in";
+  async function remove() {
     if (!confirm) {
       setConfirm(true);
       setTimeout(() => setConfirm(false), 4000);
       return;
     }
+    // Signed in: sign out first, or the next sync would bring it all back from the backup.
+    if (signedIn) await signOut();
     deleteAllLocalData();
     window.location.reload();
   }
@@ -45,7 +49,7 @@ export function DataCard({ count, className }: { count: number; className?: stri
           <Download className="size-4" strokeWidth={1.75} aria-hidden /> Download all my data
         </Button>
         <Button type="button" variant="ghost" className={clsx("text-danger", confirm && "bg-danger/10")} onClick={remove}>
-          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> {confirm ? "Tap again to delete everything" : "Delete everything on this device"}
+          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> {confirm ? "Tap again to delete everything" : signedIn ? "Delete from this device and sign out" : "Delete everything on this device"}
         </Button>
       </div>
     </Card>

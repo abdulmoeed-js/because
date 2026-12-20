@@ -2,9 +2,14 @@
 
 import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
+import { useEffect } from "react";
+import { authEnabled } from "@/lib/supabase";
+import { startSync } from "@/lib/sync";
 
 /** App-wide providers. MotionConfig follows the user's reduced-motion setting. */
 export function Providers({ children }: { children: React.ReactNode }) {
+  // Backup and sync run only when accounts are switched on and someone is signed in.
+  useEffect(() => (authEnabled ? startSync() : undefined), []);
   return (
     <MotionConfig reducedMotion="user">
       {children}
