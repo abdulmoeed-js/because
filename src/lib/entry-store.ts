@@ -9,7 +9,7 @@ import type { Entry } from "./types";
  */
 export interface EntryStore {
   list(): Entry[];
-  add(input: Pick<Entry, "did" | "result" | "proofHints">): Entry;
+  add(input: Pick<Entry, "did" | "result" | "proofHints"> & { slot?: Entry["slot"] }): Entry;
   update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType">>): void;
   remove(id: string): Entry | undefined;
   restore(entry: Entry): void;
@@ -57,6 +57,7 @@ function createLocalStore(): EntryStore {
         result: input.result.trim(),
         proofHints: input.proofHints,
         loggedAt: new Date().toISOString(),
+        ...(input.slot ? { slot: input.slot } : {}),
       };
       write([entry, ...read()]);
       return entry;

@@ -8,7 +8,11 @@ export type Entry = {
   proofHints: string[]; // proof the user marked (Link, Quote...), real proof capture is slice 3
   loggedAt: string; // ISO, set once at capture and never changed
   updatedAt?: string;
+  slot?: EntrySlot; // set when the entry was logged against an hour in the Hours view
 };
+
+/** The work-hours slot an entry belongs to. Times are local wall-clock times. */
+export type EntrySlot = { date: string; start: string; mins: number };
 
 export const proofTypeLabel: Record<ProofType, string> = {
   how_often: "How often",

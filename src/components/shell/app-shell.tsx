@@ -12,11 +12,12 @@ import {
   type MotionValue,
 } from "motion/react";
 import clsx from "clsx";
-import { CalendarDays, FileText, Plus, Settings, type LucideIcon } from "lucide-react";
+import { CalendarDays, Clock, FileText, Plus, Settings, type LucideIcon } from "lucide-react";
 import { spring } from "@/lib/motion";
 
 const nav: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Log", icon: Plus },
+  { href: "/hours", label: "Hours", icon: Clock },
   { href: "/recap", label: "Friday", icon: CalendarDays },
   { href: "/history", label: "History", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },
