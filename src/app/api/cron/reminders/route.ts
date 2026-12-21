@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { localNow, reminderDue, reminderEmail, unsubToken } from "@/lib/reminder-mail";
+import { mailer, mailFrom } from "@/lib/mailer";
 
 /**
  * GET /api/cron/reminders  (Authorization: Bearer CRON_SECRET)
@@ -17,9 +18,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const admin = supabaseAdmin();
-  const resendKey = process.env.RESEND_API_KEY;
-  const from = process.env.REMINDER_FROM;
-  if (!admin || !resendKey || !from) return NextResponse.json({ skipped: "not configured" });
+  const smtp = mailer();
+  const from = mailFrom();
+  if (!admin || !smtp || !from) return NextResponse.json({ skipped: "not configured" });
   const site = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
 
   const { data: prefs, error } = await admin.from("reminder_prefs").select("user_id").eq("channel", "email").eq("enabled", true).limit(5000);
@@ -49,24 +50,25 @@ export async function GET(request: NextRequest) {
 
       const unsubscribeUrl = `${site}/api/unsubscribe?u=${p.id}&t=${unsubToken(p.id)}`;
       const mail = reminderEmail({ site, unsubscribeUrl, weekCount });
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json", "Idempotency-Key": `recap-${p.id}-${now.monday}` },
-        body: JSON.stringify({
+      const ok = await smtp
+        .sendMail({
           from,
           to,
           subject: mail.subject,
           html: mail.html,
           text: mail.text,
           headers: { "List-Unsubscribe": `<${unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-        }),
-      });
-      if (res.ok) {
+        })
+        .then(() => true)
+        .catch((err: { responseCode?: number; code?: string }) => {
+          console.error(JSON.stringify({ evt: "reminder_failed", status: err.responseCode ?? err.code ?? "unknown" }));
+          return false;
+        });
+      if (ok) {
         sent++;
         await admin.from("profiles").update({ last_reminded_week: now.monday }).eq("id", p.id);
       } else {
         failed++;
-        console.error(JSON.stringify({ evt: "reminder_failed", status: res.status }));
       }
     }
   }
