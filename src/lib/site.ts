@@ -3,5 +3,5 @@ export const SITE = {
   name: "Because",
   url: process.env.NEXT_PUBLIC_SITE_URL || "",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
-  effective: "December 21, 2026",
+  effective: "December 20, 2026",
 };
