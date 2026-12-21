@@ -22,4 +22,6 @@ export const features = {
   inbox: false,
   /** "No evidence yet" flag on wins with a result but no proof. */
   evidenceNudge: false,
+  /** "Continue with Google" on the sign-in page. Off at launch: email code only (Dec 21). Turn on after the Google login is set up in Supabase. */
+  googleSignIn: false,
 } as const;

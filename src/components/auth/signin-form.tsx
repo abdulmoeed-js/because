@@ -12,6 +12,7 @@ import { authEnabled, supabaseBrowser } from "@/lib/supabase";
 import { safeNext, useAuth } from "@/lib/auth";
 import { track } from "@/lib/analytics";
 import { fadeUp, spring } from "@/lib/motion";
+import { features } from "@/lib/features";
 
 const WELCOMED = "because.welcomed.v1";
 const RESEND_AFTER = 30;
@@ -20,7 +21,7 @@ const RESEND_AFTER = 30;
 const afterSignIn = (next: string) => (window.localStorage.getItem(WELCOMED) ? next : `/welcome?next=${encodeURIComponent(next)}`);
 
 /**
- * Sign in or sign up in one flow: Google, or an emailed 6-digit code (the email also has a link).
+ * Sign in or sign up in one flow: an emailed 6-digit code (the email also has a link), plus Google when features.googleSignIn is on.
  * Phone sign-in is a Pro feature and comes later.
  */
 export function SignInForm() {
@@ -125,12 +126,16 @@ export function SignInForm() {
         <AnimatePresence mode="wait" initial={false}>
           {step === "email" ? (
             <motion.div key="email" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={spring} className="flex flex-col gap-4">
-              <Button type="button" variant="secondary" size="lg" onClick={google} disabled={busy} className="w-full">
-                <GoogleMark /> Continue with Google
-              </Button>
-              <div className="flex items-center gap-3 text-[13px] text-ink-600" aria-hidden>
-                <span className="h-px flex-1 bg-pressed" /> or <span className="h-px flex-1 bg-pressed" />
-              </div>
+              {features.googleSignIn && (
+                <>
+                  <Button type="button" variant="secondary" size="lg" onClick={google} disabled={busy} className="w-full">
+                    <GoogleMark /> Continue with Google
+                  </Button>
+                  <div className="flex items-center gap-3 text-[13px] text-ink-600" aria-hidden>
+                    <span className="h-px flex-1 bg-pressed" /> or <span className="h-px flex-1 bg-pressed" />
+                  </div>
+                </>
+              )}
               <form onSubmit={sendCode} className="flex flex-col gap-3" noValidate>
                 <label htmlFor="signin-email" className="text-[13px] font-semibold text-ink-600">Email</label>
                 <input

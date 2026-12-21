@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
+import { features } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Privacy policy · Because", description: "How Because handles your data. Short version: it's yours, and your employer can't see it." };
 
@@ -56,7 +57,7 @@ export default function Page() {
       <h2>If you create an account</h2>
       <p>Signing in is optional. If you do:</p>
       <ul>
-        <li><strong>Sign-in details.</strong> We keep your email address. If you use Google, we receive your email address and basic profile from Google and nothing else. We don&apos;t see your Google password.</li>
+        <li><strong>Sign-in details.</strong> We keep your email address.{features.googleSignIn && " If you use Google, we receive your email address and basic profile from Google and nothing else. We don\u2019t see your Google password."}</li>
         <li><strong>Backup.</strong> Your entries, proof text, counters, recaps, saved views and settings are copied to a private backup in your account, so you can restore them or use another device. Screenshots are not uploaded; they stay on the device where you added them. Only you can read your backup: every row is locked to your account.</li>
         <li><strong>Reminder settings.</strong> We keep your recap day, time and time zone so we can email you at the right moment. The reminder email never contains anything you wrote; it only says how many things you logged this week. Every reminder has a one-tap unsubscribe, and you can switch it off in Settings.</li>
       </ul>
@@ -66,9 +67,9 @@ export default function Page() {
       <ul>
         <li><strong>Supabase</strong> (database and sign-in) stores accounts and backups in the EU (Frankfurt, Germany).</li>
         <li><strong>Vercel</strong> (hosting and cookie-free analytics) runs the app and keeps short-lived technical logs.</li>
-        <li><strong>Resend</strong> (email) sends sign-in codes and reminder emails. Reminders never contain what you wrote.</li>
+        <li><strong>Our email provider</strong> (today Google&apos;s Gmail service; this list will say if it changes) sends sign-in codes and reminder emails. Reminders never contain what you wrote.</li>
         <li><strong>Anthropic</strong> (AI) rewrites your two lines only when you tap &quot;Fix my English&quot;. Not used for training; deleted within 30 days.</li>
-        <li><strong>Google</strong> signs you in only if you choose &quot;Continue with Google&quot;.</li>
+        {features.googleSignIn && <li><strong>Google</strong> signs you in only if you choose &quot;Continue with Google&quot;.</li>}
       </ul>
       <p>They process data on our instructions, under data processing terms. Some of them may process data outside your country; where that happens, they use standard safeguards such as the EU Standard Contractual Clauses.</p>
 
