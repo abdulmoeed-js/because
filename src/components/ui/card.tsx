@@ -3,7 +3,7 @@
 import clsx from "clsx";
 
 /**
- * Pale grey surface card: 24 px corners, no border, no shadow at rest.
+ * Soft lavender surface card: 24 px corners, no border, no shadow at rest.
  * On hover a soft purple spotlight follows the pointer (desktop mice only).
  */
 export function Card({ className, onPointerMove, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
