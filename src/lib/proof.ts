@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { features } from "./features";
 import type { Proof, ProofContext, ProofKind, ProofType } from "./types";
 
 /** Everything the proof editor edits on one entry. */
@@ -39,14 +40,18 @@ export const hostOf = (s: string) => {
   }
 };
 
-/** Clean a draft for saving: drop empty items, and sensitive ones in confidential mode. */
-export function finalizeDraft(d: ProofDraft) {
+/**
+ * Clean a draft for saving: drop empty items, and sensitive ones in confidential mode.
+ * With the proof type chooser switched off, the app sets the type from the words (the user can still change it).
+ */
+export function finalizeDraft(d: ProofDraft, text?: { did: string; result: string }) {
   const proofs = d.proofs
     .filter(isFilled)
     .filter((p) => !(d.confidential && sensitiveKinds.includes(p.kind)))
     .map((p) => (p.kind === "link" ? { ...p, url: p.url!.trim() } : p));
   const context = { where: d.context.where, seenBy: d.context.seenBy?.length ? d.context.seenBy : undefined };
-  return { proofs, context, confidential: d.confidential, proofType: d.proofType, proofHints: proofs.map((p) => kindLabel[p.kind]) };
+  const proofType = d.proofType ?? (!features.proofTypePicker && text ? suggestProofType(text.did, text.result, proofs) : undefined);
+  return { proofs, context, confidential: d.confidential, proofType, proofHints: proofs.map((p) => kindLabel[p.kind]) };
 }
 
 /**

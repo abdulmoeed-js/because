@@ -15,6 +15,7 @@ import { useClock } from "@/lib/use-clock";
 import { buildReviewPack } from "@/lib/review-pack";
 import { markProInterest, useProInterest } from "@/lib/pro-interest";
 import { fadeUp, spring } from "@/lib/motion";
+import { features } from "@/lib/features";
 
 /**
  * Review pack preview. The top of the pack (period, stats, top 3 wins) is real and free to see.
@@ -74,7 +75,7 @@ export function ReviewPackView() {
                 ))}
               </ol>
             ) : (
-              <p className="text-[15px] text-ink-600">Add a result to a win and your strongest ones show here. <Link href="/inbox" className="font-semibold text-accent-strong underline underline-offset-4">Open your inbox</Link></p>
+              <p className="text-[15px] text-ink-600">Add a result to a win and your strongest ones show here. <Link href={features.inbox ? "/inbox" : "/recap"} className="font-semibold text-accent-strong underline underline-offset-4">{features.inbox ? "Open your inbox" : "Open your Friday recap"}</Link></p>
             )}
             {pack.leftOut > 0 && <p className="text-[13px] text-ink-600">{pack.leftOut} confidential {pack.leftOut === 1 ? "win is" : "wins are"} left out of the pack.</p>}
           </Card>

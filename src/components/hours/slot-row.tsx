@@ -145,7 +145,7 @@ function SlotPanel({ date, slot, count, wasDone, onLogged, onClose }: { date: st
       didRef.current?.focus();
       return;
     }
-    const fin = finalizeDraft(proof);
+    const fin = finalizeDraft(proof, { did, result });
     entryStore.add({ did, result, ...fin, slot: { date, start: toHHMM(slot.start), mins: slot.mins } });
     track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "hours" });
     setProof(emptyDraft());

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { features } from "./features";
 import { localValue } from "./local-value";
 import { isVague } from "./result-helper";
 import { useEntries } from "./entry-store";
@@ -38,7 +39,7 @@ export function reasonFor(e: Entry, now: number): Reason | null {
   if (!e.result) return "result";
   if (isVague(e.result)) return "stronger";
   const hasProof = Boolean(e.proofs?.length || e.context?.where || e.context?.seenBy?.length || e.confidential);
-  if (!hasProof && now - new Date(e.loggedAt).getTime() < MONTH) return "proof";
+  if (features.evidenceNudge && !hasProof && now - new Date(e.loggedAt).getTime() < MONTH) return "proof";
   return null;
 }
 
@@ -51,5 +52,7 @@ export function useInbox(now: number) {
     const r = reasonFor(e, now);
     if (r && !(gone[e.id] ?? []).includes(r)) groups[r].push(e);
   }
-  return { groups, total: groups.result.length + groups.stronger.length + groups.proof.length };
+  // Without the Inbox tab, the badge counts one thing only: wins that still need a result.
+  const total = features.inbox ? groups.result.length + groups.stronger.length + groups.proof.length : groups.result.length;
+  return { groups, total };
 }

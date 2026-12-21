@@ -22,9 +22,11 @@ import {
 } from "@/lib/proof";
 import { proofTypeHint, proofTypeLabel, type Proof, type ProofKind, type ProofType } from "@/lib/types";
 import { spring } from "@/lib/motion";
+import { features } from "@/lib/features";
 
 const kindIcon: Record<ProofKind, typeof Link2> = { link: Link2, quote: Quote, screenshot: Camera, count: Hash };
-const kinds: ProofKind[] = ["link", "quote", "screenshot", "count"];
+const allKinds: ProofKind[] = ["link", "quote", "screenshot", "count"];
+const kindOn: Record<ProofKind, boolean> = { link: true, quote: true, screenshot: features.screenshotProof, count: features.countProof };
 const inputCls =
   "w-full rounded-[var(--radius-input)] bg-page px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent";
 
@@ -45,11 +47,14 @@ export function ProofEditor({
   result: string;
   idPrefix?: string;
 }) {
+  const [pickType, setPickType] = useState<boolean>(features.proofTypePicker);
   const [showContext, setShowContext] = useState(Boolean(value.context.where || value.context.seenBy?.length));
   const set = (patch: Partial<ProofDraft>) => onChange({ ...value, ...patch });
   const setProof = (id: string, patch: Partial<Proof>) => set({ proofs: value.proofs.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
   const removeProof = (id: string) => set({ proofs: value.proofs.filter((p) => p.id !== id) });
   const has = (k: ProofKind) => value.proofs.some((p) => p.kind === k);
+  // Switched-off kinds stay visible only on a win that already has one, so old proof can still be edited or removed.
+  const kinds = allKinds.filter((k) => kindOn[k] || has(k));
   const blocked = (k: ProofKind) => value.confidential && sensitiveKinds.includes(k);
 
   const suggested = suggestProofType(did, result, value.proofs);
@@ -89,7 +94,7 @@ export function ProofEditor({
         {showContext && (
           <motion.div key="ctx" layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
             <div className="flex flex-col gap-3 rounded-[var(--radius-action)] bg-accent-soft/70 p-3">
-              <p className="text-[13px] text-accent-ink">No screenshot or link? Note where it happened and who saw it. The date and time are saved for you.</p>
+              <p className="text-[13px] text-accent-ink">No link or quote? Note where it happened and who saw it. The date and time are saved for you.</p>
               <ChipGroup label="Where" options={wherePlaces} value={value.context.where ? [value.context.where] : []} onToggle={(w) => set({ context: { ...value.context, where: value.context.where === w ? undefined : w } })} />
               <ChipGroup
                 label="Who saw it (role only)"
@@ -106,7 +111,24 @@ export function ProofEditor({
       </AnimatePresence>
 
       <AnimatePresence initial={false}>
-        {showType && (
+        {showType && !pickType && (
+          <motion.div key="auto" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[13px] text-ink-600">
+              {value.proofType ?? suggested ? (
+                <>
+                  <Sparkles className="size-3.5 text-accent-strong" strokeWidth={1.75} aria-hidden />
+                  <span>Kind of proof: <b className="font-semibold text-ink">{proofTypeLabel[(value.proofType ?? suggested)!]}</b></span>
+                </>
+              ) : (
+                <span>We&apos;ll label the kind of proof for you.</span>
+              )}
+              <button type="button" onClick={() => setPickType(true)} className="min-h-10 rounded-full px-2 font-semibold text-accent-strong underline-offset-4 hover:underline">
+                Change
+              </button>
+            </p>
+          </motion.div>
+        )}
+        {showType && pickType && (
           <motion.div key="type" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
             <div className="flex flex-col gap-2 pt-1">
               <span className="text-[13px] text-ink-600">What kind of proof is this?</span>
@@ -151,7 +173,7 @@ export function ProofEditor({
           <span className="flex items-center gap-1.5 text-[15px] font-semibold">
             {value.confidential ? <EyeOff className="size-4 text-accent-strong" strokeWidth={1.75} aria-hidden /> : <ShieldCheck className="size-4 text-accent-strong" strokeWidth={1.75} aria-hidden />} Keep it confidential
           </span>
-          <span className="text-[13px] text-ink-600">Saves only your one line, counts and context. No links, quotes or screenshots.</span>
+          <span className="text-[13px] text-ink-600">Saves only your one line, counts and context. No links or quotes.</span>
         </span>
       </label>
     </div>

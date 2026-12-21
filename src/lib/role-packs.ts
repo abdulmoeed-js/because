@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { features } from "./features";
 import { localValue, markTouched, onExternalChange } from "./local-value";
 
 /**
@@ -137,7 +138,12 @@ const packLabel = (id: RoleId) => rolePacks.find((p) => p.id === id)?.label ?? "
 
 function currentRoles(): Roles {
   const r = rolesValue.get();
-  if (r && r.profiles.length) return r;
+  if (r && r.profiles.length) {
+    if (features.multipleRoles || r.profiles.length === 1) return r;
+    // Multiple roles are switched off: show only the active one. The others stay stored, untouched.
+    const active = r.profiles.find((p) => p.id === r.active) ?? r.profiles[0];
+    return { profiles: [active], active: active.id };
+  }
   const pack = roleStore.get();
   return { profiles: [{ id: "main", name: packLabel(pack), pack }], active: "main" };
 }
@@ -175,13 +181,13 @@ function saveRoles(next: Roles) {
 export const roleProfiles = {
   add(name: string, pack: RoleId) {
     const r = currentRoles();
-    if (r.profiles.length >= MAX_ROLES) return null;
+    if (!features.multipleRoles || r.profiles.length >= MAX_ROLES) return null;
     const p: RoleProfile = { id: crypto.randomUUID().slice(0, 8), name: name.trim().slice(0, 40) || packLabel(pack), pack };
     saveRoles({ profiles: [...r.profiles, p], active: p.id });
     return p;
   },
   update(id: string, patch: Partial<Omit<RoleProfile, "id">>) {
-    const r = currentRoles();
+    const r = rolesValue.get() ?? currentRoles(); // keep hidden roles when editing the shown one
     saveRoles({ ...r, profiles: r.profiles.map((p) => (p.id === id ? { ...p, ...patch, name: (patch.name ?? p.name).slice(0, 40) } : p)) });
   },
   remove(id: string) {

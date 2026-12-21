@@ -101,7 +101,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
       didRef.current?.focus();
       return;
     }
-    const fin = finalizeDraft(proof);
+    const fin = finalizeDraft(proof, { did, result });
     const saved = entryStore.add({ did, result, ...fin });
     track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "log" });
     if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => onNeedsResult([saved]) }, duration: 6000 });

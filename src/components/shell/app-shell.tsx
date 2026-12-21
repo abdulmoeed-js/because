@@ -14,6 +14,7 @@ import {
 import clsx from "clsx";
 import { Plus, type LucideIcon } from "lucide-react";
 import { spring } from "@/lib/motion";
+import { features } from "@/lib/features";
 import { AccountPill } from "@/components/auth/account-pill";
 import { sections } from "@/components/shell/nav";
 import { useInbox } from "@/lib/inbox";
@@ -38,6 +39,7 @@ function Shortcuts() {
   const router = useRouter();
   const newEntry = useNewEntry();
   useEffect(() => {
+    if (!features.keyboardShortcuts) return;
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
       const k = e.key.toLowerCase();
@@ -111,7 +113,7 @@ function Dock() {
         initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ ...spring, delay: 0.1 }}
-        onMouseMove={(e) => !reduce && mouseX.set(e.clientX)}
+        onMouseMove={(e) => features.dockMagnify && !reduce && mouseX.set(e.clientX)}
         onMouseLeave={() => mouseX.set(Infinity)}
         className="pointer-events-auto flex w-full max-w-[360px] items-end justify-between gap-1 rounded-[28px] border border-white/60 bg-white/75 px-2 py-2 shadow-[var(--shadow-float)] backdrop-blur-2xl tablet:w-auto tablet:justify-center tablet:gap-3 tablet:px-4 desktop:gap-5 desktop:rounded-[32px] desktop:px-6 desktop:pt-3"
       >
@@ -139,7 +141,7 @@ function NewButton({ mouseX, onClick }: { mouseX: MotionValue<number>; onClick: 
   const ref = useRef<HTMLButtonElement>(null);
   const { size, iconSize } = useMagnify(mouseX, ref);
   return (
-    <button ref={ref} type="button" onClick={onClick} title="New entry (N)" className="group relative flex flex-1 flex-col items-center gap-1 rounded-2xl outline-none tablet:flex-none desktop:min-w-[72px] desktop:gap-1.5">
+    <button ref={ref} type="button" onClick={onClick} title={features.keyboardShortcuts ? "New entry (N)" : "New entry"} className="group relative flex flex-1 flex-col items-center gap-1 rounded-2xl outline-none tablet:flex-none desktop:min-w-[72px] desktop:gap-1.5">
       <motion.span
         style={{ width: size, height: size }}
         whileHover={{ rotate: 90 }}
@@ -181,7 +183,7 @@ function DockItem({
     <Link
       ref={ref}
       href={href}
-      title={shortcut ? `${label} (${shortcut.toUpperCase()})` : label}
+      title={shortcut && features.keyboardShortcuts ? `${label} (${shortcut.toUpperCase()})` : label}
       aria-current={active ? "page" : undefined}
       className="group relative flex flex-1 flex-col items-center gap-1 rounded-2xl outline-none tablet:flex-none desktop:min-w-[72px] desktop:gap-1.5"
     >
@@ -209,7 +211,7 @@ function DockItem({
           </motion.span>
         )}
       </motion.span>
-      {badge > 0 && <span className="sr-only">, {badge} in your inbox</span>}
+      {badge > 0 && <span className="sr-only">, {features.inbox ? `${badge} in your inbox` : `${badge} ${badge === 1 ? "win needs" : "wins need"} a result`}</span>}
       <span className={clsx("text-[12px] leading-none desktop:text-[13px]", active ? "font-semibold text-accent-strong" : "font-medium text-ink-600 group-hover:text-ink")}>{label}</span>
       {/* Running-app dot under the active item. */}
       <span className="flex h-1 items-center">
