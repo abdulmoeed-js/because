@@ -86,7 +86,7 @@ function Channel({ icon, label, note, on, onToggle, pro }: { icon: React.ReactNo
       {pro ? (
         <span className="rounded-full bg-accent-ink px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-white">Pro</span>
       ) : (
-        <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className={clsx("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-accent-strong" : "bg-pressed")}>
+        <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className={clsx("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-accent-strong" : "bg-track")}>
           <motion.span className="absolute top-1 size-5 rounded-full bg-white shadow" initial={false} animate={{ left: on ? 24 : 4 }} transition={spring} />
         </button>
       )}

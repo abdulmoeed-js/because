@@ -166,7 +166,7 @@ export function ProofEditor({
               if (e.target.checked && value.proofs.some((p) => sensitiveKinds.includes(p.kind))) toast("Confidential on. Links, quotes and screenshots won't be saved.");
             }}
           />
-          <span className="h-6 w-10 rounded-full bg-ring transition-colors peer-checked:bg-accent-strong peer-focus-visible:ring-2 peer-focus-visible:ring-accent-strong peer-focus-visible:ring-offset-2" />
+          <span className="h-6 w-10 rounded-full bg-track transition-colors peer-checked:bg-accent-strong peer-focus-visible:ring-2 peer-focus-visible:ring-accent-strong peer-focus-visible:ring-offset-2" />
           <span className="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
         </span>
         <span className="flex flex-col">

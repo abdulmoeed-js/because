@@ -56,7 +56,7 @@ export function SlotRow({
           !open && "hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(75,42,156,0.12)]",
           open && "bg-page shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.12)]",
           !open && isBreak && "bg-surface",
-          !open && !isBreak && logged && "bg-accent-soft",
+          !open && !isBreak && logged && "bg-accent-tint",
           !open && !isBreak && !logged && slot.quiet && "bg-surface",
           !open && !isBreak && !logged && !slot.quiet && state === "now" && "bg-page shadow-[0_0_0_2px_var(--color-accent-strong)]",
           !open && !isBreak && !logged && !slot.quiet && state === "past" && "border-[1.5px] border-dashed border-accent bg-page/60",

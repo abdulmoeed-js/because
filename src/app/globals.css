@@ -10,15 +10,20 @@
 
   --color-ink: #0E0F0C;
   --color-ink-600: #454745;
-  --color-ink-400: #6A6C6A;
+  --color-ink-400: #5F615F;
 
   --color-page: #FFFFFF;
-  --color-canvas: #FBFBFB;
-  --color-surface: #F3F4F3;
-  --color-chip: #F1F1EE;
-  --color-pressed: #EBEBEB;
-  --color-line: #E7E7E3;
-  --color-ring: #CECFCE;
+  --color-canvas: #FBFAFF;
+  /* Soft lavender: cards and other quiet surfaces. */
+  --color-surface: #F1ECFD;
+  /* Unselected pills and inputs: lavender on white, white on lavender (see "Tinted surfaces" below). */
+  --color-chip: var(--color-surface);
+  --color-pressed: #E2D8FF;
+  --color-line: #E4DDF6;
+  /* A filled row that must stand out from --color-surface, e.g. a logged hour. */
+  --color-accent-tint: #E2D8FF;
+  /* Switch that is off: 3:1 against white and lavender. */
+  --color-track: #8A83A0;
 
   --color-danger: #BA3836;
   --color-danger-soft: #FCE8E6;
@@ -46,6 +51,28 @@ body {
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 0;
 }
+
+/* Tinted surfaces: a lavender pill would vanish on a lavender card, so pills and inputs turn white
+   there and the soft purple icon rings and tags go one step deeper. White panels switch back. */
+.bg-surface,
+.bg-accent-soft,
+.bg-accent-soft\/50,
+.bg-accent-soft\/60,
+.bg-accent-soft\/70 {
+  --color-chip: var(--color-page);
+}
+.bg-surface { --color-accent-soft: var(--color-accent-tint); }
+.bg-page,
+.bg-page\!,
+.bg-page\/80,
+.bg-page\/90,
+.bg-page\/95,
+.bg-white,
+.bg-white\! {
+  --color-chip: var(--color-surface);
+  --color-accent-soft: #EEE7FF;
+}
+
 .tabular { font-variant-numeric: tabular-nums; }
 @layer base {
   :focus-visible { outline: 2px solid var(--color-accent-strong); outline-offset: 2px; }
