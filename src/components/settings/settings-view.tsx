@@ -17,7 +17,7 @@ import { useEntries } from "@/lib/entry-store";
 import { markProInterest, useProInterest } from "@/lib/pro-interest";
 import { fadeUp, spring } from "@/lib/motion";
 
-const FREE = ["One-line log, proof and counters", "Backup to your account", "Friday recap and weekly update", "Email and push reminders", "10 AI English fixes a week", "Up to 3 roles", "Board, calendar and saved views", "Markdown, CSV and PDF export"];
+const FREE = ["One-line log, proof and counters", "Backup to your account", "Friday recap and weekly update", "Email and push reminders", "10 AI English fixes a week", "Ideas for your role", "Calendar and saved views", "Markdown, CSV and PDF export"];
 const PRO = ["Review pack for appraisal season", "Job search pack: CV bullets and interview stories", "Unlimited AI with a stronger model", "Everything in Free", "Extras: SMS and WhatsApp reminders, phone sign-in"];
 
 export function SettingsView() {
@@ -26,7 +26,7 @@ export function SettingsView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="You" summary="Your account, reminders, roles, plan and data." />
+      <PageHeader title="You" summary="Your account, reminders, role, plan and data." />
       <JumpNav />
 
       <div className="flex flex-col gap-4">

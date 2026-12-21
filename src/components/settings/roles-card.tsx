@@ -9,6 +9,7 @@ import { Card, IconRing } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MAX_ROLES, rolePacks, roleProfiles, useRoles, type RoleId } from "@/lib/role-packs";
 import { spring } from "@/lib/motion";
+import { features } from "@/lib/features";
 
 /** Your roles: one or more hats you wear, each with its own name and ideas. */
 export function RolesCard() {
@@ -33,9 +34,9 @@ export function RolesCard() {
         <IconRing><Briefcase className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
         <div className="min-w-0 flex-1">
           <h2 className="flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
-            Your roles
+            {features.multipleRoles ? "Your roles" : "Your role"}
           </h2>
-          <p className="text-[13px] text-ink-600">A day job, a side project, a volunteer role. Each has its own ideas, and you can filter and export by role.</p>
+          <p className="text-[13px] text-ink-600">{features.multipleRoles ? "A day job, a side project, a volunteer role. Each has its own ideas, and you can filter and export by role." : "Ideas and suggestions follow your role. Change it any time."}</p>
         </div>
       </div>
 
@@ -107,7 +108,7 @@ export function RolesCard() {
             <Button type="submit" className="h-10 px-4 text-[15px]">Add role</Button>
             <Button type="button" variant="ghost" className="h-10 px-3 text-[15px]" onClick={() => setAdding(false)}>Cancel</Button>
           </motion.form>
-        ) : roles.profiles.length < MAX_ROLES ? (
+        ) : !features.multipleRoles ? null : roles.profiles.length < MAX_ROLES ? (
           <motion.button key="add" type="button" initial={{ opacity: 0 }} animate={{ opacity: 1 }} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => setAdding(true)} className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-accent px-4 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent-soft">
             <Plus className="size-4" strokeWidth={2} aria-hidden /> Add another role
           </motion.button>

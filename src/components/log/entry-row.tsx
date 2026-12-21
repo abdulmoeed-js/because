@@ -48,7 +48,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
     if (!did.trim()) return;
     const addedResult = needsResult && result.trim();
     const hadProof = Boolean(entry.proofs?.length);
-    const fin = finalizeDraft(proof);
+    const fin = finalizeDraft(proof, { did, result });
     entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined });
     if (!hadProof && fin.proofs.length && !addedResult) cheer.proofAdded();
     setEditing(false);

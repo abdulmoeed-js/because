@@ -42,6 +42,7 @@ import { useRoles } from "@/lib/role-packs";
 import { BoardView } from "@/components/history/board-view";
 import { CalendarView } from "@/components/history/calendar-view";
 import { spring } from "@/lib/motion";
+import { features } from "@/lib/features";
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -121,9 +122,9 @@ export function HistoryView() {
             <input data-search dir="auto" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search wins, results and quotes" aria-label="Search" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-400 focus:outline-none" />
             {f.q ? (
               <button type="button" aria-label="Clear search" onClick={() => set({ q: "" })} className="flex size-8 items-center justify-center rounded-full text-ink-600 hover:bg-chip"><X className="size-4" aria-hidden /></button>
-            ) : (
+            ) : features.keyboardShortcuts ? (
               <kbd className="hidden rounded-md bg-chip px-1.5 py-0.5 text-[13px] font-semibold text-ink-600 desktop:inline">/</kbd>
-            )}
+            ) : null}
           </label>
           <motion.button
             type="button"
@@ -186,7 +187,7 @@ export function HistoryView() {
           <div className="flex flex-wrap items-center gap-2">
             {saved.map((s) => (
               <span key={s.id} className="inline-flex items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-ink">
-                <button type="button" onClick={() => { setF(s.filter); if (s.layout) setLayout(s.layout); }} className="flex items-center gap-1.5 py-2 pl-3 pr-1" title={describeFilter(s.filter)}>
+                <button type="button" onClick={() => { setF(s.filter); if (s.layout) setLayout(s.layout === "board" && !features.boardView ? "list" : s.layout); }} className="flex items-center gap-1.5 py-2 pl-3 pr-1" title={describeFilter(s.filter)}>
                   <Bookmark className="size-3.5" fill="currentColor" aria-hidden /> {s.name}
                 </button>
                 <button type="button" aria-label={`Remove saved view ${s.name}`} onClick={() => savedFilters.remove(s.id)} className="mr-1 rounded-full p-1 hover:bg-accent/50"><X className="size-3.5" aria-hidden /></button>
@@ -222,7 +223,7 @@ export function HistoryView() {
             <p className="font-semibold text-ink">No wins match these filters.</p>
             <button type="button" onClick={() => setF(EMPTY_FILTER)} className="mt-2 text-sm font-semibold text-accent-strong hover:underline">Clear filters</button>
           </div>
-        ) : layout === "board" ? (
+        ) : layout === "board" && features.boardView ? (
           <BoardView entries={shown} onOpen={openFromBoard} />
         ) : layout === "calendar" ? (
           <CalendarView entries={shown} now={now} onFixResult={(x) => setHelper([x])} />
@@ -269,9 +270,9 @@ const layouts: { id: Layout; label: string; Icon: typeof List }[] = [
   { id: "list", label: "List", Icon: List },
   { id: "board", label: "Board", Icon: Columns3 },
   { id: "calendar", label: "Calendar", Icon: CalendarDays },
-];
+].filter((l) => l.id !== "board" || features.boardView) as { id: Layout; label: string; Icon: typeof List }[];
 
-/** List, board by proof type or calendar. A segmented control with a sliding pill. */
+/** List or calendar (board by proof type behind a switch). A segmented control with a sliding pill. */
 function LayoutSwitch({ value, onChange }: { value: Layout; onChange: (l: Layout) => void }) {
   return (
     <div role="radiogroup" aria-label="Layout" className="flex flex-none self-start rounded-full bg-chip p-1 tablet:self-auto">

@@ -1,3 +1,4 @@
+import { features } from "@/lib/features";
 import { Award, CalendarDays, Clock, FileText, Inbox, List, Sun, UserRound, type LucideIcon } from "lucide-react";
 
 export type Section = { href: string; label: string; icon: LucideIcon; key: string; match: (path: string) => boolean };
@@ -19,7 +20,7 @@ export const subTabs: Record<string, SubTab[]> = {
   ],
   record: [
     { href: "/history", label: "All wins", icon: FileText },
-    { href: "/inbox", label: "Inbox", icon: Inbox },
+    ...(features.inbox ? [{ href: "/inbox", label: "Inbox", icon: Inbox }] : []),
     { href: "/recap", label: "Recap", icon: CalendarDays },
     { href: "/review-pack", label: "Review", icon: Award },
   ],
