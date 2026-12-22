@@ -20,7 +20,7 @@ export const within = (entries: Entry[], s: Span) => entries.filter((e) => workD
 
 export const backedUp = (e: Entry) => Boolean(e.proofs?.length || e.context?.where || e.context?.seenBy?.length);
 
-/** Wins picked as "top win" in a Friday recap. */
+/** Wins picked as "top win" in a weekly review. */
 export const starredIds = (recaps: Record<string, WeekRecap>) => new Set(Object.values(recaps).flatMap((r) => (r.topId ? [r.topId] : [])));
 
 /** How much of the story is filled in (result, proof), used only to order wins. Never shown. */
@@ -66,7 +66,7 @@ export function milestones(entries: Entry[], recaps: Record<string, WeekRecap>):
   add("quote", "First kind words saved", old.find((e) => e.proofs?.some((p) => p.kind === "quote")));
   for (const n of [10, 25, 50, 100, 250, 500]) add(`n${n}`, `${n} wins on your record`, old[n - 1]);
   const done = Object.values(recaps).flatMap((r) => (r.doneAt ? [r.doneAt] : [])).sort();
-  if (done[0]) out.push({ id: "recap", label: "First Friday recap", at: new Date(done[0]) });
-  if (done[9]) out.push({ id: "recap10", label: "10 recaps done", at: new Date(done[9]) });
+  if (done[0]) out.push({ id: "recap", label: "First weekly review", at: new Date(done[0]) });
+  if (done[9]) out.push({ id: "recap10", label: "10 weekly reviews done", at: new Date(done[9]) });
   return out.sort((a, b) => b.at.getTime() - a.at.getTime());
 }
