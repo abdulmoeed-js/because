@@ -30,7 +30,7 @@ const rowIn: Variants = {
 
 const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 
-export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = true, dense = false }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div"; /** Off when the time already stands next to the card. */ showTime?: boolean; /** One line only, for the compact day. */ dense?: boolean }) {
+export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = true, showDay = false, dense = false }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div"; /** Off when the time already stands next to the card. */ showTime?: boolean; /** On in lists that aren't split by day. */ showDay?: boolean; /** One line only, for the compact day. */ dense?: boolean }) {
   const Item = as === "div" ? motion.div : motion.li;
   const [editing, setEditing] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -163,6 +163,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = 
                 {!(dense && !showTime && entry.result) && <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-600">
                   {showTime && (
                     <time dateTime={workDate(entry).toISOString()} title={workStamp(entry)} className="tabular">
+                      {showDay && `${workDate(entry).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}, `}
                       {workTime(entry)}
                     </time>
                   )}
