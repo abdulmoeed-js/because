@@ -1,125 +1,139 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, Award, BadgeCheck, Lock, Quote, Sparkles } from "lucide-react";
+import { ArrowLeft, Award, BadgeCheck, ClipboardCopy, FileDown, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { PackDocument } from "@/components/review-pack/pack-document";
+import { PackPicker } from "@/components/review-pack/pack-picker";
 import { PageHeader } from "@/components/shell/page-header";
-import { PageSkeleton } from "@/components/ui/skeleton";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useEntries } from "@/lib/entry-store";
+import { Card } from "@/components/ui/card";
+import { PillSelect } from "@/components/ui/pill-select";
+import { Segmented } from "@/components/ui/segmented";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { track } from "@/lib/analytics";
+import { cheer } from "@/lib/cheer";
 import { useCounters } from "@/lib/counter-store";
-import { useClock } from "@/lib/use-clock";
-import { buildReviewPack } from "@/lib/review-pack";
+import { useEntries } from "@/lib/entry-store";
+import { starredIds, within } from "@/lib/insights";
+import { fadeUp } from "@/lib/motion";
 import { markProInterest, useProInterest } from "@/lib/pro-interest";
-import { fadeUp, spring } from "@/lib/motion";
+import { useRecaps } from "@/lib/recap-store";
+import { buildReviewPack, packInfo, packPeriodLabel, packToText, packWins, setPackPicks, usePackPicks, type PackPeriod } from "@/lib/review-pack";
+import { useClock } from "@/lib/use-clock";
 import { openWinForm } from "@/lib/win-form";
-import { features } from "@/lib/features";
+
+type Step = "pick" | "preview";
 
 /**
- * Review pack preview. The top of the pack (period, stats, top 3 wins) is real and free to see.
- * Themes, quotes and numbers are the Pro part: shown blurred behind an "I want Pro" card.
+ * Review pack in two steps: pick and order the wins, then preview the finished pack.
+ * Picking, ordering and the first three wins are free. The rest of the pack, the PDF and the copy are Pro, behind
+ * an "I want Pro" card. There is no billing yet, so /review-pack?try=full opens the full pack for testing.
  */
 export function ReviewPackView() {
   const now = useClock();
   const entries = useEntries();
   const counters = useCounters();
-  const interested = useProInterest();
-  const pack = useMemo(() => (now ? buildReviewPack(entries, counters, new Date(now)) : null), [entries, counters, now]);
+  const recaps = useRecaps();
+  const picks = usePackPicks();
+  const full = useSearchParams().get("try") === "full";
+  const [step, setStep] = useState<Step>("pick");
+  const [chosen, setChosen] = useState<PackPeriod | null>(null);
+  if (!now) return <PageSkeleton />;
 
-  if (!now || !pack) return <PageSkeleton />;
+  const today = new Date(now);
+  // Early in a quarter the review is usually about the one that just ended.
+  const has = (p: PackPeriod) => within(entries, packInfo(p, today).span).length > 0;
+  const period = chosen ?? (!has("quarter") && has("last_quarter") ? "last_quarter" : "quarter");
+  const info = packInfo(period, today);
+  const all = within(entries, info.span);
+  const wins = packWins(entries, info.span, picks[info.key], starredIds(recaps));
+  const pack = buildReviewPack(wins, counters, info.span);
+  const title = `My review pack: ${info.title}`;
 
-  const empty = pack.stats.wins === 0;
-  const stats = [
-    { n: pack.stats.wins, label: pack.stats.wins === 1 ? "win" : "wins" },
-    { n: pack.stats.withResult, label: "with a result" },
-    { n: pack.stats.withEvidence, label: "with evidence" },
-    { n: pack.stats.quotes, label: pack.stats.quotes === 1 ? "quote" : "quotes" },
-  ];
+  function go(next: Step) {
+    setStep(next);
+    window.scrollTo({ top: 0 });
+  }
+
+  function savePdf() {
+    track("review_pack_exported", { format: "pdf", wins: wins.length, period });
+    // The page title becomes the suggested file name.
+    const before = document.title;
+    document.title = `Review pack ${info.key}`;
+    window.addEventListener("afterprint", () => { document.title = before; }, { once: true });
+    window.print();
+  }
+
+  function copy() {
+    navigator.clipboard.writeText(packToText(title, pack)).then(
+      () => { track("review_pack_exported", { format: "copy", wins: wins.length, period }); cheer.copied(); },
+      () => toast("Couldn't copy. Try again?"),
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Review pack" tabs="record" summary={`Your quarter, ready for appraisal season. ${pack.period}.`} />
+      <div className="flex flex-col gap-3 print:hidden">
+        <PageHeader title="Review pack" tabs="record" />
+        <Link href="/review" className="inline-flex min-h-10 w-fit items-center gap-1.5 text-[14px] font-semibold text-accent-strong underline-offset-4 hover:underline">
+          <ArrowLeft className="size-4" strokeWidth={2} aria-hidden /> Back to my review
+        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <PillSelect label="Period" options={packPeriodLabel} value={period} onChange={setChosen} />
+          {all.length > 0 && <Segmented label="Step" options={[{ id: "pick", label: "1. Pick wins" }, { id: "preview", label: "2. Preview" }]} value={step} onChange={go} className="min-w-0 flex-1 tablet:flex-none" />}
+        </div>
+      </div>
 
-      <Link href="/review" className="-mt-2 inline-flex min-h-10 w-fit items-center gap-1.5 text-[14px] font-semibold text-accent-strong underline-offset-4 hover:underline">
-        <ArrowLeft className="size-4" strokeWidth={2} aria-hidden /> Back to my review
-      </Link>
-
-      {empty ? (
+      {all.length === 0 ? (
         <Card className="flex flex-col items-start gap-3">
           <Award className="size-6 text-accent-strong" strokeWidth={1.75} aria-hidden />
-          <p className="text-[17px] font-bold">Your pack fills itself as you log.</p>
-          <p className="text-[15px] text-ink-600">Log a few wins with a result and they show up here, ready to paste into your self-review.</p>
+          <p className="text-[17px] font-bold">No wins saved for {info.title}.</p>
+          <p className="text-[15px] text-ink-600">Pick another period, or add a win. Your pack fills itself in from your record.</p>
           <Button type="button" onClick={() => openWinForm()}>Add a win</Button>
         </Card>
+      ) : step === "pick" ? (
+        <motion.div key={`pick-${info.key}`} variants={fadeUp} initial="hidden" animate="show">
+          <PackPicker wins={wins} all={all} edited={Boolean(picks[info.key])} onChange={(ids) => setPackPicks(info.key, ids)} onNext={() => go("preview")} />
+        </motion.div>
       ) : (
-        <motion.div variants={fadeUp} initial="hidden" animate="show" transition={spring} className="flex flex-col gap-4">
-          <Card className="flex flex-col gap-4">
-            <h2 className="text-[17px] font-bold">This quarter at a glance</h2>
-            <dl className="grid grid-cols-2 gap-3 tablet:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse gap-1 rounded-[18px] bg-page p-3">
-                  <dt className="text-[13px] font-semibold text-ink-600">{s.label}</dt>
-                  <dd className="text-[28px] font-black leading-none tabular text-accent-strong">{s.n}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
-
-          <Card className="flex flex-col gap-3">
-            <h2 className="text-[17px] font-bold">Top wins</h2>
-            {pack.highlights.length ? (
-              <ol className="flex flex-col gap-2">
-                {pack.highlights.map((h, i) => (
-                  <li key={i} className="flex gap-3 rounded-[18px] bg-page p-3 text-[15px] leading-snug">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-bold text-accent-ink">{i + 1}</span>
-                    {h}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-[15px] text-ink-600">Add a result to a win and your strongest ones show here. <Link href={features.inbox ? "/inbox" : "/review?period=week"} className="font-semibold text-accent-strong underline underline-offset-4">{features.inbox ? "Open your inbox" : "Open your weekly review"}</Link></p>
-            )}
-            {pack.leftOut > 0 && <p className="text-[13px] text-ink-600">{pack.leftOut} confidential {pack.leftOut === 1 ? "win is" : "wins are"} left out of the pack.</p>}
-          </Card>
-
-          <div className="relative min-h-[460px]">
-            <div aria-hidden inert className="pointer-events-none flex select-none flex-col gap-4 blur-[6px]">
-              <Card className="flex flex-col gap-2">
-                <h2 className="text-[17px] font-bold">Themes</h2>
-                {(pack.themes.length ? pack.themes : [{ type: "x", label: "Decisions I shaped", items: ["Because I…"] }]).slice(0, 3).map((t) => (
-                  <p key={t.type} className="text-[15px]"><b>{t.label}</b> · {t.items.length} wins</p>
-                ))}
-              </Card>
-              <Card className="flex flex-col gap-2">
-                <h2 className="flex items-center gap-2 text-[17px] font-bold"><Quote className="size-4" aria-hidden /> What people said</h2>
-                <p className="text-[15px]">{pack.quotes[0]?.text ?? "“This saved our launch.”"}</p>
-              </Card>
-              <Card className="flex flex-col gap-2">
-                <h2 className="text-[17px] font-bold">By the numbers</h2>
-                <p className="text-[15px]">{pack.numbers[0] ?? "Requests handled: 42"}</p>
-              </Card>
+        <motion.div key={`preview-${info.key}`} variants={fadeUp} initial="hidden" animate="show" className="flex flex-col gap-4">
+          {full && wins.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <Button type="button" onClick={savePdf}><FileDown className="size-4" strokeWidth={1.75} aria-hidden /> Save as PDF</Button>
+              <Button type="button" variant="secondary" onClick={copy}><ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> Copy text</Button>
+              <span className="text-[13px] text-ink-600">You&apos;re trying the full pack. It will be part of Pro.</span>
             </div>
-            <div className="absolute inset-0 flex items-center justify-center p-4">
-              <Card className="flex max-w-md flex-col items-start gap-3 bg-accent! text-accent-ink shadow-[0_10px_30px_rgba(75,42,156,0.18)]">
-                <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.04em]"><Lock className="size-4" aria-hidden /> Pro · coming soon</p>
-                <p className="text-[17px] font-bold leading-snug">The full pack groups your wins into themes, pulls in what people said and adds your numbers.</p>
-                <p className="text-[14px]">Copy it into your self-review or download it as a PDF. Built on your device from your record.</p>
-                <Button
-                  type="button"
-                  variant="dark"
-                  disabled={interested}
-                  onClick={() => { markProInterest("review_pack"); toast("Thanks! You'll be first to know when the Review pack opens."); }}
-                >
-                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> You&apos;re on the list</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
-                </Button>
-              </Card>
-            </div>
-          </div>
+          )}
+          {wins.length ? (
+            <PackDocument title={title} pack={pack} full={full} lock={<ProCard />} />
+          ) : (
+            <p className="text-[15px] text-ink-600">Your pack is empty. <button type="button" onClick={() => go("pick")} className="font-semibold text-accent-strong underline underline-offset-4">Pick some wins</button></p>
+          )}
         </motion.div>
       )}
     </div>
+  );
+}
+
+function ProCard() {
+  const interested = useProInterest();
+  return (
+    <Card className="flex max-w-md flex-col items-start gap-3 bg-accent! text-accent-ink shadow-[0_10px_30px_rgba(75,42,156,0.18)]">
+      <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.04em]"><Lock className="size-4" aria-hidden /> Pro · coming soon</p>
+      <p className="text-[17px] font-bold leading-snug">The full pack has every win you picked, what people said and your numbers.</p>
+      <p className="text-[14px]">Save it as a PDF or copy it into your self-review. Built on your device from your record.</p>
+      <Button
+        type="button"
+        variant="dark"
+        disabled={interested}
+        onClick={() => { markProInterest("review_pack"); toast("Thanks! You'll be first to know when the Review pack opens."); }}
+      >
+        {interested ? <><BadgeCheck className="size-4" aria-hidden /> You&apos;re on the list</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
+      </Button>
+    </Card>
   );
 }

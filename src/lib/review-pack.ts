@@ -1,51 +1,97 @@
-import { becauseSentence } from "@/lib/polish";
-import { countSince, startOfQuarter, type Counter } from "@/lib/counter-store";
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { startOfQuarter, type Counter } from "@/lib/counter-store";
 import { dayKey } from "@/lib/days";
-import { workDay } from "@/lib/work-time";
+import { hostOf } from "@/lib/proof";
+import { backedUp, bestWins, within, type Span } from "@/lib/insights";
+import { localValue } from "@/lib/local-value";
+import { becauseSentence } from "@/lib/polish";
 import { proofTypeLabel, type Entry, type ProofType } from "@/lib/types";
+import { workDate } from "@/lib/work-time";
 
 /**
- * Review pack: a review-ready summary of a period, built on the device from the record (no AI, nothing sent).
- * Confidential wins are left out of every section and only counted.
+ * Review pack: the wins a person picked for a period, in their order, with what people said and their numbers.
+ * Built on the device from the record: no AI, nothing sent, nothing made up. Confidential wins stay out unless the
+ * person picks one, and then only its one line is used.
  */
+export type PackPeriod = "quarter" | "last_quarter" | "year" | "last_year";
+export const packPeriodLabel: Record<PackPeriod, string> = { quarter: "This quarter", last_quarter: "Last quarter", year: "This year", last_year: "Last year" };
+
+export type PackInfo = { span: Span; title: string; key: string };
+
+export function packInfo(p: PackPeriod, now: Date): PackInfo {
+  if (p === "year" || p === "last_year") {
+    const y = now.getFullYear() - (p === "last_year" ? 1 : 0);
+    return { span: { from: `${y}-01-01`, to: `${y + 1}-01-01` }, title: String(y), key: String(y) };
+  }
+  const q = startOfQuarter(now);
+  const start = p === "quarter" ? q : new Date(q.getFullYear(), q.getMonth() - 3, 1);
+  const end = new Date(start.getFullYear(), start.getMonth() + 3, 1);
+  const last = new Date(start.getFullYear(), start.getMonth() + 2, 1);
+  const month = (d: Date) => d.toLocaleDateString("en", { month: "short" });
+  return { span: { from: dayKey(start), to: dayKey(end) }, title: `${month(start)} – ${month(last)} ${start.getFullYear()}`, key: `${start.getFullYear()}-Q${start.getMonth() / 3 + 1}` };
+}
+
+/** How many wins the pack starts with. The person can add or remove any. */
+const STARTER = 8;
+
+/** Picked win ids in order, per period. null means "back to the suggested wins", kept so a sync doesn't undo it. */
+const picks = localValue<Record<string, string[] | null>>("because.review-pack.v1", {});
+export const usePackPicks = () => useSyncExternalStore(picks.subscribe, picks.get, () => picks.fallback);
+export const setPackPicks = (key: string, ids: string[] | null) => picks.set({ ...picks.get(), [key]: ids });
+
+/** The wins in the pack, in order: the person's own picks, or their best told wins until they change something. */
+export function packWins(entries: Entry[], span: Span, ids: string[] | null | undefined, starred: Set<string>): Entry[] {
+  const all = within(entries, span);
+  if (!ids) return bestWins(all, starred, STARTER);
+  const byId = new Map(all.map((e) => [e.id, e]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
 export type ReviewPack = {
-  period: string;
-  stats: { wins: number; withResult: number; withEvidence: number; quotes: number };
-  highlights: string[];
-  themes: { type: ProofType; label: string; items: string[] }[];
+  stats: { n: number; label: string }[];
+  wins: { id: string; text: string; date: string; links: { url: string; label: string }[] }[];
   quotes: { text: string; who: string }[];
-  numbers: string[];
-  leftOut: number;
+  kinds: { type: ProofType; label: string; wins: number[] }[];
+  numbers: { label: string; n: number }[];
 };
 
-const score = (e: Entry) =>
-  (e.result ? 3 : 0) + (e.result?.length ?? 0) / 40 + (e.proofs?.length ?? 0) * 2 + (e.proofs?.some((p) => p.kind === "quote") ? 2 : 0) + (e.context ? 1 : 0);
-
-export function buildReviewPack(entries: Entry[], counters: Counter[], now: Date): ReviewPack {
-  const start = startOfQuarter(now);
-  const since = start.toISOString();
-  const all = entries.filter((e) => workDay(e) >= dayKey(start) && workDay(e) <= dayKey(now));
-  const open = all.filter((e) => !e.confidential);
-  const f = (d: Date) => d.toLocaleDateString("en", { month: "short", year: "numeric" });
-
-  const themes = (Object.keys(proofTypeLabel) as ProofType[])
-    .map((type) => ({ type, label: proofTypeLabel[type], items: open.filter((e) => e.proofType === type && e.result).map(becauseSentence) }))
-    .filter((t) => t.items.length);
-
-  const quotes = open.flatMap((e) => (e.proofs ?? []).filter((p) => p.kind === "quote" && p.text).map((p) => ({ text: p.text!, who: p.speakerRole || "A colleague" })));
-
+export function buildReviewPack(wins: Entry[], counters: Counter[], span: Span): ReviewPack {
+  const proofs = (e: Entry) => (e.confidential ? [] : (e.proofs ?? []));
+  const quotes = wins.flatMap((e) => proofs(e).filter((p) => p.kind === "quote" && p.text).map((p) => ({ text: p.text!.replace(/^["\u201C]+|["\u201D]+$/g, ""), who: p.speakerRole || "A colleague" })));
   return {
-    period: `${f(start)} – ${f(now)}`,
-    stats: {
-      wins: all.length,
-      withResult: all.filter((e) => e.result).length,
-      withEvidence: all.filter((e) => e.proofs?.length || e.context).length,
-      quotes: quotes.length,
-    },
-    highlights: [...open].filter((e) => e.result).sort((a, b) => score(b) - score(a)).slice(0, 3).map(becauseSentence),
-    themes,
+    stats: [
+      { n: wins.length, label: wins.length === 1 ? "win" : "wins" },
+      { n: wins.filter((e) => e.result).length, label: "with a result" },
+      { n: wins.filter(backedUp).length, label: "with proof" },
+      { n: quotes.length, label: quotes.length === 1 ? "quote" : "quotes" },
+    ],
+    wins: wins.map((e) => ({
+      id: e.id,
+      text: becauseSentence(e),
+      date: workDate(e).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" }),
+      links: proofs(e).filter((p) => p.kind === "link" && p.url).map((p) => ({ url: p.url!, label: hostOf(p.url!) })),
+    })),
     quotes,
-    numbers: counters.map((c) => ({ label: c.label, n: countSince(c, since) })).filter((c) => c.n > 0).map((c) => `${c.label}: ${c.n}`),
-    leftOut: all.length - open.length,
+    kinds: (Object.keys(proofTypeLabel) as ProofType[])
+      .map((type) => ({ type, label: proofTypeLabel[type], wins: wins.flatMap((e, i) => (e.proofType === type ? [i + 1] : [])) }))
+      .filter((k) => k.wins.length),
+    numbers: counters
+      .map((c) => ({ label: c.label, n: c.ticks.filter((t) => dayKey(new Date(t)) >= span.from && dayKey(new Date(t)) < span.to).length }))
+      .filter((c) => c.n > 0),
   };
+}
+
+export const kindLine = (k: ReviewPack["kinds"][number]) => `${k.wins.length === 1 ? "win" : "wins"} ${k.wins.join(", ")}`;
+
+export function packToText(title: string, p: ReviewPack) {
+  const part = (head: string, lines: string[]) => (lines.length ? [`${head}\n${lines.join("\n")}`] : []);
+  return [
+    title,
+    ...part("My wins", p.wins.map((w, i) => `${i + 1}. ${w.text}${w.links.map((l) => ` ${l.url}`).join("")}`)),
+    ...part("What people said", p.quotes.map((q) => `• "${q.text}" (${q.who})`)),
+    ...part("Kinds of impact", p.kinds.map((k) => `• ${k.label}: ${kindLine(k)}`)),
+    ...part("By the numbers", p.numbers.map((n) => `• ${n.label}: ${n.n}`)),
+  ].join("\n\n");
 }

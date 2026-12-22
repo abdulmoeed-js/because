@@ -4,13 +4,14 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { BadgeCheck, Bookmark, CalendarDays, ChevronDown, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
+import { BadgeCheck, Bookmark, CalendarDays, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
 import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { DateJump } from "@/components/ui/date-jump";
+import { PillSelect } from "@/components/ui/pill-select";
 import { Popsheet } from "@/components/ui/popsheet";
 import { dayKey } from "@/lib/days";
 import { EntryRow } from "@/components/log/entry-row";
@@ -36,7 +37,6 @@ import {
   weekTitle,
   type Filter,
   type Layout,
-  type Period,
   type Status,
 } from "@/lib/history";
 import { workStamp } from "@/lib/work-time";
@@ -139,7 +139,7 @@ export function HistoryView() {
               <Popsheet open={panel === "export"} onClose={() => setPanel(null)} title="Export your wins" className="w-[340px]!">
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-3">
-                    <PeriodSelect value={f.period} onChange={(period) => set({ period })} />
+                    <PillSelect label="Date range" options={periodLabel} value={f.period} on={f.period !== "all"} onChange={(period) => set({ period })} />
                     <span aria-live="polite" className="text-[14px] font-semibold text-ink tabular">{shown.length} {shown.length === 1 ? "win" : "wins"}</span>
                   </div>
                   {active.some((x) => x.key !== "period") || f.q ? <p className="text-[13px] text-ink-600">Your search and filters also apply.</p> : null}
@@ -222,7 +222,7 @@ export function HistoryView() {
         </div>
 
         <div className="-mt-2 flex items-center gap-2">
-          <PeriodSelect value={f.period} onChange={(period) => set({ period })} />
+          <PillSelect label="Date range" options={periodLabel} value={f.period} on={f.period !== "all"} onChange={(period) => set({ period })} />
           <DateJump label="Go to date" max={dayKey(new Date(now))} onPick={goToDate} />
           <span className="flex-1" />
           <LayoutSwitch value={layout} onChange={setLayout} />
@@ -349,20 +349,6 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
       <span className="text-[13px] font-semibold text-ink-600">{label}</span>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
-  );
-}
-
-/** Date range as one compact pill, using the device's own list. */
-function PeriodSelect({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
-  return (
-    <span className={clsx("relative inline-flex flex-none items-center rounded-full text-[14px] font-semibold transition-colors", value === "all" ? "bg-chip text-ink hover:bg-pressed" : "bg-accent text-accent-ink")}>
-      <select aria-label="Date range" value={value} onChange={(e) => onChange(e.target.value as Period)} className="h-11 cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 [field-sizing:content]">
-        {(Object.keys(periodLabel) as Period[]).map((p) => (
-          <option key={p} value={p}>{periodLabel[p]}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 size-4" strokeWidth={2} aria-hidden />
-    </span>
   );
 }
 

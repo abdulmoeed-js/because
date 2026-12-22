@@ -93,7 +93,7 @@ export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; fold
           <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent text-accent-ink"><Award className="size-5" strokeWidth={1.75} aria-hidden /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[15px] font-semibold">Full review pack <span className="font-medium text-accent">· Pro, coming soon</span></span>
-            <span className="text-[13px] text-white/80">Your whole quarter, with themes, quotes and numbers. See a preview.</span>
+            <span className="text-[13px] text-white/80">Pick your wins for the quarter or year and preview the pack.</span>
           </span>
           <ChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
