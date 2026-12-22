@@ -4,7 +4,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, CalendarDays, ChevronDown, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
+import { BadgeCheck, Bookmark, CalendarDays, ChevronDown, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
 import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
 import { toast } from "sonner";
@@ -43,6 +43,7 @@ import { workStamp } from "@/lib/work-time";
 import { useClock } from "@/lib/use-clock";
 import { useRoles } from "@/lib/role-packs";
 import { BoardView } from "@/components/history/board-view";
+import { ProofBoard } from "@/components/history/proof-board";
 import { CalendarView } from "@/components/history/calendar-view";
 import { spring } from "@/lib/motion";
 import { features } from "@/lib/features";
@@ -278,6 +279,8 @@ export function HistoryView() {
           </div>
         ) : layout === "board" && features.boardView ? (
           <BoardView entries={shown} onOpen={openFromBoard} />
+        ) : layout === "proof" ? (
+          <ProofBoard entries={shown} filtered={filtered} onFixResult={(x) => setHelper([x])} />
         ) : layout === "calendar" ? (
           <CalendarView key={jump ?? "calendar"} initialDay={jump} filtered={filtered} entries={shown} now={now} onFixResult={(x) => setHelper([x])} />
         ) : (
@@ -308,11 +311,12 @@ export function HistoryView() {
 
 const layouts: { id: Layout; label: string; Icon: typeof List }[] = [
   { id: "list", label: "List", Icon: List },
+  { id: "proof", label: "Proof", Icon: BadgeCheck },
   { id: "board", label: "Board", Icon: Columns3 },
   { id: "calendar", label: "Calendar", Icon: CalendarDays },
 ].filter((l) => l.id !== "board" || features.boardView) as { id: Layout; label: string; Icon: typeof List }[];
 
-/** List or calendar (board by proof type behind a switch). A segmented control with a sliding pill. */
+/** List, Proof board or calendar (the old drag-and-drop board is behind a switch). A segmented control with a sliding pill. */
 function LayoutSwitch({ value, onChange }: { value: Layout; onChange: (l: Layout) => void }) {
   return (
     <div role="radiogroup" aria-label="Layout" className="flex flex-none rounded-full bg-chip p-1">

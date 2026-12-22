@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { Camera, ChevronDown, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { becauseSentence } from "@/lib/polish";
+import { needsProof } from "@/lib/insights";
 import { isVague } from "@/lib/result-helper";
 import { QuickProof } from "@/components/proof/quick-proof";
 import { ProofEditor } from "@/components/proof/proof-editor";
@@ -31,7 +32,7 @@ const rowIn: Variants = {
 
 const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 
-export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = false, dense = false }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div"; /** On in lists that aren't split by day. */ showDay?: boolean; /** One line only, for the compact day. */ dense?: boolean }) {
+export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = false, dense = false, askProof = false }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div"; /** On in lists that aren't split by day. */ showDay?: boolean; /** One line only, for the compact day. */ dense?: boolean; /** Offer a link or quote right on the row, when the win has no proof yet. */ askProof?: boolean }) {
   const Item = as === "div" ? motion.div : motion.li;
   const [editing, setEditing] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -48,7 +49,9 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
   const [when, setWhen] = useState<EntrySlot>(() => workSlot(entry));
   const needsResult = !entry.result;
   // The row offers to add or improve the result, so it doesn't also say that one is missing.
-  const fixable = !dense && Boolean(onFixResult) && (needsResult || isVague(entry.result));
+  // One ask per row: when it asks for proof, a missing result is only named, and the open card offers to add it.
+  const wantsProof = askProof && needsProof(entry);
+  const fixable = !dense && !wantsProof && Boolean(onFixResult) && (needsResult || isVague(entry.result));
 
   function save(e: React.FormEvent) {
     e.preventDefault();
@@ -188,6 +191,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
                 <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result in 3 taps" : "Make it stronger"}
               </motion.button>
             )}
+            {wantsProof && <div className="px-4 pb-3.5"><QuickProof entry={entry} via="board" /></div>}
           </motion.div>
         )}
       </AnimatePresence>

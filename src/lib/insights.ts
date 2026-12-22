@@ -34,6 +34,29 @@ export function bestWins(entries: Entry[], starred: Set<string>, limit: number) 
     .slice(0, limit);
 }
 
+export type ProofGroup = { type: ProofType | "none"; wins: Entry[]; open: number };
+
+/** Can take a link or quote and has nothing behind it yet. */
+export const needsProof = (e: Entry) => !e.confidential && !backedUp(e);
+
+/**
+ * The Proof board: wins by kind of proof, each kind led by its best backed-up win. Kinds with the most proof come
+ * first and wins without a kind come last. `open` counts the wins that could still use a link or quote.
+ */
+export function proofBoard(entries: Entry[]) {
+  const groupOf = (type: ProofGroup["type"]): ProofGroup => {
+    const wins = entries
+      .filter((e) => (e.proofType ?? "none") === type)
+      .sort((a, b) => Number(backedUp(b)) - Number(backedUp(a)) || detail(b) - detail(a) || byWorkTime(a, b));
+    return { type, wins, open: wins.filter(needsProof).length };
+  };
+  const all = (Object.keys(proofTypeLabel) as ProofType[]).map(groupOf);
+  const backed = (g: ProofGroup) => g.wins.filter(backedUp).length;
+  const groups = all.filter((g) => g.wins.length).sort((a, b) => backed(b) - backed(a) || b.wins.length - a.wins.length);
+  const none = groupOf("none");
+  return { groups: none.wins.length ? [...groups, none] : groups, missing: all.filter((g) => !g.wins.length).map((g) => g.type as ProofType) };
+}
+
 /** Wins per kind of impact, biggest first. Wins without a kind are counted in `other`. */
 export function byKind(entries: Entry[]) {
   const kinds = (Object.keys(proofTypeLabel) as ProofType[])

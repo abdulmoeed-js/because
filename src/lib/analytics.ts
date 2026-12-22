@@ -10,7 +10,7 @@ type Events = {
   entry_saved: { has_result: boolean; has_proof: boolean; source: "log" | "hours" | "split"; count?: number };
   activated: { first_session: boolean; minutes: number };
   inbox_action: { reason: "result" | "stronger" | "proof"; action: "fix" | "done" };
-  view_changed: { view: "list" | "board" | "calendar" };
+  view_changed: { view: "list" | "proof" | "board" | "calendar" };
   suggestion_used: { field: "did" | "result" };
   result_added: { via: "helper" };
   polish_used: { source: "ai" | "template"; urdu: boolean };
@@ -23,7 +23,7 @@ type Events = {
   review_exported: { format: "copy" | "md"; period: "week" | "month" | "last_month" | "earlier" };
   review_ai_used: Record<string, never>;
   best_wins_copied: { count: number; range: "quarter" | "year" | "all" };
-  proof_added: { kind: "link" | "quote"; via: "card" | "recap" | "paste" };
+  proof_added: { kind: "link" | "quote"; via: "card" | "recap" | "board" | "paste" };
   pro_interest: { from: "plan" | "review_pack" };
   signin_started: { method: "email" | "google" };
   signin_done: { method: "email" | "google" };

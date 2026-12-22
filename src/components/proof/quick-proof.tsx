@@ -15,7 +15,7 @@ import type { Entry, Proof } from "@/lib/types";
 const inputCls = "w-full rounded-[var(--radius-input)] bg-page px-3 py-2.5 text-[16px] text-ink placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent-strong";
 
 /** Add a link or a quote to a saved win without opening the full editor. Not offered on confidential wins. */
-export function QuickProof({ entry, via }: { entry: Entry; via: "card" | "recap" }) {
+export function QuickProof({ entry, via }: { entry: Entry; via: "card" | "recap" | "board" }) {
   const [kind, setKind] = useState<"link" | "quote" | null>(null);
   const [text, setText] = useState("");
   const [who, setWho] = useState<string>();
