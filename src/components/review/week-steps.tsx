@@ -26,7 +26,7 @@ import { useClock } from "@/lib/use-clock";
 import { cheer } from "@/lib/cheer";
 import { backedUp } from "@/lib/insights";
 import { fadeUp, pop, spring } from "@/lib/motion";
-import { inWeek, workDate, workStamp, workTime } from "@/lib/work-time";
+import { inWeek, workDate, workStamp } from "@/lib/work-time";
 import type { Entry } from "@/lib/types";
 
 /** The week in three quick steps: look at it, add what changed, pick a top win. Then the manager update is ready. */
@@ -197,7 +197,7 @@ function WeekSummary({ week, withProof, ticks }: { week: Entry[]; withProof: num
             <span className="min-w-0">
               {becauseSentence(e)}
               <time dateTime={workDate(e).toISOString()} title={workStamp(e)} className="mt-0.5 block text-[13px] text-ink-600 tabular">
-                {workDate(e).toLocaleDateString("en", { weekday: "short" })}, {workTime(e)}
+                {workDate(e).toLocaleDateString("en", { weekday: "long" })}
               </time>
             </span>
           </li>
