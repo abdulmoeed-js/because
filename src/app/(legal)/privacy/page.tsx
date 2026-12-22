@@ -50,7 +50,7 @@ export default function Page() {
       <Section n={2} id="collect" title="What we collect" short="Only what you write, a few account details if you sign in, and anonymous counts of how the app is used.">
         <h3>What you give us</h3>
         <ul>
-          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, recaps, weekly updates, review answers you edit, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
+          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, recaps, weekly updates, review answers you edit, the wins you pick for a review pack, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
           <li><strong>Account details.</strong> If you sign in, your email address. We send a one-time code or link to it, so there is no password for us to store.</li>
           <li><strong>Reminder settings.</strong> Your recap day, time and time zone, if you turn reminders on.</li>
           <li><strong>Messages to us.</strong> Anything you send when you contact us.</li>

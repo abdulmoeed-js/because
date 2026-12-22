@@ -16,7 +16,7 @@ export const features = {
   keyboardShortcuts: false,
   /** Dock icons that grow as the pointer passes. */
   dockMagnify: false,
-  /** Record board laid out by proof type (the v2 Proof board). */
+  /** Old drag-and-drop columns by proof type. Replaced by the Proof view in Record (v2 Proof board). */
   boardView: false,
   /** Separate Inbox tab. Off: weak wins are fixed in the weekly review and from the row tag. */
   inbox: false,

@@ -15,7 +15,7 @@ import { proofTypeLabel, type Entry, type ProofType } from "./types";
 export type Period = "week" | "month" | "last_month" | "quarter" | "last_quarter" | "year" | "all";
 export type Status = "has_proof" | "needs_result" | "confidential";
 export type Filter = { q: string; period: Period; status: Status[]; types: ProofType[]; said: string[]; roles?: string[] };
-export type Layout = "list" | "board" | "calendar";
+export type Layout = "list" | "proof" | "board" | "calendar";
 export type SavedFilter = { id: string; name: string; filter: Filter; layout?: Layout };
 
 export const EMPTY_FILTER: Filter = { q: "", period: "all", status: [], types: [], said: [] };

@@ -4,13 +4,14 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, CalendarDays, ChevronDown, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
+import { BadgeCheck, Bookmark, CalendarDays, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
 import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { DateJump } from "@/components/ui/date-jump";
+import { PillSelect } from "@/components/ui/pill-select";
 import { Popsheet } from "@/components/ui/popsheet";
 import { dayKey } from "@/lib/days";
 import { EntryRow } from "@/components/log/entry-row";
@@ -36,13 +37,13 @@ import {
   weekTitle,
   type Filter,
   type Layout,
-  type Period,
   type Status,
 } from "@/lib/history";
 import { workStamp } from "@/lib/work-time";
 import { useClock } from "@/lib/use-clock";
 import { useRoles } from "@/lib/role-packs";
 import { BoardView } from "@/components/history/board-view";
+import { ProofBoard } from "@/components/history/proof-board";
 import { CalendarView } from "@/components/history/calendar-view";
 import { spring } from "@/lib/motion";
 import { features } from "@/lib/features";
@@ -138,7 +139,7 @@ export function HistoryView() {
               <Popsheet open={panel === "export"} onClose={() => setPanel(null)} title="Export your wins" className="w-[340px]!">
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-3">
-                    <PeriodSelect value={f.period} onChange={(period) => set({ period })} />
+                    <PillSelect label="Date range" options={periodLabel} value={f.period} on={f.period !== "all"} onChange={(period) => set({ period })} />
                     <span aria-live="polite" className="text-[14px] font-semibold text-ink tabular">{shown.length} {shown.length === 1 ? "win" : "wins"}</span>
                   </div>
                   {active.some((x) => x.key !== "period") || f.q ? <p className="text-[13px] text-ink-600">Your search and filters also apply.</p> : null}
@@ -221,7 +222,7 @@ export function HistoryView() {
         </div>
 
         <div className="-mt-2 flex items-center gap-2">
-          <PeriodSelect value={f.period} onChange={(period) => set({ period })} />
+          <PillSelect label="Date range" options={periodLabel} value={f.period} on={f.period !== "all"} onChange={(period) => set({ period })} />
           <DateJump label="Go to date" max={dayKey(new Date(now))} onPick={goToDate} />
           <span className="flex-1" />
           <LayoutSwitch value={layout} onChange={setLayout} />
@@ -278,6 +279,8 @@ export function HistoryView() {
           </div>
         ) : layout === "board" && features.boardView ? (
           <BoardView entries={shown} onOpen={openFromBoard} />
+        ) : layout === "proof" ? (
+          <ProofBoard entries={shown} filtered={filtered} onFixResult={(x) => setHelper([x])} />
         ) : layout === "calendar" ? (
           <CalendarView key={jump ?? "calendar"} initialDay={jump} filtered={filtered} entries={shown} now={now} onFixResult={(x) => setHelper([x])} />
         ) : (
@@ -308,11 +311,12 @@ export function HistoryView() {
 
 const layouts: { id: Layout; label: string; Icon: typeof List }[] = [
   { id: "list", label: "List", Icon: List },
+  { id: "proof", label: "Proof", Icon: BadgeCheck },
   { id: "board", label: "Board", Icon: Columns3 },
   { id: "calendar", label: "Calendar", Icon: CalendarDays },
 ].filter((l) => l.id !== "board" || features.boardView) as { id: Layout; label: string; Icon: typeof List }[];
 
-/** List or calendar (board by proof type behind a switch). A segmented control with a sliding pill. */
+/** List, Proof board or calendar (the old drag-and-drop board is behind a switch). A segmented control with a sliding pill. */
 function LayoutSwitch({ value, onChange }: { value: Layout; onChange: (l: Layout) => void }) {
   return (
     <div role="radiogroup" aria-label="Layout" className="flex flex-none rounded-full bg-chip p-1">
@@ -345,20 +349,6 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
       <span className="text-[13px] font-semibold text-ink-600">{label}</span>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
-  );
-}
-
-/** Date range as one compact pill, using the device's own list. */
-function PeriodSelect({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
-  return (
-    <span className={clsx("relative inline-flex flex-none items-center rounded-full text-[14px] font-semibold transition-colors", value === "all" ? "bg-chip text-ink hover:bg-pressed" : "bg-accent text-accent-ink")}>
-      <select aria-label="Date range" value={value} onChange={(e) => onChange(e.target.value as Period)} className="h-11 cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 [field-sizing:content]">
-        {(Object.keys(periodLabel) as Period[]).map((p) => (
-          <option key={p} value={p}>{periodLabel[p]}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 size-4" strokeWidth={2} aria-hidden />
-    </span>
   );
 }
 
