@@ -1,5 +1,7 @@
 import { becauseSentence } from "@/lib/polish";
 import { countSince, startOfQuarter, type Counter } from "@/lib/counter-store";
+import { dayKey } from "@/lib/days";
+import { workDay } from "@/lib/work-time";
 import { proofTypeLabel, type Entry, type ProofType } from "@/lib/types";
 
 /**
@@ -22,7 +24,7 @@ const score = (e: Entry) =>
 export function buildReviewPack(entries: Entry[], counters: Counter[], now: Date): ReviewPack {
   const start = startOfQuarter(now);
   const since = start.toISOString();
-  const all = entries.filter((e) => e.loggedAt >= since);
+  const all = entries.filter((e) => workDay(e) >= dayKey(start) && workDay(e) <= dayKey(now));
   const open = all.filter((e) => !e.confidential);
   const f = (d: Date) => d.toLocaleDateString("en", { month: "short", year: "numeric" });
 

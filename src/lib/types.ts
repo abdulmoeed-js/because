@@ -6,9 +6,9 @@ export type Entry = {
   result: string; // empty string = needs a result
   proofType?: ProofType;
   proofHints: string[]; // proof the user marked (Link, Quote...), real proof capture is slice 3
-  loggedAt: string; // ISO, set once at capture and never changed
+  loggedAt: string; // ISO, when it was written down: set once and never changed
   updatedAt?: string;
-  slot?: EntrySlot; // set when the entry was logged against an hour in the Hours view
+  slot?: EntrySlot; // when the work was done; older wins without it use loggedAt (see work-time.ts)
   proofs?: Proof[];
   context?: ProofContext; // used when there is no proof to attach
   confidential?: boolean; // keep only the one line: no links, quotes or screenshots
@@ -32,7 +32,7 @@ export type Proof = {
 /** Safe context instead of proof: where it happened and who saw it, by role. */
 export type ProofContext = { where?: string; seenBy?: string[] };
 
-/** The work-hours slot an entry belongs to. Times are local wall-clock times. */
+/** When the work was done, in local wall-clock time. mins is 60 for a whole hour in Hours, 0 for a point in time. */
 export type EntrySlot = { date: string; start: string; mins: number };
 
 export const proofTypeLabel: Record<ProofType, string> = {

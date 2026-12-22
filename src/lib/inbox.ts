@@ -5,6 +5,7 @@ import { features } from "./features";
 import { localValue } from "./local-value";
 import { isVague } from "./result-helper";
 import { useEntries } from "./entry-store";
+import { workDate } from "./work-time";
 import type { Entry } from "./types";
 
 /**
@@ -39,7 +40,7 @@ export function reasonFor(e: Entry, now: number): Reason | null {
   if (!e.result) return "result";
   if (isVague(e.result)) return "stronger";
   const hasProof = Boolean(e.proofs?.length || e.context?.where || e.context?.seenBy?.length || e.confidential);
-  if (features.evidenceNudge && !hasProof && now - new Date(e.loggedAt).getTime() < MONTH) return "proof";
+  if (features.evidenceNudge && !hasProof && now - workDate(e).getTime() < MONTH) return "proof";
   return null;
 }
 

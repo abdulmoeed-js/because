@@ -34,3 +34,9 @@ export const SEGMENTS = [
 
 /** "9 AM", "12 PM". */
 export const hourLabel = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h % 24 < 12 ? "AM" : "PM"}`;
+
+/** Full shows every hour; compact folds free time away. Remembered on this device. */
+export type DayView = "full" | "compact";
+const dayView = localValue<DayView>("because.dayview.v1", "full");
+export const useDayView = () => useSyncExternalStore(dayView.subscribe, dayView.get, () => dayView.fallback);
+export const setDayView = (v: DayView) => dayView.set(v);

@@ -1,26 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import { EntryRow } from "@/components/log/entry-row";
 import { dayKey } from "@/lib/days";
+import { workDay } from "@/lib/work-time";
 import { spring } from "@/lib/motion";
 import type { Entry } from "@/lib/types";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** Month calendar: each day shows how many wins you logged. Tap a day to see them below. */
-export function CalendarView({ entries, now, onFixResult }: { entries: Entry[]; now: number; onFixResult: (e: Entry) => void }) {
+export function CalendarView({ entries, now, onFixResult, initialDay = null, filtered = false }: { entries: Entry[]; now: number; onFixResult: (e: Entry) => void; initialDay?: string | null; filtered?: boolean }) {
   const today = new Date(now);
-  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-  const [picked, setPicked] = useState<string | null>(null);
+  const [month, setMonth] = useState(() => {
+    const d = initialDay ? new Date(`${initialDay}T12:00:00`) : today;
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const [picked, setPicked] = useState<string | null>(initialDay);
   const [dir, setDir] = useState(0);
+
+  // Arriving from "Go to date": bring that day's wins into view, not just the month.
+  const list = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!initialDay) return;
+    const t = setTimeout(() => list.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 350);
+    return () => clearTimeout(t);
+  }, [initialDay]);
 
   const counts = new Map<string, Entry[]>();
   for (const e of entries) {
-    const k = dayKey(e.loggedAt);
+    const k = workDay(e);
     counts.set(k, [...(counts.get(k) ?? []), e]);
   }
   const lead = (month.getDay() + 6) % 7;
@@ -99,16 +111,16 @@ export function CalendarView({ entries, now, onFixResult }: { entries: Entry[]; 
 
       <AnimatePresence initial={false}>
         {picked && (
-          <motion.section key={picked} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden" aria-label="Wins that day">
+          <motion.section ref={list} key={picked} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden" aria-label="Wins that day">
             <h3 className="pb-1 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">
               {new Date(picked + "T12:00:00").toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" })}
             </h3>
             {pickedEntries.length ? (
-              <ul className="flex flex-col">
+              <ul className="flex flex-col gap-2">
                 {pickedEntries.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={onFixResult} />)}
               </ul>
             ) : (
-              <p className="py-2 text-[15px] text-ink-600">Nothing logged that day.</p>
+              <p className="py-2 text-[15px] text-ink-600">{filtered ? "No wins that day match your filters." : "No wins that day."}</p>
             )}
           </motion.section>
         )}

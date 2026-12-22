@@ -41,8 +41,8 @@ export async function GET(request: NextRequest) {
       const keys = (vault?.data as VaultData | undefined)?.keys ?? {};
       const recap = (keys["because.recaps.v1"] as Record<string, { doneAt?: string; skipped?: boolean }> | undefined)?.[now.monday];
       if (recap?.doneAt || recap?.skipped) continue;
-      const entries = (keys["because.entries.v1"] as { loggedAt: string }[] | undefined) ?? [];
-      const weekCount = entries.filter((e) => e.loggedAt >= now.monday).length;
+      const entries = (keys["because.entries.v1"] as { loggedAt: string; slot?: { date: string } }[] | undefined) ?? [];
+      const weekCount = entries.filter((e) => (e.slot?.date ?? e.loggedAt) >= now.monday).length;
 
       const { data: user } = await admin.auth.admin.getUserById(p.id);
       const to = user.user?.email;

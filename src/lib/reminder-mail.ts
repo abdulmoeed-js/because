@@ -47,7 +47,7 @@ export function reminderDue(weekday: number, minutes: number, recapDay: number, 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function reminderEmail({ site, unsubscribeUrl, weekCount }: { site: string; unsubscribeUrl: string; weekCount: number }) {
-  const lead = weekCount > 0 ? `You logged ${weekCount} ${weekCount === 1 ? "thing" : "things"} this week.` : "Nothing logged yet this week? Three quick wins is enough.";
+  const lead = weekCount > 0 ? `You logged ${weekCount} ${weekCount === 1 ? "win" : "wins"} this week.` : "Nothing logged yet this week? Three quick wins is enough.";
   const subject = "Your Friday recap is ready (2 minutes)";
   const text = `${lead}\n\nTake two minutes to add results and pick your top win:\n${site}/recap\n\nTurn off these emails: ${unsubscribeUrl}`;
   const html = `<!doctype html><html><body style="margin:0;background:#F6F5F9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#141414">

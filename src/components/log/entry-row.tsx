@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, UserRound, X } from "lucide-react";
+import { Camera, ChevronDown, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { becauseSentence } from "@/lib/polish";
 import { isVague } from "@/lib/result-helper";
 import { ProofEditor } from "@/components/proof/proof-editor";
@@ -10,13 +11,15 @@ import { PolishBar } from "@/components/polish/polish-bar";
 import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
 import { proofTypeLabel } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Tag } from "@/components/ui/chip";
 import { useRoles } from "@/lib/role-packs";
 import { entryStore, freshEntryIds } from "@/lib/entry-store";
 import { cheer, deletedToast } from "@/lib/cheer";
 import { fadeUp, spring, springSoft } from "@/lib/motion";
 import type { Variants } from "motion/react";
-import type { Entry } from "@/lib/types";
+import { WhenFields } from "@/components/log/when-fields";
+import { slotDate, workDate, workSlot, workStamp, workTime } from "@/lib/work-time";
+import { toast } from "sonner";
+import type { Entry, EntrySlot } from "@/lib/types";
 
 /** Rows rise in one after another (30 ms apart, capped) on first paint and after filters change. */
 const rowIn: Variants = {
@@ -25,13 +28,13 @@ const rowIn: Variants = {
   exit: fadeUp.exit,
 };
 
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
-const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "full", timeStyle: "short" });
+const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 
-export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div" }) {
+export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = true, showDay = false, dense = false }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div"; /** Off when the time already stands next to the card. */ showTime?: boolean; /** On in lists that aren't split by day. */ showDay?: boolean; /** One line only, for the compact day. */ dense?: boolean }) {
   const Item = as === "div" ? motion.div : motion.li;
   const [editing, setEditing] = useState(false);
   const [opened, setOpened] = useState(false);
+  const refocus = useRef(false); // put focus back on the row when its card closes
   // A row added just now flashes purple once, so you can see where it landed.
   const [fresh] = useState(() => freshEntryIds.has(entry.id));
   useEffect(() => {
@@ -41,15 +44,22 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
   const [result, setResult] = useState(entry.result);
   const draftOf = (): ProofDraft => ({ proofs: entry.proofs ?? [], context: entry.context ?? {}, confidential: Boolean(entry.confidential), proofType: entry.proofType });
   const [proof, setProof] = useState<ProofDraft>(draftOf);
+  const [when, setWhen] = useState<EntrySlot>(() => workSlot(entry));
   const needsResult = !entry.result;
 
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!did.trim()) return;
+    const was = workSlot(entry);
+    const moved = when.date !== was.date || when.start !== was.start;
+    if (moved && slotDate(when) > new Date()) {
+      toast("That time hasn't happened yet. Pick a time up to now.");
+      return;
+    }
     const addedResult = needsResult && result.trim();
     const hadProof = Boolean(entry.proofs?.length);
     const fin = finalizeDraft(proof, { did, result });
-    entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined });
+    entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined, ...(moved ? { slot: when } : {}) });
     if (!hadProof && fin.proofs.length && !addedResult) cheer.proofAdded();
     setEditing(false);
     setOpened(true);
@@ -75,7 +85,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
       {fresh && (
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -inset-x-2 inset-y-0 rounded-2xl bg-accent"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[var(--radius-action)] bg-accent"
           initial={{ opacity: 0.55 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 1.4, ease: "easeOut", delay: 0.15 }}
@@ -89,7 +99,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
-            className="my-2 flex flex-col gap-3 rounded-[var(--radius-card)] bg-surface p-4"
+            className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-surface p-4"
           >
             <label className="flex flex-col gap-1 text-[15px] text-ink-600">
               I did
@@ -103,13 +113,14 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
             <PolishBar did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
             <div className="h-px bg-line" />
             <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={`e-${entry.id}`} />
+            <WhenFields value={when} onChange={setWhen} idPrefix={`w-${entry.id}`} />
             <p className="text-[13px] text-ink-600">Logged {fmtFull(entry.loggedAt)}. The logged time never changes.</p>
             <div className="flex gap-2">
               <Button type="button" variant="ghost" className="text-danger" onClick={remove}>
                 <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
               </Button>
               <span className="flex-1" />
-              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setOpened(true); setDid(entry.did); setResult(entry.result); setProof(draftOf()); }}>
+              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setOpened(true); setDid(entry.did); setResult(entry.result); setWhen(workSlot(entry)); setProof(draftOf()); }}>
                 Cancel
               </Button>
               <Button type="submit">Save</Button>
@@ -119,63 +130,72 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
           <EntryCard
             key="card"
             entry={entry}
-            onClose={() => setOpened(false)}
-            onEdit={() => setEditing(true)}
+            onClose={() => { refocus.current = true; setOpened(false); }}
+            onEdit={() => { setWhen(workSlot(entry)); setEditing(true); }}
             onFixResult={onFixResult}
             onDelete={remove}
           />
         ) : (
-          <motion.button
+          <motion.div
             key="view"
-            type="button"
-            onClick={() => setOpened(true)}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            whileHover={{ x: 2 }}
-            whileTap={{ scale: 0.99 }}
-            className="group relative -mx-2 flex min-h-[56px] w-[calc(100%+16px)] items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-accent-soft/50"
-            aria-label={`Open: ${entry.did}`}
-            aria-expanded={false}
+            className="group overflow-hidden rounded-[var(--radius-action)] bg-surface transition-[background-color,box-shadow] duration-200 hover:bg-accent-tint/70 hover:shadow-[0_8px_24px_rgba(75,42,156,0.10)]"
           >
-            <span aria-hidden className="absolute -left-1 top-1/2 h-8 w-1 -translate-y-1/2 scale-y-0 rounded-full bg-accent-strong transition-transform duration-200 group-hover:scale-y-100" />
-            <span
-              aria-hidden
-              className={`mt-1.5 size-2.5 flex-none self-start rounded-full transition-transform duration-200 group-hover:scale-125 ${needsResult ? "bg-warning-ink/70 ring-4 ring-warning-soft" : "bg-accent-strong ring-4 ring-accent-soft"}`}
-            />
-            <span className="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-0.5 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-              <span className="line-clamp-2 font-semibold">{entry.did}</span>
-              {needsResult ? (
-                <span className="text-sm font-medium text-accent-strong desktop:text-[15px]">Needs a result</span>
-              ) : (
-                <span className="line-clamp-2 text-sm text-ink-600 desktop:text-[15px]">So that {entry.result}</span>
-              )}
-              <span className="desktop:col-span-2"><ProofSummary entry={entry} /></span>
-            </span>
-            <span className="flex flex-none flex-col items-end gap-1 self-start desktop:w-40">
-              <time dateTime={entry.loggedAt} title={fmtFull(entry.loggedAt)} className="text-[13px] text-ink-600 tabular">
-                {fmtTime(entry.loggedAt)}
-                {entry.updatedAt ? <span className="hidden tablet:inline"> · edited</span> : null}
-              </time>
-              {entry.proofType ? <Tag className="hidden tablet:inline">{proofTypeLabel[entry.proofType]}</Tag> : null}
-              <RoleTag roleId={entry.roleId} />
-            </span>
-            <Pencil className="size-4 flex-none opacity-0 transition-opacity text-accent-strong group-hover:opacity-100" strokeWidth={1.75} aria-hidden />
-          </motion.button>
+            <motion.button
+              ref={(el) => {
+                if (el && refocus.current) {
+                  refocus.current = false;
+                  el.focus({ preventScroll: true });
+                }
+              }}
+              type="button"
+              onClick={() => setOpened(true)}
+              whileTap={{ scale: 0.99 }}
+              className={clsx("flex w-full items-start gap-3 rounded-[var(--radius-action)] px-4 text-left -outline-offset-2", dense ? "py-2.5" : "py-3.5")}
+              aria-label={`Open: ${entry.did}`}
+              aria-expanded={false}
+            >
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span dir="auto" className={clsx("font-bold leading-snug text-ink", dense ? "truncate text-[15px]" : "line-clamp-2 text-[17px]")}>{entry.did}</span>
+                {entry.result && !dense ? <span dir="auto" className="line-clamp-2 text-[15px] leading-snug text-ink-600">So that {entry.result}</span> : null}
+                {!(dense && !showTime && entry.result) && <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-600">
+                  {showTime && (
+                    <time dateTime={workDate(entry).toISOString()} title={workStamp(entry)} className="tabular">
+                      {showDay && `${workDate(entry).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}, `}
+                      {workTime(entry)}
+                    </time>
+                  )}
+                  {[
+                    !dense && entry.proofType && proofTypeLabel[entry.proofType],
+                    !entry.result && "Needs a result",
+                    !dense && entry.updatedAt && "Edited",
+                  ].filter(Boolean).map((t, i) => (
+                    <span key={t as string} className={t === "Needs a result" ? "font-semibold text-accent-strong" : undefined}>
+                      {(showTime || i > 0) && <span aria-hidden className="mr-1.5 font-normal text-ink-600">·</span>}
+                      {t}
+                    </span>
+                  ))}
+                </span>}
+                {!dense && <ProofSummary entry={entry} />}
+                <RoleTag roleId={entry.roleId} />
+              </span>
+              <ChevronDown className="mt-0.5 size-5 flex-none text-ink-400 transition-transform group-hover:translate-y-0.5" strokeWidth={1.75} aria-hidden />
+            </motion.button>
+            {!dense && onFixResult && (needsResult || isVague(entry.result)) && (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => onFixResult(entry)}
+                className="mb-3.5 ml-4 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[14px] font-semibold text-accent-ink"
+              >
+                <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result in 3 taps" : "Make it stronger"}
+              </motion.button>
+            )}
+          </motion.div>
         )}
       </AnimatePresence>
-      {!editing && !opened && onFixResult && (needsResult || isVague(entry.result)) && (
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileTap={{ scale: 0.96 }}
-          onClick={() => onFixResult(entry)}
-          className="mb-2 ml-6 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink"
-        >
-          <Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result in 3 taps" : "Make it stronger"}
-        </motion.button>
-      )}
     </Item>
   );
 }
@@ -246,16 +266,16 @@ function EntryCard({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={spring}
-      className="-mx-2 my-2 flex flex-col gap-3 rounded-[var(--radius-card)] bg-page p-4 shadow-[0_0_0_1.5px_var(--color-accent),0_16px_40px_rgba(75,42,156,0.16)] outline-none desktop:p-5"
+      className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-page p-4 shadow-[0_0_0_1.5px_var(--color-accent),0_16px_40px_rgba(75,42,156,0.16)] outline-none desktop:p-5"
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">Because I…</p>
-          <p className="mt-0.5 text-[19px] font-bold leading-snug text-ink">{entry.did}</p>
+          <p className="mt-0.5 text-[20px] font-bold leading-snug text-ink">{entry.did}</p>
           {needsResult ? (
             <p className="mt-1 text-[15px] font-medium text-accent-strong">Needs a result</p>
           ) : (
-            <p className="mt-1 text-[16px] leading-snug text-ink-600">so that <span className="font-semibold text-ink">{entry.result}</span></p>
+            <p className="mt-1 text-[16px] leading-snug text-ink-600">So that {entry.result}</p>
           )}
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className="flex size-10 flex-none items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-chip hover:text-ink">
@@ -280,7 +300,7 @@ function EntryCard({
       <ProofSummary entry={entry} />
 
       <p className="text-[13px] text-ink-600">
-        Logged {fmtFull(entry.loggedAt)}
+        <span className="font-semibold text-ink">Did it {workStamp(entry)}</span> · Logged {fmtFull(entry.loggedAt)}
         {entry.proofType ? ` · ${proofTypeLabel[entry.proofType]}` : ""}
         {entry.updatedAt ? " · edited" : ""}
       </p>
