@@ -1,5 +1,5 @@
 import { features } from "@/lib/features";
-import { Award, CalendarDays, Clock, FileText, Inbox, List, Settings, Sprout, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { Award, CalendarDays, FileText, Inbox, Settings, Sprout, Sun, UserRound, type LucideIcon } from "lucide-react";
 
 export type Section = { href: string; label: string; icon: LucideIcon; key: string; match: (path: string) => boolean };
 
@@ -14,10 +14,6 @@ export type SubTab = { href: string; label: string; icon: LucideIcon };
 
 /** Views inside a place, shown as a segmented switch under the page title. */
 export const subTabs: Record<string, SubTab[]> = {
-  today: [
-    { href: "/", label: "List", icon: List },
-    { href: "/hours", label: "Hours", icon: Clock },
-  ],
   record: [
     { href: "/history", label: "Wins", icon: FileText },
     ...(features.inbox ? [{ href: "/inbox", label: "Inbox", icon: Inbox }] : []),

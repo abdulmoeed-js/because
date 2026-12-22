@@ -1,5 +1,5 @@
-import { LogHome } from "@/components/log/log-home";
+import { TodayView } from "@/components/today/today-view";
 
-export default function Home() {
-  return <LogHome />;
+export default function Page() {
+  return <TodayView />;
 }

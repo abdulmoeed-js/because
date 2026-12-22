@@ -27,7 +27,7 @@ type SegmentId = (typeof SEGMENTS)[number]["id"];
  * - Full: quiet parts of the day fold away; the current hour and any hour with a win stay open.
  * - Compact: only the hours that hold something, with the free time between them folded into one line.
  */
-export function HoursView() {
+export function HoursView({ toggle }: { toggle: React.ReactNode }) {
   const now = useClock();
   const entries = useEntries();
   const marks = useHourMarks();
@@ -115,7 +115,7 @@ export function HoursView() {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader eyebrow={longDay(selectedDay)} title="Hours" tabs="today" summary={<WinsCaptured count={counts[date] ?? 0} when={date === today ? "today" : date < today ? "past" : "future"} />} />
+      <PageHeader eyebrow={longDay(selectedDay)} title={date === today ? "Today" : "Your day"} actions={toggle} summary={<WinsCaptured count={counts[date] ?? 0} when={date === today ? "today" : date < today ? "past" : "future"} />} />
 
       <WeekPicker
         weekStart={monday}
@@ -128,8 +128,8 @@ export function HoursView() {
         future
       />
 
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-ink">Your day, hour by hour</h2>
+      <div className="flex justify-end">
+        <h2 className="sr-only">Your day, hour by hour</h2>
         <DayViewSwitch value={view} onChange={setDayView} />
       </div>
 

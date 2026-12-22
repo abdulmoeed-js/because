@@ -30,7 +30,7 @@ const COUNTERS_AFTER = 3;
  * Today: date and wins captured, the box that opens the add form, the Friday card when due, a week of wins by day (any week), then counters.
  * Before the first win it shows only the box and an example, so day one is about one thing.
  */
-export function LogHome() {
+export function LogHome({ toggle }: { toggle: React.ReactNode }) {
   const now = useClock();
   const entries = useEntries();
   const recaps = useRecaps();
@@ -72,7 +72,7 @@ export function LogHome() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Today"
-        tabs="today"
+        actions={entries.length > 0 && toggle}
         eyebrow={now ? longDay(new Date(now)) : <span className="invisible">Loading</span>}
         summary={
           now ? (

@@ -40,3 +40,9 @@ export type DayView = "full" | "compact";
 const dayView = localValue<DayView>("because.dayview.v1", "full");
 export const useDayView = () => useSyncExternalStore(dayView.subscribe, dayView.get, () => dayView.fallback);
 export const setDayView = (v: DayView) => dayView.set(v);
+
+/** Today opens on the wins list. The hourly view is a choice, remembered on this device. */
+export type TodayView = "wins" | "hours";
+const todayView = localValue<TodayView>("because.todayview.v1", "wins");
+export const useTodayView = () => useSyncExternalStore(todayView.subscribe, todayView.get, () => todayView.fallback);
+export const setTodayView = (v: TodayView) => todayView.set(v);

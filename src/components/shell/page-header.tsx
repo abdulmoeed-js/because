@@ -12,7 +12,7 @@ import { useClock } from "@/lib/use-clock";
 
 /**
  * The same header on every screen: title, a one-line summary, optional actions on the right,
- * and the place's view switch (List/Hours, All wins/Friday recap) in the same spot each time.
+ * and the place's view switch (Wins/Review) in the same spot each time.
  */
 export function PageHeader({
   title,
@@ -31,7 +31,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
+        <div className={clsx("min-w-0", actions && "flex-[1_1_180px]")}>
           {eyebrow && <p className="mb-0.5 text-[15px] font-semibold text-accent-strong">{eyebrow}</p>}
           <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.015em] tablet:text-[32px] tablet:leading-[38px]">{title}</h1>
           {summary && <div className="mt-1 text-[15px] text-ink-600">{summary}</div>}
@@ -50,7 +50,7 @@ export function ViewSwitch({ tabs }: { tabs: keyof typeof subTabs }) {
   return (
     <nav aria-label="Views" className="flex w-full overflow-x-auto rounded-full bg-chip p-1 [scrollbar-width:none] tablet:w-fit">
       {items.map(({ href, label, icon: Icon }) => {
-        const active = href === "/" ? path === "/" : path.startsWith(href);
+        const active = path.startsWith(href);
         return (
           <Link
             key={href}
