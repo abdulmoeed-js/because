@@ -16,7 +16,7 @@ import { Field } from "@/components/ui/field";
 import { NEW_ENTRY_EVENT } from "@/components/shell/app-shell";
 import { SplitBar } from "@/components/today/split-bar";
 import { splitWins } from "@/lib/split";
-import { emptyDraft, finalizeDraft } from "@/lib/proof";
+import { emptyDraft, finalizeDraft, isUrl, newProof } from "@/lib/proof";
 import { entryStore } from "@/lib/entry-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
@@ -85,6 +85,19 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
     didRef.current?.focus();
   }
 
+  /** A pasted web address is proof, not a sentence, so it goes there by itself. */
+  function pasteLink(text: string) {
+    const url = text.trim();
+    if (!/^https?:\/\/\S+$/i.test(url) || !isUrl(url) || proof.confidential) return false;
+    if (!proof.proofs.some((p) => p.url === url)) {
+      setProof({ ...proof, proofs: [...proof.proofs, { ...newProof("link"), url }] });
+      track("proof_added", { kind: "link", via: "paste" });
+    }
+    setShowProof(true);
+    toast("Link added as proof. Now say what you did.");
+    return true;
+  }
+
   function addMany(picked: string[]) {
     const saved = picked.map((d) => entryStore.add({ did: d, result: "", proofHints: [], ...(when ? { slot: when } : {}) }));
     track("entry_saved", { has_result: false, has_proof: false, source: "split", count: saved.length });
@@ -141,6 +154,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
             onPaste={(e) => {
               // Inputs drop line breaks, so keep pasted lists apart with "; ".
               const text = e.clipboardData.getData("text");
+              if (pasteLink(text)) return e.preventDefault();
               if (/\n/.test(text) && splitWins(text).length > 1) {
                 e.preventDefault();
                 setDid(splitWins(text).join("; "));
@@ -164,6 +178,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
                 autoComplete="off"
                 enterKeyHint="done"
                 onFocus={() => setFocus("result")}
+              onPaste={(e) => pasteLink(e.clipboardData.getData("text")) && e.preventDefault()}
                 onChange={(e) => setResult(e.target.value)}
               />
             </div>
@@ -213,6 +228,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
               autoComplete="off"
               enterKeyHint="done"
               onFocus={() => setFocus("result")}
+              onPaste={(e) => pasteLink(e.clipboardData.getData("text")) && e.preventDefault()}
               onChange={(e) => setResult(e.target.value)}
             />
             )}
@@ -230,7 +246,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
                   )}
                 >
                   <ShieldCheck className="size-4" strokeWidth={1.75} aria-hidden />
-                  {proofCount ? `Proof · ${proofCount}` : "Add proof"}
+                  {proofCount ? `Proof · ${proofCount}` : "Add a link or quote"}
                   <ChevronDown className={clsx("size-4 transition-transform", showProof && "rotate-180")} strokeWidth={2} aria-hidden />
                 </motion.button>
                 <motion.button

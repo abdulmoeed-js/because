@@ -27,6 +27,7 @@ import {
   groupByWeek,
   isEmptyFilter,
   periodLabel,
+  proofLine,
   savedFilters,
   speakersIn,
   statusLabel,
@@ -394,7 +395,7 @@ function PrintView({ entries, filter }: { entries: Entry[]; filter: Filter }) {
                 <p className="text-[13px] text-black/70">
                   {workStamp(e)}
                   {e.proofType ? ` · ${proofTypeLabel[e.proofType]}` : ""}
-                  {!e.confidential && e.proofs?.filter((p) => p.kind === "quote" && p.text).map((p) => ` · "${p.text}"${p.speakerRole ? ` (${p.speakerRole})` : ""}`).join("")}
+                  {proofLine(e) && ` · ${proofLine(e)}`}
                 </p>
               </li>
             ))}

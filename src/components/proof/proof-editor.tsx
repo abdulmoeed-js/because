@@ -197,7 +197,7 @@ function ChipGroup({ label, options, value, onToggle }: { label: string; options
 
 function ProofItem({ proof, idPrefix, onChange, onRemove }: { proof: Proof; idPrefix: string; onChange: (p: Partial<Proof>) => void; onRemove: () => void }) {
   const Icon = kindIcon[proof.kind];
-  const id = `${idPrefix}-${proof.kind}`;
+  const id = `${idPrefix}-${proof.kind}-${proof.id}`;
   return (
     <div className="relative flex flex-col gap-2 rounded-[var(--radius-action)] bg-accent-soft/70 p-3 pr-11">
       <button type="button" onClick={onRemove} aria-label={`Remove ${kindLabel[proof.kind].toLowerCase()}`} className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full text-accent-strong hover:bg-accent-soft">
