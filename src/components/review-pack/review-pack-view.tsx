@@ -15,6 +15,7 @@ import { useClock } from "@/lib/use-clock";
 import { buildReviewPack } from "@/lib/review-pack";
 import { markProInterest, useProInterest } from "@/lib/pro-interest";
 import { fadeUp, spring } from "@/lib/motion";
+import { openWinForm } from "@/lib/win-form";
 import { features } from "@/lib/features";
 
 /**
@@ -43,7 +44,7 @@ export function ReviewPackView() {
       <PageHeader title="Review pack" tabs="record" summary={`Your quarter, ready for appraisal season. ${pack.period}.`} />
 
       <Link href="/review" className="-mt-2 inline-flex min-h-10 w-fit items-center gap-1.5 text-[14px] font-semibold text-accent-strong underline-offset-4 hover:underline">
-        <ArrowLeft className="size-4" strokeWidth={2} aria-hidden /> Back to my review draft
+        <ArrowLeft className="size-4" strokeWidth={2} aria-hidden /> Back to my review
       </Link>
 
       {empty ? (
@@ -51,7 +52,7 @@ export function ReviewPackView() {
           <Award className="size-6 text-accent-strong" strokeWidth={1.75} aria-hidden />
           <p className="text-[17px] font-bold">Your pack fills itself as you log.</p>
           <p className="text-[15px] text-ink-600">Log a few wins with a result and they show up here, ready to paste into your self-review.</p>
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-[15px] font-bold text-accent-ink">Log a win</Link>
+          <Button type="button" onClick={() => openWinForm()}>Add a win</Button>
         </Card>
       ) : (
         <motion.div variants={fadeUp} initial="hidden" animate="show" transition={spring} className="flex flex-col gap-4">
@@ -79,7 +80,7 @@ export function ReviewPackView() {
                 ))}
               </ol>
             ) : (
-              <p className="text-[15px] text-ink-600">Add a result to a win and your strongest ones show here. <Link href={features.inbox ? "/inbox" : "/recap"} className="font-semibold text-accent-strong underline underline-offset-4">{features.inbox ? "Open your inbox" : "Open your Friday recap"}</Link></p>
+              <p className="text-[15px] text-ink-600">Add a result to a win and your strongest ones show here. <Link href={features.inbox ? "/inbox" : "/review?period=week"} className="font-semibold text-accent-strong underline underline-offset-4">{features.inbox ? "Open your inbox" : "Open your weekly review"}</Link></p>
             )}
             {pack.leftOut > 0 && <p className="text-[13px] text-ink-600">{pack.leftOut} confidential {pack.leftOut === 1 ? "win is" : "wins are"} left out of the pack.</p>}
           </Card>

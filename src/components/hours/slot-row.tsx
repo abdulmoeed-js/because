@@ -1,24 +1,12 @@
 "use client";
 
-import { track } from "@/lib/analytics";
-import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Coffee, Moon, Plus } from "lucide-react";
 import clsx from "clsx";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { Field } from "@/components/ui/field";
-import { Suggestions } from "@/components/log/suggestions";
 import { EntryRow } from "@/components/log/entry-row";
-import { ProofEditor } from "@/components/proof/proof-editor";
-import { emptyDraft, finalizeDraft } from "@/lib/proof";
-import { entryStore } from "@/lib/entry-store";
-import { suggestFor, useRole } from "@/lib/role-packs";
-import { toast } from "sonner";
-import { cheer } from "@/lib/cheer";
-import { workTime } from "@/lib/work-time";
-import { kindLabel, toHHMM, type Slot, type SlotKind } from "@/lib/shift-store";
-import { hourLabel, setHourMark } from "@/lib/hours-store";
+import { kindLabel, toHHMM, type Slot } from "@/lib/shift-store";
+import { hourLabel } from "@/lib/hours-store";
+import { openWinForm } from "@/lib/win-form";
 import type { Entry } from "@/lib/types";
 import { fadeUp, spring } from "@/lib/motion";
 
@@ -26,66 +14,37 @@ type State = "past" | "now" | "future";
 
 const grid = "grid list-none grid-cols-[52px_minmax(0,1fr)] gap-3 tablet:grid-cols-[64px_minmax(0,1fr)]";
 
-/** One hour. Empty: a slim line. With wins: a card per win. Open: the form to add one. */
-export function SlotRow({
-  date,
-  slot,
-  entries,
-  state,
-  open,
-  onToggle,
-  onClose,
-  onFixResult,
-  dense = false,
-}: {
-  date: string;
-  slot: Slot;
-  entries: Entry[];
-  state: State;
-  open: boolean;
-  onToggle: () => void;
-  onClose: () => void;
-  onFixResult: (e: Entry) => void;
-  dense?: boolean;
-}) {
+/** One hour. Empty: a slim line that opens the add form for that hour. With wins: a card per win; the hour itself is the way to add more. */
+export function SlotRow({ date, slot, entries, state, onFixResult, dense = false }: { date: string; slot: Slot; entries: Entry[]; state: State; onFixResult: (e: Entry) => void; dense?: boolean }) {
   const logged = entries.length > 0;
   const hour = hourLabel(slot.index);
   const isNow = state === "now";
   const status = slot.kind === "break" ? "Break" : slot.quiet ? "Nothing to note" : slot.kind ? kindLabel[slot.kind] : "";
+  const add = () => openWinForm({ date, start: toHHMM(slot.start), mins: slot.mins });
+  const time = "text-right text-[13px] font-semibold leading-[18px] tabular";
 
   return (
     <motion.li id={`hour-${slot.index}`} variants={fadeUp} initial="hidden" animate="show" transition={spring} className={clsx(grid, "scroll-mt-24")}>
-      <span className={clsx("pt-[11px] text-right text-[13px] font-semibold leading-[18px] tabular", logged && (dense ? "pt-3" : "pt-4"), open && !logged && "pt-4", isNow ? "text-accent-strong" : logged ? "text-ink" : "text-ink-600")}>{hour}</span>
+      {logged ? (
+        <button type="button" onClick={add} title="Add a win at this hour" aria-label={`Add a win at ${hour}`} className={clsx(time, "-mr-1.5 h-10 self-start rounded-full pr-1.5 transition-colors hover:bg-accent-soft hover:text-accent-strong", !dense && "mt-1.5", isNow ? "text-accent-strong" : "text-ink")}>{hour}</button>
+      ) : (
+        <span className={clsx(time, "pt-[11px]", isNow ? "text-accent-strong" : "text-ink-600")}>{hour}</span>
+      )}
 
-      <div className={clsx("flex min-w-0", dense && logged && !open ? "items-start gap-1" : "flex-col gap-2")}>
-        {logged && (
-          <ul aria-label={`Wins at ${hour}`} className={clsx("flex min-w-0 flex-col", dense ? "flex-1 gap-1" : "gap-2")}>
-            <AnimatePresence initial={false}>
-              {entries.map((e, i) => (
-                <EntryRow key={e.id} index={i} entry={e} onFixResult={onFixResult} showTime={workTime(e) !== hour} dense={dense} />
-              ))}
-            </AnimatePresence>
-          </ul>
-        )}
-        {open ? (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="rounded-[var(--radius-action)] bg-page shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.12)]">
-            <SlotPanel date={date} slot={slot} count={entries.length} onClose={onClose} />
-          </motion.div>
-        ) : logged && dense ? (
-          <button type="button" onClick={onToggle} aria-label={`Add another win at ${hour}`} className="flex size-10 flex-none items-center justify-center rounded-full text-accent-strong/80 transition-colors hover:bg-accent-soft hover:text-accent-strong">
-            <Plus className="size-4" strokeWidth={2} aria-hidden />
-          </button>
-        ) : logged ? (
-          <button type="button" onClick={onToggle} className="mb-1 inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent-soft">
-            <Plus className="size-4" strokeWidth={2} aria-hidden /> Add another
-            <span className="sr-only"> at {hour}</span>
-            {status && <span className="font-medium text-ink-600">· {status}</span>}
-          </button>
+      <div className="flex min-w-0 flex-col gap-1">
+        {logged ? (
+          <>
+            <ul aria-label={`Wins at ${hour}`} className={clsx("flex min-w-0 flex-col", dense ? "gap-1" : "gap-2")}>
+              <AnimatePresence initial={false}>
+                {entries.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={onFixResult} dense={dense} />)}
+              </AnimatePresence>
+            </ul>
+            {status && !dense && <p className="px-4 pb-1 text-[13px] text-ink-600">{status}</p>}
+          </>
         ) : (
           <button
             type="button"
-            onClick={onToggle}
-            aria-expanded={false}
+            onClick={add}
             aria-label={`${hour}. ${status || "Free"}. Add a win`}
             className="group flex h-10 w-full items-center gap-3 rounded-full pr-1 text-left transition-colors hover:bg-accent-soft"
           >
@@ -128,132 +87,5 @@ export function GapRow({ from, to, onOpen }: { from: number; to: number; onOpen:
         <ChevronDown className="size-4 text-accent-strong/80" strokeWidth={2} aria-hidden />
       </button>
     </li>
-  );
-}
-
-function SlotPanel({ date, slot, count, onClose }: { date: string; slot: Slot; count: number; onClose: () => void }) {
-  const role = useRole();
-  const [did, setDid] = useState("");
-  const [result, setResult] = useState("");
-  const [focus, setFocus] = useState<"did" | "result" | null>("did");
-  const didRef = useRef<HTMLInputElement>(null);
-  const resultRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const [proof, setProof] = useState(emptyDraft);
-  const [showProof, setShowProof] = useState(false);
-  const [proofKey, setProofKey] = useState(0);
-
-  function save(e: React.FormEvent) {
-    e.preventDefault();
-    if (!did.trim()) {
-      didRef.current?.focus();
-      return;
-    }
-    const fin = finalizeDraft(proof, { did, result });
-    entryStore.add({ did, result, ...fin, slot: { date, start: toHHMM(slot.start), mins: slot.mins } });
-    track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "hours" });
-    setProof(emptyDraft());
-    setProofKey((k) => k + 1);
-    setShowProof(false);
-    if (slot.quiet) setHourMark(date, slot.index, { quiet: false });
-    // Stay open so several things done in the same hour can be logged in a row.
-    if (count === 0) cheer.saved(Boolean(result.trim()));
-    else toast(`Added. ${count + 1} wins this hour.`);
-    setDid("");
-    setResult("");
-    setFocus("did");
-    didRef.current?.focus();
-  }
-
-  function setKind(k: SlotKind) {
-    setHourMark(date, slot.index, { kind: slot.kind === k ? undefined : k });
-  }
-
-  return (
-    <motion.form
-      onSubmit={save}
-      onAnimationComplete={(def) => {
-        if (typeof def === "object" && def && "height" in def) formRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      }}
-      ref={formRef}
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: "auto" }}
-      exit={{ opacity: 0, height: 0 }}
-      transition={spring}
-      className="overflow-hidden"
-    >
-      <div className="flex flex-col gap-3 p-4">
-        {count > 0 && <p className="text-[13px] font-semibold text-accent-strong">Add another win for this hour</p>}
-        <Field
-          ref={didRef}
-          id={`did-${slot.index}`}
-          label="I did"
-          placeholder="e.g. Ran the team stand-up"
-          autoFocus
-          autoComplete="off"
-          enterKeyHint="next"
-          value={did}
-          onFocus={() => setFocus("did")}
-          onChange={(e) => setDid(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              resultRef.current?.focus();
-            }
-          }}
-        />
-        <Suggestions label="Ideas for what you did" items={focus === "did" ? suggestFor(role.did, did) : []} onPick={(s) => { setDid(s); didRef.current?.focus(); }} />
-        <Field
-          ref={resultRef}
-          id={`result-${slot.index}`}
-          label="So that"
-          placeholder="Optional, you can add it later"
-          autoComplete="off"
-          enterKeyHint="done"
-          value={result}
-          onFocus={() => setFocus("result")}
-          onChange={(e) => setResult(e.target.value)}
-        />
-        <Suggestions label="Ideas for what changed" items={focus === "result" ? suggestFor(role.result, result) : []} onPick={(s) => { setResult(s); resultRef.current?.focus(); }} />
-
-        {showProof ? (
-          <div onFocus={() => setFocus(null)}>
-            <ProofEditor key={proofKey} value={proof} onChange={setProof} did={did} result={result} idPrefix={`s${slot.index}`} />
-          </div>
-        ) : (
-          <button type="button" onClick={() => setShowProof(true)} className="self-start text-[13px] font-semibold text-accent-strong">
-            + Add proof or context
-          </button>
-        )}
-        <div className="flex flex-col gap-2 pt-1">
-          <span className="text-[13px] text-ink-600">This hour was</span>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Hour type">
-            {(Object.keys(kindLabel) as SlotKind[]).map((k) => (
-              <Chip key={k} selected={slot.kind === k} onFocus={() => setFocus(null)} onClick={() => setKind(k)}>
-                {kindLabel[k]}
-              </Chip>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {!slot.quiet && count === 0 && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-11 px-3 text-sm"
-              onClick={() => {
-                setHourMark(date, slot.index, { quiet: true });
-                onClose();
-              }}
-            >
-              <Moon className="size-4" strokeWidth={1.75} aria-hidden /> Nothing to note
-            </Button>
-          )}
-          <span className="flex-1" />
-          <Button type="button" variant="secondary" className="h-11" onClick={onClose}>Done</Button>
-          <Button type="submit" className="h-11">{count > 0 ? "Add to this hour" : "Save to this hour"}</Button>
-        </div>
-      </div>
-    </motion.form>
   );
 }

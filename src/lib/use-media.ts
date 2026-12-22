@@ -53,3 +53,21 @@ export function useKeyboardOpen() {
   }, []);
   return open;
 }
+
+/** The part of the screen above the on-screen keyboard, or null when nothing covers the page. */
+export function useVisibleArea() {
+  const [area, setArea] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const check = () => setArea(vv.scale === 1 && window.innerHeight - vv.height > 80 ? { top: vv.offsetTop, height: vv.height } : null);
+    check();
+    vv.addEventListener("resize", check);
+    vv.addEventListener("scroll", check);
+    return () => {
+      vv.removeEventListener("resize", check);
+      vv.removeEventListener("scroll", check);
+    };
+  }, []);
+  return area;
+}

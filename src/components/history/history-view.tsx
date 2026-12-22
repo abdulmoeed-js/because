@@ -1,7 +1,6 @@
 "use client";
 
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -47,6 +46,7 @@ import { BoardView } from "@/components/history/board-view";
 import { CalendarView } from "@/components/history/calendar-view";
 import { spring } from "@/lib/motion";
 import { features } from "@/lib/features";
+import { openWinForm } from "@/lib/win-form";
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -130,14 +130,6 @@ export function HistoryView() {
         <PageHeader
           title="Record"
           tabs="record"
-          summary={
-            <span aria-live="polite">
-              <span className="font-semibold text-ink tabular">
-                {filtered ? <><AnimatedNumber value={shown.length} /> of {entries.length}</> : <AnimatedNumber value={entries.length} />} {entries.length === 1 ? "win" : "wins"}
-              </span>
-              {filtered ? " match" : " on your record"}
-            </span>
-          }
           actions={
             <div className="relative">
               <Button type="button" variant="secondary" className="h-11 px-4 text-[14px]" aria-haspopup="dialog" aria-expanded={panel === "export"} disabled={!entries.length} onClick={() => setPanel(panel === "export" ? null : "export")}>
@@ -235,8 +227,11 @@ export function HistoryView() {
           <LayoutSwitch value={layout} onChange={setLayout} />
         </div>
 
+        <p aria-live="polite" className="sr-only">{filtered ? `${shown.length} of ${entries.length} wins match` : ""}</p>
+
         {(saved.length > 0 || filtered) && (
           <div className="flex flex-wrap items-center gap-2">
+            {filtered && <span className="mr-1 text-[14px] font-semibold text-ink tabular">{shown.length} of {entries.length}</span>}
             {saved.map((s) => (
               <span key={s.id} className="inline-flex items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-ink">
                 <button type="button" onClick={() => { setF(s.filter); if (s.layout) setLayout(s.layout === "board" && !features.boardView ? "list" : s.layout); }} className="flex items-center gap-1.5 py-2 pl-3 pr-1" title={describeFilter(s.filter)}>
@@ -272,8 +267,8 @@ export function HistoryView() {
 
         {entries.length === 0 ? (
           <div className="rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
-            <p className="font-semibold text-accent-ink">Nothing here yet.</p>
-            <p className="mt-1 text-sm text-ink-600">Every win you add shows up here, grouped by week.</p>
+            <p className="font-semibold text-accent-ink">Your wins will appear here.</p>
+            <Button type="button" className="mt-3 h-11" onClick={() => openWinForm()}>Add a win</Button>
           </div>
         ) : shown.length === 0 ? (
           <div className="rounded-[var(--radius-action)] bg-surface p-6 text-center">

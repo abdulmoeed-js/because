@@ -18,7 +18,7 @@ import { cheer, deletedToast } from "@/lib/cheer";
 import { fadeUp, spring, springSoft } from "@/lib/motion";
 import type { Variants } from "motion/react";
 import { WhenFields } from "@/components/log/when-fields";
-import { slotDate, workDate, workSlot, workStamp, workTime } from "@/lib/work-time";
+import { slotDate, workDate, workSlot, workStamp } from "@/lib/work-time";
 import { toast } from "sonner";
 import type { Entry, EntrySlot } from "@/lib/types";
 
@@ -31,7 +31,7 @@ const rowIn: Variants = {
 
 const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 
-export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = true, showDay = false, dense = false }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div"; /** Off when the time already stands next to the card. */ showTime?: boolean; /** On in lists that aren't split by day. */ showDay?: boolean; /** One line only, for the compact day. */ dense?: boolean }) {
+export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = false, dense = false }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div"; /** On in lists that aren't split by day. */ showDay?: boolean; /** One line only, for the compact day. */ dense?: boolean }) {
   const Item = as === "div" ? motion.div : motion.li;
   const [editing, setEditing] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -47,6 +47,8 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = 
   const [proof, setProof] = useState<ProofDraft>(draftOf);
   const [when, setWhen] = useState<EntrySlot>(() => workSlot(entry));
   const needsResult = !entry.result;
+  // The row offers to add or improve the result, so it doesn't also say that one is missing.
+  const fixable = !dense && Boolean(onFixResult) && (needsResult || isVague(entry.result));
 
   function save(e: React.FormEvent) {
     e.preventDefault();
@@ -161,30 +163,22 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = 
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span dir="auto" className={clsx("font-bold leading-snug text-ink", dense ? "truncate text-[15px]" : "line-clamp-2 text-[17px]")}>{entry.did}</span>
                 {entry.result && !dense ? <span dir="auto" className="line-clamp-2 text-[15px] leading-snug text-ink-600">So that {entry.result}</span> : null}
-                {!(dense && !showTime && entry.result) && <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-600">
-                  {showTime && (
-                    <time dateTime={workDate(entry).toISOString()} title={workStamp(entry)} className="tabular">
-                      {showDay && `${workDate(entry).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}, `}
-                      {workTime(entry)}
-                    </time>
-                  )}
-                  {[
-                    !dense && entry.proofType && proofTypeLabel[entry.proofType],
-                    !entry.result && "Needs a result",
-                    !dense && entry.updatedAt && "Edited",
-                  ].filter(Boolean).map((t, i) => (
-                    <span key={t as string} className={t === "Needs a result" ? "font-semibold text-accent-strong" : undefined}>
-                      {(showTime || i > 0) && <span aria-hidden className="mr-1.5 font-normal text-ink-600">·</span>}
-                      {t}
-                    </span>
-                  ))}
-                </span>}
+                {(showDay || (!entry.result && !fixable)) && (
+                  <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-600">
+                    {showDay && (
+                      <time dateTime={workDate(entry).toISOString()} title={workStamp(entry)}>
+                        {workDate(entry).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}
+                      </time>
+                    )}
+                    {!entry.result && !fixable && <span className="font-semibold text-accent-strong">{showDay && <span aria-hidden className="mr-1.5 font-normal text-ink-600">·</span>}Needs a result</span>}
+                  </span>
+                )}
                 {!dense && <ProofSummary entry={entry} />}
                 <RoleTag roleId={entry.roleId} />
               </span>
               <ChevronDown className="mt-0.5 size-5 flex-none text-ink-400 transition-transform group-hover:translate-y-0.5" strokeWidth={1.75} aria-hidden />
             </motion.button>
-            {!dense && onFixResult && (needsResult || isVague(entry.result)) && (
+            {fixable && onFixResult && (
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
@@ -279,12 +273,9 @@ function EntryCard({
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">Because I…</p>
-          <p className="mt-0.5 text-[20px] font-bold leading-snug text-ink">{entry.did}</p>
-          {needsResult ? (
-            <p className="mt-1 text-[15px] font-medium text-accent-strong">Needs a result</p>
-          ) : (
-            <p className="mt-1 text-[16px] leading-snug text-ink-600">So that {entry.result}</p>
+          <p dir="auto" className="text-[20px] font-bold leading-snug text-ink">{entry.did}</p>
+          {!needsResult && (
+            <p dir="auto" className="mt-1 text-[16px] leading-snug text-ink-600">So that {entry.result}</p>
           )}
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className="flex size-10 flex-none items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-chip hover:text-ink">

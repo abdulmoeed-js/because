@@ -11,7 +11,7 @@ import { ResultHelper } from "@/components/result-helper/result-helper";
 import { WeekPicker } from "@/components/today/week-picker";
 import { WinsCaptured } from "@/components/today/wins-captured";
 import { startOfWeek, useEntries } from "@/lib/entry-store";
-import { SEGMENTS, hourLabel, setDayView, useDayView, useHourMarks, type DayView } from "@/lib/hours-store";
+import { SEGMENTS, setDayView, useDayView, useHourMarks, type DayView } from "@/lib/hours-store";
 import { countByDay, workDay, workHour } from "@/lib/work-time";
 import { type Slot } from "@/lib/shift-store";
 import { addDays, dayKey, longDay } from "@/lib/days";
@@ -27,13 +27,12 @@ type SegmentId = (typeof SEGMENTS)[number]["id"];
  * - Full: quiet parts of the day fold away; the current hour and any hour with a win stay open.
  * - Compact: only the hours that hold something, with the free time between them folded into one line.
  */
-export function HoursView() {
+export function HoursView({ toggle }: { toggle: React.ReactNode }) {
   const now = useClock();
   const entries = useEntries();
   const marks = useHourMarks();
   const view = useDayView();
   const [picked, setPicked] = useState<string | null>(null); // null follows today, also past midnight
-  const [open, setOpen] = useState<number | null>(null);
   const [toggled, setToggled] = useState<Partial<Record<SegmentId, boolean>>>({});
   const [gapsOpen, setGapsOpen] = useState<number[]>([]);
   const [helper, setHelper] = useState<Entry[] | null>(null);
@@ -74,7 +73,6 @@ export function HoursView() {
 
   function goTo(key: string) {
     setPicked(key === today ? null : key);
-    setOpen(null);
     setToggled({});
     setGapsOpen([]);
   }
@@ -86,15 +84,12 @@ export function HoursView() {
       slot={s}
       entries={byHour.get(s.index) ?? []}
       state={date < today || (date === today && nowHour > s.index) ? "past" : nowHour === s.index ? "now" : "future"}
-      open={open === s.index}
-      onToggle={() => setOpen((o) => (o === s.index ? null : s.index))}
-      onClose={() => setOpen(null)}
       onFixResult={(e) => setHelper([e])}
       dense={view === "compact"}
     />
   );
 
-  /** Compact day: hours that hold something, "now" and the open one; each run of free hours is one line. */
+  /** Compact day: hours that hold something, and "now"; each run of free hours is one line. */
   function compactRows() {
     const out: React.ReactNode[] = [];
     let run: Slot[] = [];
@@ -120,7 +115,7 @@ export function HoursView() {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader eyebrow={longDay(selectedDay)} title="Hours" tabs="today" summary={<WinsCaptured count={counts[date] ?? 0} when={date === today ? "today" : date < today ? "past" : "future"} />} />
+      <PageHeader eyebrow={longDay(selectedDay)} title={date === today ? "Today" : "Your day"} actions={toggle} summary={<WinsCaptured count={counts[date] ?? 0} when={date === today ? "today" : date < today ? "past" : "future"} />} />
 
       <WeekPicker
         weekStart={monday}
@@ -133,8 +128,8 @@ export function HoursView() {
         future
       />
 
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-ink">Your day, hour by hour</h2>
+      <div className="flex justify-end">
+        <h2 className="sr-only">Your day, hour by hour</h2>
         <DayViewSwitch value={view} onChange={setDayView} />
       </div>
 
@@ -158,10 +153,10 @@ export function HoursView() {
                 >
                   <ChevronDown className={clsx("size-4 text-accent-strong transition-transform duration-200", !opened && "-rotate-90")} strokeWidth={2} aria-hidden />
                   <span className="text-[15px] font-semibold text-ink">{seg.label}</span>
-                  <span className="text-[13px] text-ink-600 tabular">{hourLabel(seg.from)} – {hourLabel(seg.to)}</span>
+                  <span className="text-[13px] text-ink-600 tabular">{seg.range}</span>
                   <span className="flex-1" />
-                  <span className={clsx("rounded-full px-2.5 py-1 text-[13px] font-semibold tabular transition-colors", count ? "bg-accent-soft text-accent-ink" : "text-ink-600 group-hover:bg-chip")}>
-                    {count ? `${count} ${count === 1 ? "win" : "wins"}` : opened ? "Hide" : "Show"}
+                  <span className={clsx("rounded-full px-2.5 py-1 text-[13px] font-semibold tabular transition-colors", count && !opened ? "bg-accent-soft text-accent-ink" : "text-ink-600 group-hover:bg-chip")}>
+                    {opened ? "Hide" : count ? `${count} ${count === 1 ? "win" : "wins"}` : "Show"}
                   </span>
                 </button>
                 <AnimatePresence initial={false}>

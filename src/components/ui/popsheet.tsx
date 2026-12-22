@@ -5,28 +5,29 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { X } from "lucide-react";
 import clsx from "clsx";
-import { useTablet } from "@/lib/use-media";
+import { useTablet, useVisibleArea } from "@/lib/use-media";
 import { spring } from "@/lib/motion";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
 
-type Props = { open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; className?: string };
+type Props = { open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; className?: string; /** A dialog in the middle of the screen from tablet up, for forms that belong to no button. */ modal?: boolean };
 
 /**
  * One panel, two shapes: a bottom sheet on phones, a popover under its button from tablet up.
  * Put it inside a `relative` wrapper together with its button. Esc, tapping outside or dragging the
- * sheet down closes it, and focus goes back to the button.
+ * sheet down closes it, and focus goes back to the button. A field marked data-autofocus gets focus first.
  */
 export function Popsheet(props: Props) {
-  const tablet = useTablet();
+  const tablet = useTablet() && !props.modal;
   const panel = <AnimatePresence>{props.open && <Panel key={tablet ? "pop" : "sheet"} {...props} tablet={tablet} />}</AnimatePresence>;
   if (tablet) return panel;
   return typeof document === "undefined" ? null : createPortal(panel, document.body);
 }
 
-function Panel({ onClose, title, children, footer, className, tablet }: Props & { tablet: boolean }) {
+function Panel({ onClose, title, children, footer, className, tablet, modal }: Props & { tablet: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useDragControls();
+  const area = useVisibleArea();
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;
@@ -35,7 +36,7 @@ function Panel({ onClose, title, children, footer, className, tablet }: Props & 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const panel = ref.current;
-    panel?.focus({ preventScroll: true });
+    (panel?.querySelector<HTMLElement>("[data-autofocus]") ?? panel)?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") return close.current();
       if (e.key !== "Tab" || tablet || !panel) return;
@@ -98,8 +99,8 @@ function Panel({ onClose, title, children, footer, className, tablet }: Props & 
     );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end print:hidden">
-      <motion.div aria-hidden onClick={onClose} className="absolute inset-0 bg-accent-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+    <div style={area ? { top: area.top, height: area.height, bottom: "auto" } : undefined} className={clsx("fixed inset-0 z-50 flex items-end print:hidden", modal && "tablet:items-center tablet:justify-center tablet:p-6")}>
+      <motion.div aria-hidden onClick={onClose} className="fixed inset-0 bg-accent-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
       <motion.div
         ref={ref}
         role="dialog"
@@ -116,9 +117,9 @@ function Panel({ onClose, title, children, footer, className, tablet }: Props & 
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
         transition={spring}
-        className="relative flex max-h-[88dvh] w-full flex-col rounded-t-[28px] bg-page outline-none"
+        className={clsx("relative flex w-full flex-col rounded-t-[28px] bg-page outline-none", area ? "max-h-full" : "max-h-[88dvh]", modal && "tablet:max-w-[600px] tablet:rounded-[28px] tablet:pt-3", className)}
       >
-        <div aria-hidden onPointerDown={(e) => drag.start(e)} className="flex h-6 flex-none cursor-grab touch-none items-center justify-center">
+        <div aria-hidden onPointerDown={(e) => drag.start(e)} className="flex h-6 flex-none tablet:hidden cursor-grab touch-none items-center justify-center">
           <span className="h-1 w-10 rounded-full bg-accent" />
         </div>
         {head}

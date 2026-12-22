@@ -47,16 +47,16 @@ export function reminderDue(weekday: number, minutes: number, recapDay: number, 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function reminderEmail({ site, unsubscribeUrl, weekCount }: { site: string; unsubscribeUrl: string; weekCount: number }) {
-  const lead = weekCount > 0 ? `You logged ${weekCount} ${weekCount === 1 ? "win" : "wins"} this week.` : "Nothing logged yet this week? Three quick wins is enough.";
-  const subject = "Your Friday recap is ready (2 minutes)";
-  const text = `${lead}\n\nTake two minutes to add results and pick your top win:\n${site}/recap\n\nTurn off these emails: ${unsubscribeUrl}`;
+  const lead = weekCount > 0 ? `You logged ${weekCount} ${weekCount === 1 ? "win" : "wins"} this week.` : "Nothing logged yet this week? One line is enough.";
+  const subject = "Your weekly review is ready (2 minutes)";
+  const text = `${lead}\n\nTake two minutes to add results and pick your top win:\n${site}/review?period=week\n\nTurn off these emails: ${unsubscribeUrl}`;
   const html = `<!doctype html><html><body style="margin:0;background:#F6F5F9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#141414">
 <div style="max-width:520px;margin:0 auto;padding:32px 20px">
 <p style="font-weight:900;letter-spacing:-0.02em;text-transform:uppercase;color:#4B2A9C;font-size:22px;margin:0 0 24px">Because</p>
 <div style="background:#ffffff;border-radius:24px;padding:28px">
-<h1 style="font-size:24px;line-height:30px;margin:0 0 12px">Time for your Friday recap</h1>
+<h1 style="font-size:24px;line-height:30px;margin:0 0 12px">Time for your weekly review</h1>
 <p style="font-size:16px;line-height:24px;color:#4A4A4A;margin:0 0 24px">${esc(lead)} Take two minutes to add results and pick your top win.</p>
-<a href="${esc(site)}/recap" style="display:inline-block;background:#C7B5FF;color:#22104A;font-weight:600;font-size:16px;text-decoration:none;border-radius:999px;padding:14px 24px">Start my recap</a>
+<a href="${esc(site)}/review?period=week" style="display:inline-block;background:#C7B5FF;color:#22104A;font-weight:600;font-size:16px;text-decoration:none;border-radius:999px;padding:14px 24px">Start my review</a>
 </div>
 <p style="font-size:13px;line-height:20px;color:#6B6B6B;margin:20px 4px 0">You get this because you turned on email reminders in Because. Your work log stays private; this email doesn't include any of it.<br><a href="${esc(unsubscribeUrl)}" style="color:#4B2A9C">Turn off these emails</a></p>
 </div></body></html>`;

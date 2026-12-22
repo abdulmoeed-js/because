@@ -1,64 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Award, ChevronRight, ClipboardCopy, FileText, Loader2, Lock, RotateCcw, Sparkles } from "lucide-react";
+import { Award, ChevronDown, ChevronRight, ClipboardCopy, FileText, Loader2, Lock, PenLine, RotateCcw, Sparkles } from "lucide-react";
+import clsx from "clsx";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { Segmented } from "@/components/ui/segmented";
-import { PageSkeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/components/shell/page-header";
 import { aiUsage, FREE_WEEKLY, useAiUsedThisWeek } from "@/lib/ai-usage";
 import { track } from "@/lib/analytics";
 import { cheer } from "@/lib/cheer";
-import { addDays, dayKey } from "@/lib/days";
-import { startOfWeek, useEntries } from "@/lib/entry-store";
+import { useEntries } from "@/lib/entry-store";
 import { download } from "@/lib/history";
-import { monthSpan, monthTitle, starredIds, within, type Span } from "@/lib/insights";
+import { starredIds, within, type Span } from "@/lib/insights";
 import { fadeUp, spring } from "@/lib/motion";
-import { useRecaps, weekKey, weekRange } from "@/lib/recap-store";
+import { useRecaps } from "@/lib/recap-store";
 import { MAX_ANSWER } from "@/lib/review-ai";
 import { buildDraft, draftToText, editKey, QUESTIONS, setReviewEdit, useReviewEdits, type Draft, type QuestionId } from "@/lib/review-draft";
-import { useClock } from "@/lib/use-clock";
 
-type Period = "week" | "month" | "last_month";
-const PERIODS: { id: Period; label: string }[] = [
-  { id: "week", label: "This week" },
-  { id: "month", label: "This month" },
-  { id: "last_month", label: "Last month" },
-];
+/** What a review covers, its title, and the key its edits are saved under. */
+export type ReviewPeriod = { span: Span; title: string; key: string; kind: "week" | "month" | "last_month" | "earlier" };
 
-/** What a period covers, its title, and the key its edits are saved under. */
-function periodOf(p: Period, now: Date): { span: Span; title: string; key: string } {
-  if (p === "week") {
-    const monday = startOfWeek(now);
-    return { span: { from: dayKey(monday), to: dayKey(addDays(monday, 7)) }, title: weekRange(now), key: `week-${weekKey(now)}` };
-  }
-  const back = p === "month" ? 0 : 1;
-  const span = monthSpan(now, back);
-  return { span, title: monthTitle(now, back), key: `month-${span.from.slice(0, 7)}` };
-}
-
-/** Five review questions, already answered from the person's own wins. Every answer can be edited. */
-export function ReviewDraftView() {
-  const now = useClock();
+/**
+ * Five review questions, already answered from the person's own wins. Every answer can be edited, and the
+ * whole draft copied or downloaded. Folded behind one line where something else on the page comes first.
+ */
+export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; folded?: boolean }) {
   const entries = useEntries();
   const recaps = useRecaps();
   const edits = useReviewEdits();
-  const [period, setPeriod] = useState<Period>("month");
-  const today = now ? dayKey(new Date(now)) : "";
-
-  const { info, wins, base } = useMemo(() => {
-    const [y, m, d] = today ? today.split("-").map(Number) : [2000, 1, 1];
-    const info = periodOf(period, new Date(y, m - 1, d));
-    const wins = within(entries, info.span);
-    return { info, wins, base: buildDraft(wins, starredIds(recaps)) };
-  }, [entries, recaps, period, today]);
-
-  if (!now) return <PageSkeleton />;
+  const [open, setOpen] = useState(!folded);
+  const wins = within(entries, info.span);
+  const base = buildDraft(wins, starredIds(recaps));
 
   const draft = Object.fromEntries(QUESTIONS.map((q) => [q.id, edits[editKey(info.key, q.id)] ?? base[q.id]])) as Draft;
   const hasText = QUESTIONS.some((q) => draft[q.id].trim());
@@ -70,26 +45,30 @@ export function ReviewDraftView() {
   }
   function copy() {
     navigator.clipboard.writeText(draftToText(title, draft, "plain")).then(
-      () => { track("review_exported", { format: "copy", period }); cheer.copied(); },
+      () => { track("review_exported", { format: "copy", period: info.kind }); cheer.copied(); },
       () => toast("Couldn't copy. Try again?"),
     );
   }
   function downloadMd() {
     download(`because-review-${info.key}.md`, draftToText(title, draft, "md"), "text/markdown;charset=utf-8");
-    track("review_exported", { format: "md", period });
+    track("review_exported", { format: "md", period: info.kind });
     toast("Review downloaded. It's yours to share, or not.");
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader title="Review" tabs="record" summary="Your wins, turned into a first draft. Change anything you like." />
-      <Segmented label="Period" options={PERIODS} value={period} onChange={setPeriod} />
-
-      <motion.div key={info.key} variants={fadeUp} initial="hidden" animate="show" className="flex flex-col gap-4">
-        <p className="text-[15px] text-ink-600">
-          <span className="font-semibold text-ink">{info.title}</span> · {wins.length === 0 ? "no wins saved yet, so the answers start empty" : `written from ${wins.length - hidden} ${wins.length - hidden === 1 ? "win" : "wins"}`}
-          {hidden > 0 && `. ${hidden} confidential ${hidden === 1 ? "win is" : "wins are"} left out`}
-        </p>
+    <section aria-label="Your review draft" className="flex flex-col gap-4">
+      {folded && (
+        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="group flex items-center gap-3 rounded-[20px] bg-accent p-4 text-left text-accent-ink transition-shadow hover:shadow-[0_10px_24px_rgba(75,42,156,0.2)]">
+          <span className="flex size-10 flex-none items-center justify-center rounded-full bg-page text-accent-strong"><PenLine className="size-5" strokeWidth={1.75} aria-hidden /></span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[15px] font-semibold">Your review draft</span>
+            <span className="text-[13px]">{wins.length ? "Five questions, already answered from your wins." : "Five short questions to answer in your own words."}</span>
+          </span>
+          <ChevronDown className={clsx("size-5 flex-none transition-transform", open && "rotate-180")} strokeWidth={1.75} aria-hidden />
+        </button>
+      )}
+      {open && <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex flex-col gap-4">
+        {hidden > 0 && <p className="text-[14px] text-ink-600">{hidden} confidential {hidden === 1 ? "win is" : "wins are"} left out.</p>}
 
         {QUESTIONS.map((q) => (
           <Answer
@@ -118,8 +97,8 @@ export function ReviewDraftView() {
           </span>
           <ChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
-      </motion.div>
-    </div>
+      </motion.div>}
+    </section>
   );
 }
 

@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Flame, Sparkles } from "lucide-react";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { PageHeader } from "@/components/shell/page-header";
-import { Composer } from "@/components/today/composer";
+import { AddWinBox } from "@/components/log/win-sheet";
 import { WeekPicker } from "@/components/today/week-picker";
 import { WinsCaptured } from "@/components/today/wins-captured";
 import { RecapCard } from "@/components/today/recap-card";
@@ -27,10 +27,10 @@ import { noteVisit } from "@/lib/activation";
 const COUNTERS_AFTER = 3;
 
 /**
- * Today: date and wins captured, one-line capture, the Friday card when due, a week of wins by day (any week), then counters.
+ * Today: date and wins captured, the box that opens the add form, the Friday card when due, a week of wins by day (any week), then counters.
  * Before the first win it shows only the box and an example, so day one is about one thing.
  */
-export function LogHome() {
+export function LogHome({ toggle }: { toggle: React.ReactNode }) {
   const now = useClock();
   const entries = useEntries();
   const recaps = useRecaps();
@@ -72,7 +72,7 @@ export function LogHome() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Today"
-        tabs="today"
+        actions={entries.length > 0 && toggle}
         eyebrow={now ? longDay(new Date(now)) : <span className="invisible">Loading</span>}
         summary={
           now ? (
@@ -88,7 +88,7 @@ export function LogHome() {
         }
       />
 
-      <Composer onNeedsResult={(list) => setHelper(list)} />
+      <AddWinBox />
 
       {now > 0 && entries.length === 0 && <SampleWin />}
 
@@ -112,8 +112,8 @@ export function LogHome() {
         ) : (
           <div className="flex flex-col gap-4">
             {groups.map((g) => (
-              <motion.div key={g.key} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={spring}>
-                {!day && <h3 className="pb-1.5 pt-1 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">{dayTitle(g.key, new Date(now))}</h3>}
+              <motion.div key={g.key} role="group" aria-label={dayTitle(g.key, new Date(now))} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={spring}>
+                {!day && g.key !== today && <h3 className="pb-1.5 pt-1 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">{dayTitle(g.key, new Date(now))}</h3>}
                 <ul className="flex flex-col gap-2">
                   <AnimatePresence>
                     {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}

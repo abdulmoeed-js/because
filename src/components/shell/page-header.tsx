@@ -12,7 +12,7 @@ import { useClock } from "@/lib/use-clock";
 
 /**
  * The same header on every screen: title, a one-line summary, optional actions on the right,
- * and the place's view switch (List/Hours, All wins/Friday recap) in the same spot each time.
+ * and the place's view switch (Wins/Review) in the same spot each time.
  */
 export function PageHeader({
   title,
@@ -31,7 +31,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
+        <div className={clsx("min-w-0", actions && "flex-[1_1_150px]")}>
           {eyebrow && <p className="mb-0.5 text-[15px] font-semibold text-accent-strong">{eyebrow}</p>}
           <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.015em] tablet:text-[32px] tablet:leading-[38px]">{title}</h1>
           {summary && <div className="mt-1 text-[15px] text-ink-600">{summary}</div>}
@@ -50,7 +50,7 @@ export function ViewSwitch({ tabs }: { tabs: keyof typeof subTabs }) {
   return (
     <nav aria-label="Views" className="flex w-full overflow-x-auto rounded-full bg-chip p-1 [scrollbar-width:none] tablet:w-fit">
       {items.map(({ href, label, icon: Icon }) => {
-        const active = href === "/" ? path === "/" : path.startsWith(href);
+        const active = path.startsWith(href.split("?")[0]);
         return (
           <Link
             key={href}
@@ -64,7 +64,7 @@ export function ViewSwitch({ tabs }: { tabs: keyof typeof subTabs }) {
             {active && <motion.span layoutId={`view-${tabs}`} transition={spring} className="absolute inset-0 rounded-full bg-page shadow-[0_1px_2px_rgba(14,15,12,0.06),0_4px_12px_rgba(75,42,156,0.12)]" />}
             <Icon className={clsx("relative size-4", items.length > 3 ? "hidden tablet:block" : "max-[359px]:hidden")} strokeWidth={1.75} aria-hidden />
             <span className="relative">{label}</span>
-            {href === (features.inbox ? "/inbox" : "/recap") && total > 0 && (
+            {features.inbox && href === "/inbox" && total > 0 && (
               <motion.span key={total} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className="relative rounded-full bg-accent-strong px-1.5 text-[13px] font-bold text-white tabular">
                 {total}
               </motion.span>
