@@ -105,7 +105,7 @@ export function CalendarView({ entries, now, onFixResult }: { entries: Entry[]; 
               {new Date(picked + "T12:00:00").toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" })}
             </h3>
             {pickedEntries.length ? (
-              <ul className="flex flex-col">
+              <ul className="flex flex-col gap-2">
                 {pickedEntries.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={onFixResult} />)}
               </ul>
             ) : (

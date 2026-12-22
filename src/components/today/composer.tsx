@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, Check, ChevronDown, Clock, Lock, ShieldCheck } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, Clock, Lock, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { track } from "@/lib/analytics";
@@ -22,6 +22,7 @@ import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
 import { pop, spring } from "@/lib/motion";
 import { WhenFields } from "@/components/log/when-fields";
+import { useWide } from "@/lib/use-media";
 import { slotAt, slotDate, slotTime } from "@/lib/work-time";
 import { dayKey } from "@/lib/days";
 import type { Entry, EntrySlot } from "@/lib/types";
@@ -31,19 +32,6 @@ function whenLabel(s: EntrySlot) {
   const d = slotDate(s);
   const day = s.date === dayKey(new Date()) ? "Today" : `${d.toLocaleDateString("en", { weekday: "short" })} ${d.getDate()}`;
   return `${day}, ${slotTime(s)}`;
-}
-
-/** True on laptop widths, where "I did" and "So that" sit side by side. */
-function useWide() {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = window.matchMedia("(min-width: 1024px)");
-      m.addEventListener("change", cb);
-      return () => m.removeEventListener("change", cb);
-    },
-    () => window.matchMedia("(min-width: 1024px)").matches,
-    () => false,
-  );
 }
 
 /**
@@ -135,13 +123,16 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
         "flex flex-col gap-3 rounded-[var(--radius-card)] bg-page p-4 shadow-[0_1px_2px_rgba(14,15,12,0.04),0_12px_32px_rgba(75,42,156,0.10)] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(14,15,12,0.05),0_16px_40px_rgba(75,42,156,0.16)] focus-within:shadow-[0_0_0_2px_var(--color-accent),0_12px_32px_rgba(75,42,156,0.14)] desktop:p-5",
       )}
     >
+      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-accent-strong">
+        <Plus className="size-4" strokeWidth={2.25} aria-hidden /> Add a win
+      </h2>
       <div className="flex items-end gap-3">
         <div className="grid min-w-0 flex-1 gap-3 desktop:grid-cols-2 desktop:gap-6">
           <div className="min-w-0">
           <Field
             ref={didRef}
             label="I did"
-            placeholder="Rebuilt the intake form"
+            placeholder="e.g. Rebuilt the intake form"
             value={did}
             autoComplete="off"
             enterKeyHint="next"
@@ -168,7 +159,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
               <Field
                 ref={resultRef}
                 label="So that"
-                placeholder="Sales could launch two weeks early"
+                placeholder="e.g. Sales could launch two weeks early"
                 value={result}
                 autoComplete="off"
                 enterKeyHint="done"
@@ -217,7 +208,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
             <Field
               ref={resultRef}
               label="So that"
-              placeholder="Sales could launch two weeks early"
+              placeholder="e.g. Sales could launch two weeks early"
               value={result}
               autoComplete="off"
               enterKeyHint="done"

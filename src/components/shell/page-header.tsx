@@ -16,11 +16,14 @@ import { useClock } from "@/lib/use-clock";
  */
 export function PageHeader({
   title,
+  eyebrow,
   summary,
   actions,
   tabs,
 }: {
   title: React.ReactNode;
+  /** Small line above the title, e.g. the date. */
+  eyebrow?: React.ReactNode;
   summary?: React.ReactNode;
   actions?: React.ReactNode;
   tabs?: keyof typeof subTabs;
@@ -29,6 +32,7 @@ export function PageHeader({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
+          {eyebrow && <p className="mb-0.5 text-[15px] font-semibold text-accent-strong">{eyebrow}</p>}
           <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.015em] tablet:text-[32px] tablet:leading-[38px]">{title}</h1>
           {summary && <div className="mt-1 text-[15px] text-ink-600">{summary}</div>}
         </div>

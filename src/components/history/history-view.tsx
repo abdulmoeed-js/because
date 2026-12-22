@@ -237,7 +237,7 @@ export function HistoryView() {
                   {weekTitle(g.start)}
                   <span className="text-[13px] font-medium text-ink-600 tabular">· {g.items.length} {g.items.length === 1 ? "win" : "wins"}</span>
                 </h2>
-                <ul className="flex flex-col">
+                <ul className="flex flex-col gap-2">
                   <AnimatePresence>
                     {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}
                   </AnimatePresence>
