@@ -131,7 +131,7 @@ export const savedFilters = {
 
 // Export
 /** One plain-language proof line. Confidential entries export the one line only. */
-function proofLine(e: Entry) {
+export function proofLine(e: Entry) {
   if (e.confidential) return "";
   const bits: string[] = [];
   for (const p of e.proofs ?? []) {

@@ -34,7 +34,7 @@ export default function Page() {
           <li>Without an account, your entries stay in this browser on this device and we don&apos;t have a copy.</li>
           <li>If you sign in, we keep a private, free backup so you can use another device. Only you can read it.</li>
           <li>We don&apos;t sell your data, show ads, or use what you write to train AI.</li>
-          <li>AI only runs when you tap &quot;Fix my English&quot;. Then your two lines go to Anthropic to be rewritten, and nothing else does.</li>
+          <li>AI only runs when you tap &quot;Fix my English&quot; or &quot;Make it clearer&quot;. Then the text you asked it to rewrite goes to Anthropic, and the rest of your record does not.</li>
           <li>You can download or delete everything at any time.</li>
         </ul>
       </div>
@@ -50,7 +50,7 @@ export default function Page() {
       <Section n={2} id="collect" title="What we collect" short="Only what you write, a few account details if you sign in, and anonymous counts of how the app is used.">
         <h3>What you give us</h3>
         <ul>
-          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, recaps, weekly updates, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
+          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, recaps, weekly updates, review answers you edit, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
           <li><strong>Account details.</strong> If you sign in, your email address. We send a one-time code or link to it, so there is no password for us to store.</li>
           <li><strong>Reminder settings.</strong> Your recap day, time and time zone, if you turn reminders on.</li>
           <li><strong>Messages to us.</strong> Anything you send when you contact us.</li>
@@ -69,7 +69,12 @@ export default function Page() {
       </Section>
 
       <Section n={3} id="ai" title="AI and your writing" short="AI only helps you write, only when you ask, and never judges you.">
-        <p>&quot;Fix my English&quot; is the only AI feature in Because, and it only runs when you tap it. When you do, the two lines you wrote (&quot;I did&quot; and &quot;So that&quot;) and your role are sent to our server and then to Anthropic&apos;s Claude API to suggest clearer wording. Nothing else is sent: no proof, quotes, names or account details.</p>
+        <p>Because has two AI features, and each one only runs when you tap it. Both send text to our server and then to Anthropic&apos;s Claude API to suggest clearer wording.</p>
+        <ul>
+          <li><strong>&quot;Fix my English&quot;</strong> sends the two lines you wrote (&quot;I did&quot; and &quot;So that&quot;) and your role.</li>
+          <li><strong>&quot;Make it clearer&quot;</strong>, in your review draft, sends that one question and the answer shown on your screen. We never add confidential wins to a draft for you.</li>
+        </ul>
+        <p>Nothing else is sent: we don&apos;t add your proof, quotes or account details. Review drafts themselves are put together on your device without AI.</p>
         <ul>
           <li>The suggestion is labelled as written by AI, and it is only saved if you tap &quot;Use this&quot;.</li>
           <li>We don&apos;t store the text you sent. We log only how many tokens were used.</li>

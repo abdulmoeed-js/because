@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Camera, ChevronDown, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { becauseSentence } from "@/lib/polish";
 import { isVague } from "@/lib/result-helper";
+import { QuickProof } from "@/components/proof/quick-proof";
 import { ProofEditor } from "@/components/proof/proof-editor";
 import { PolishBar } from "@/components/polish/polish-bar";
 import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
@@ -200,10 +201,12 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showTime = 
   );
 }
 
-/** Small row of proof markers under an entry. */
-export function ProofSummary({ entry }: { entry: Entry }) {
+/** The proof on a win: the first quote in full words, then a marker for everything else. */
+export function ProofSummary({ entry, brief = false }: { entry: Entry; /** Leave out links and quotes already shown in full. */ brief?: boolean }) {
   const items: { key: string; icon: typeof Link2; text: string }[] = [];
+  const said = brief ? undefined : entry.proofs?.find((p) => p.kind === "quote" && p.text);
   for (const p of entry.proofs ?? []) {
+    if (p === said || (brief && (p.kind === "quote" || p.kind === "link"))) continue;
     if (p.kind === "link" && p.url) items.push({ key: p.id, icon: Link2, text: hostOf(p.url) });
     if (p.kind === "quote") items.push({ key: p.id, icon: Quote, text: p.speakerRole ? `${p.speakerRole} said` : "Quote" });
     if (p.kind === "screenshot") items.push({ key: p.id, icon: Camera, text: "Screenshot" });
@@ -213,9 +216,15 @@ export function ProofSummary({ entry }: { entry: Entry }) {
     items.push({ key: "ctx", icon: MapPin, text: [entry.context.where, entry.context.seenBy?.length ? `seen by ${entry.context.seenBy.join(", ").toLowerCase()}` : ""].filter(Boolean).join(" · ") });
   }
   if (entry.confidential) items.push({ key: "conf", icon: EyeOff, text: "Confidential" });
-  if (!items.length) return null;
+  if (!items.length && !said) return null;
   return (
     <span className="mt-1 flex flex-wrap gap-1.5">
+      {said && (
+        <span className="flex w-full items-start gap-1.5 text-[14px] leading-snug text-accent-ink">
+          <Quote className="mt-0.5 size-3.5 flex-none text-accent-strong" strokeWidth={2} aria-hidden />
+          <span className="line-clamp-2 min-w-0"><q dir="auto" className="italic">{said.text!.replace(/^["\u201C]+|["\u201D]+$/g, "")}</q>{said.speakerRole && <span className="font-semibold"> · {said.speakerRole}</span>}</span>
+        </span>
+      )}
       {items.map(({ key, icon: Icon, text }) => (
         <span key={key} className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-accent-soft px-2 py-0.5 text-[13px] font-medium text-accent-ink">
           <Icon className="size-3 flex-none" strokeWidth={2} aria-hidden /> <span className="truncate">{text}</span>
@@ -287,7 +296,7 @@ function EntryCard({
         <div className="flex flex-col gap-2">
           {quotes.map((q) => (
             <blockquote key={q.id} className="rounded-2xl bg-accent-soft px-4 py-3 text-[15px] italic text-accent-ink">
-              &ldquo;{q.text}&rdquo;{q.speakerRole && <span className="not-italic text-[13px] font-semibold"> · {q.speakerRole}</span>}
+              &ldquo;{q.text!.replace(/^["\u201C]+|["\u201D]+$/g, "")}&rdquo;{q.speakerRole && <span className="not-italic text-[13px] font-semibold"> · {q.speakerRole}</span>}
             </blockquote>
           ))}
           {links.map((l) => (
@@ -297,7 +306,8 @@ function EntryCard({
           ))}
         </div>
       )}
-      <ProofSummary entry={entry} />
+      <ProofSummary entry={entry} brief />
+      <QuickProof entry={entry} via="card" />
 
       <p className="text-[13px] text-ink-600">
         <span className="font-semibold text-ink">Did it {workStamp(entry)}</span> · Logged {fmtFull(entry.loggedAt)}

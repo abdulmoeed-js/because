@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { motion } from "motion/react";
-import { Award, BadgeCheck, Lock, Quote, Sparkles } from "lucide-react";
+import { ArrowLeft, Award, BadgeCheck, Lock, Quote, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/shell/page-header";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -41,6 +41,10 @@ export function ReviewPackView() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Review pack" tabs="record" summary={`Your quarter, ready for appraisal season. ${pack.period}.`} />
+
+      <Link href="/review" className="-mt-2 inline-flex min-h-10 w-fit items-center gap-1.5 text-[14px] font-semibold text-accent-strong underline-offset-4 hover:underline">
+        <ArrowLeft className="size-4" strokeWidth={2} aria-hidden /> Back to my review draft
+      </Link>
 
       {empty ? (
         <Card className="flex flex-col items-start gap-3">
