@@ -112,8 +112,8 @@ export function LogHome() {
         ) : (
           <div className="flex flex-col gap-4">
             {groups.map((g) => (
-              <motion.div key={g.key} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={spring}>
-                {!day && <h3 className="pb-1.5 pt-1 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">{dayTitle(g.key, new Date(now))}</h3>}
+              <motion.div key={g.key} role="group" aria-label={dayTitle(g.key, new Date(now))} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={spring}>
+                {!day && g.key !== today && <h3 className="pb-1.5 pt-1 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">{dayTitle(g.key, new Date(now))}</h3>}
                 <ul className="flex flex-col gap-2">
                   <AnimatePresence>
                     {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}

@@ -30,7 +30,7 @@ export function RecapCard({ now, weekCount }: { now: number; weekCount: number }
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-[15px] font-semibold">{bold ? "It's recap time" : "Your week is ready to recap"}</span>
               <span className={clsx("text-[13px]", bold ? "text-white/80" : "text-ink-600")}>
-                {weekCount} {weekCount === 1 ? "win" : "wins"} this week. Two minutes to turn them into proof.
+                Two minutes to turn your wins into proof.
               </span>
             </span>
             <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" strokeWidth={1.75} aria-hidden />

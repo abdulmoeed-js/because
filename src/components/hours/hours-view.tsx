@@ -11,7 +11,7 @@ import { ResultHelper } from "@/components/result-helper/result-helper";
 import { WeekPicker } from "@/components/today/week-picker";
 import { WinsCaptured } from "@/components/today/wins-captured";
 import { startOfWeek, useEntries } from "@/lib/entry-store";
-import { SEGMENTS, hourLabel, setDayView, useDayView, useHourMarks, type DayView } from "@/lib/hours-store";
+import { SEGMENTS, setDayView, useDayView, useHourMarks, type DayView } from "@/lib/hours-store";
 import { countByDay, workDay, workHour } from "@/lib/work-time";
 import { type Slot } from "@/lib/shift-store";
 import { addDays, dayKey, longDay } from "@/lib/days";
@@ -158,10 +158,10 @@ export function HoursView() {
                 >
                   <ChevronDown className={clsx("size-4 text-accent-strong transition-transform duration-200", !opened && "-rotate-90")} strokeWidth={2} aria-hidden />
                   <span className="text-[15px] font-semibold text-ink">{seg.label}</span>
-                  <span className="text-[13px] text-ink-600 tabular">{hourLabel(seg.from)} – {hourLabel(seg.to)}</span>
+                  <span className="text-[13px] text-ink-600 tabular">{seg.range}</span>
                   <span className="flex-1" />
-                  <span className={clsx("rounded-full px-2.5 py-1 text-[13px] font-semibold tabular transition-colors", count ? "bg-accent-soft text-accent-ink" : "text-ink-600 group-hover:bg-chip")}>
-                    {count ? `${count} ${count === 1 ? "win" : "wins"}` : opened ? "Hide" : "Show"}
+                  <span className={clsx("rounded-full px-2.5 py-1 text-[13px] font-semibold tabular transition-colors", count && !opened ? "bg-accent-soft text-accent-ink" : "text-ink-600 group-hover:bg-chip")}>
+                    {opened ? "Hide" : count ? `${count} ${count === 1 ? "win" : "wins"}` : "Show"}
                   </span>
                 </button>
                 <AnimatePresence initial={false}>

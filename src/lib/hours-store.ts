@@ -26,10 +26,10 @@ export function setHourMark(date: string, hour: number, patch: HourMark) {
 }
 
 export const SEGMENTS = [
-  { id: "night", label: "Night", from: 0, to: 6 },
-  { id: "morning", label: "Morning", from: 6, to: 12 },
-  { id: "afternoon", label: "Afternoon", from: 12, to: 18 },
-  { id: "evening", label: "Evening", from: 18, to: 24 },
+  { id: "night", label: "Night", range: "12–6", from: 0, to: 6 },
+  { id: "morning", label: "Morning", range: "6–12", from: 6, to: 12 },
+  { id: "afternoon", label: "Afternoon", range: "12–6", from: 12, to: 18 },
+  { id: "evening", label: "Evening", range: "6–12", from: 18, to: 24 },
 ] as const;
 
 /** "9 AM", "12 PM". */

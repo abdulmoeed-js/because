@@ -16,7 +16,6 @@ import { entryStore } from "@/lib/entry-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
 import { toast } from "sonner";
 import { cheer } from "@/lib/cheer";
-import { workTime } from "@/lib/work-time";
 import { kindLabel, toHHMM, type Slot, type SlotKind } from "@/lib/shift-store";
 import { hourLabel, setHourMark } from "@/lib/hours-store";
 import type { Entry } from "@/lib/types";
@@ -62,7 +61,7 @@ export function SlotRow({
           <ul aria-label={`Wins at ${hour}`} className={clsx("flex min-w-0 flex-col", dense ? "flex-1 gap-1" : "gap-2")}>
             <AnimatePresence initial={false}>
               {entries.map((e, i) => (
-                <EntryRow key={e.id} index={i} entry={e} onFixResult={onFixResult} showTime={workTime(e) !== hour} dense={dense} />
+                <EntryRow key={e.id} index={i} entry={e} onFixResult={onFixResult} dense={dense} />
               ))}
             </AnimatePresence>
           </ul>

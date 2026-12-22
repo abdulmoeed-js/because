@@ -19,7 +19,7 @@ export const subTabs: Record<string, SubTab[]> = {
     { href: "/hours", label: "Hours", icon: Clock },
   ],
   record: [
-    { href: "/history", label: "All wins", icon: FileText },
+    { href: "/history", label: "Wins", icon: FileText },
     ...(features.inbox ? [{ href: "/inbox", label: "Inbox", icon: Inbox }] : []),
     { href: "/recap", label: "Recap", icon: CalendarDays },
     { href: "/review", label: "Review", icon: Award },
