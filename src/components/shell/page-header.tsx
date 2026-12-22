@@ -57,12 +57,12 @@ export function ViewSwitch({ tabs }: { tabs: keyof typeof subTabs }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={clsx(
-              "relative flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 tablet:px-4 text-[14px] font-semibold transition-colors tablet:flex-none",
+              "relative flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 min-[360px]:px-3 tablet:px-4 text-[14px] font-semibold transition-colors tablet:flex-none",
               active ? "text-accent-ink" : "text-ink-600 hover:text-ink",
             )}
           >
             {active && <motion.span layoutId={`view-${tabs}`} transition={spring} className="absolute inset-0 rounded-full bg-page shadow-[0_1px_2px_rgba(14,15,12,0.06),0_4px_12px_rgba(75,42,156,0.12)]" />}
-            <Icon className={clsx("relative size-4", items.length > 3 && "hidden tablet:block")} strokeWidth={1.75} aria-hidden />
+            <Icon className={clsx("relative size-4", items.length > 3 ? "hidden tablet:block" : "max-[359px]:hidden")} strokeWidth={1.75} aria-hidden />
             <span className="relative">{label}</span>
             {href === (features.inbox ? "/inbox" : "/recap") && total > 0 && (
               <motion.span key={total} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className="relative rounded-full bg-accent-strong px-1.5 text-[13px] font-bold text-white tabular">
