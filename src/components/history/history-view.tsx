@@ -4,14 +4,16 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Award, Bookmark, CalendarDays, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
+import { Bookmark, CalendarDays, ChevronDown, Columns3, List, Download, FileDown, FileSpreadsheet, FileText, Search, SlidersHorizontal, X } from "lucide-react";
 import clsx from "clsx";
 import { PageHeader } from "@/components/shell/page-header";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { DateJump } from "@/components/ui/date-jump";
+import { Popsheet } from "@/components/ui/popsheet";
+import { dayKey } from "@/lib/days";
 import { EntryRow } from "@/components/log/entry-row";
 import { ResultHelper } from "@/components/result-helper/result-helper";
 import { useEntries } from "@/lib/entry-store";
@@ -25,6 +27,7 @@ import {
   groupByWeek,
   isEmptyFilter,
   periodLabel,
+  proofLine,
   savedFilters,
   speakersIn,
   statusLabel,
@@ -37,6 +40,7 @@ import {
   type Period,
   type Status,
 } from "@/lib/history";
+import { workStamp } from "@/lib/work-time";
 import { useClock } from "@/lib/use-clock";
 import { useRoles } from "@/lib/role-packs";
 import { BoardView } from "@/components/history/board-view";
@@ -55,12 +59,14 @@ export function HistoryView() {
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
   const [helper, setHelper] = useState<Entry[] | null>(null);
-  const [more, setMore] = useState(false);
+  const [panel, setPanel] = useState<"filters" | "export" | null>(null);
+  const [jump, setJump] = useState<string | null>(null); // day picked with "Go to date"
   const [layout, setLayoutState] = useState<Layout>("list");
   const roles = useRoles();
 
   function setLayout(l: Layout) {
     if (l === layout) return;
+    setJump(null);
     setLayoutState(l);
     track("view_changed", { view: l });
   }
@@ -73,6 +79,23 @@ export function HistoryView() {
   const filtered = !isEmptyFilter(f);
   const set = (patch: Partial<Filter>) => setF({ ...f, ...patch });
   const extra = f.status.length + f.types.length + f.said.length + (f.roles?.length ?? 0);
+
+  /** Open the calendar on one day. Filters are cleared so nothing from that day is hidden. */
+  function goToDate(key: string) {
+    setF(EMPTY_FILTER);
+    setLayoutState("calendar");
+    setJump(key);
+    track("view_changed", { view: "calendar" });
+  }
+
+  /** Every filter that is on, as a chip that turns itself off. */
+  const active = [
+    ...(f.period !== "all" ? [{ key: "period", label: periodLabel[f.period], off: () => set({ period: "all" }) }] : []),
+    ...f.status.map((s) => ({ key: s, label: statusLabel[s], off: () => set({ status: toggle(f.status, s) }) })),
+    ...f.types.map((t) => ({ key: t, label: proofTypeLabel[t], off: () => set({ types: toggle(f.types, t) }) })),
+    ...f.said.map((r) => ({ key: `said-${r}`, label: `${r} said`, off: () => set({ said: toggle(f.said, r) }) })),
+    ...(f.roles ?? []).map((id) => ({ key: `role-${id}`, label: roles.profiles.find((p) => p.id === id)?.name ?? "Role", off: () => set({ roles: toggle(f.roles ?? [], id) }) })),
+  ];
 
   /** From the board: a win without a result opens the helper; otherwise show it in the list. */
   function openFromBoard(e: Entry) {
@@ -93,8 +116,9 @@ export function HistoryView() {
     track("export", { format: kind, count: shown.length, filtered });
     if (kind === "md") download(`because-record-${stamp()}.md`, toMarkdown(shown, f), "text/markdown;charset=utf-8");
     if (kind === "csv") download(`because-record-${stamp()}.csv`, toCsv(shown), "text/csv;charset=utf-8");
+    setPanel(null);
     if (kind === "pdf") {
-      window.print();
+      setTimeout(() => window.print(), 250); // let the menu close first
       return;
     }
     toast(`Exported ${shown.length} ${shown.length === 1 ? "win" : "wins"}. Ready for your review.`);
@@ -111,77 +135,105 @@ export function HistoryView() {
               <span className="font-semibold text-ink tabular">
                 {filtered ? <><AnimatedNumber value={shown.length} /> of {entries.length}</> : <AnimatedNumber value={entries.length} />} {entries.length === 1 ? "win" : "wins"}
               </span>
-              {" · newest first. Filter, save views and export for reviews."}
+              {filtered ? " match" : " on your record"}
             </span>
+          }
+          actions={
+            <div className="relative">
+              <Button type="button" variant="secondary" className="h-11 px-4 text-[14px]" aria-haspopup="dialog" aria-expanded={panel === "export"} disabled={!entries.length} onClick={() => setPanel(panel === "export" ? null : "export")}>
+                <Download className="size-4" strokeWidth={1.75} aria-hidden /> Export
+              </Button>
+              <Popsheet open={panel === "export"} onClose={() => setPanel(null)} title="Export your wins" className="w-[340px]!">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <PeriodSelect value={f.period} onChange={(period) => set({ period })} />
+                    <span aria-live="polite" className="text-[14px] font-semibold text-ink tabular">{shown.length} {shown.length === 1 ? "win" : "wins"}</span>
+                  </div>
+                  {active.some((x) => x.key !== "period") || f.q ? <p className="text-[13px] text-ink-600">Your search and filters also apply.</p> : null}
+                  <div className="flex flex-col gap-1">
+                    <ExportRow icon={FileDown} label="PDF" hint="To print or attach to a review" disabled={!shown.length} onClick={() => exportAs("pdf")} />
+                    <ExportRow icon={FileText} label="Markdown" hint="To paste into Notion or a doc" disabled={!shown.length} onClick={() => exportAs("md")} />
+                    <ExportRow icon={FileSpreadsheet} label="CSV" hint="To open in Excel or Sheets" disabled={!shown.length} onClick={() => exportAs("csv")} />
+                  </div>
+                </div>
+              </Popsheet>
+            </div>
           }
         />
 
         <div className="flex items-center gap-2">
           <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-page px-4 shadow-[0_1px_2px_rgba(14,15,12,0.04),0_8px_24px_rgba(75,42,156,0.08)] transition-shadow focus-within:ring-2 focus-within:ring-accent hover:shadow-[0_1px_2px_rgba(14,15,12,0.05),0_12px_28px_rgba(75,42,156,0.14)]">
             <Search className="size-5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden />
-            <input data-search dir="auto" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search wins, results and quotes" aria-label="Search" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-400 focus:outline-none" />
+            <input data-search dir="auto" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search your wins" aria-label="Search wins, results and quotes" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-ink-400 focus:outline-none" />
             {f.q ? (
-              <button type="button" aria-label="Clear search" onClick={() => set({ q: "" })} className="flex size-8 items-center justify-center rounded-full text-ink-600 hover:bg-chip"><X className="size-4" aria-hidden /></button>
+              <button type="button" aria-label="Clear search" onClick={() => set({ q: "" })} className="flex size-9 items-center justify-center rounded-full text-ink-600 hover:bg-chip"><X className="size-4" aria-hidden /></button>
             ) : features.keyboardShortcuts ? (
               <kbd className="hidden rounded-md bg-chip px-1.5 py-0.5 text-[13px] font-semibold text-ink-600 desktop:inline">/</kbd>
             ) : null}
           </label>
-          <motion.button
-            type="button"
-            aria-expanded={more}
-            aria-controls="more-filters"
-            onClick={() => setMore((v) => !v)}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.95 }}
-            className={clsx("inline-flex h-12 flex-none items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors", more || extra ? "bg-accent text-accent-ink" : "bg-chip text-ink hover:bg-accent-soft")}
-          >
-            <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
-            Filters{extra ? ` · ${extra}` : ""}
-          </motion.button>
-        </div>
-
-        <div className="flex flex-col gap-3 tablet:flex-row tablet:items-center">
-          <div role="group" aria-label="When" className="-mx-4 flex min-w-0 flex-1 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:px-0 [&>*]:shrink-0">
-            {(Object.keys(periodLabel) as Period[]).map((p) => (
-              <Chip key={p} selected={f.period === p} onClick={() => set({ period: p })}>{periodLabel[p]}</Chip>
-            ))}
-          </div>
-          <LayoutSwitch value={layout} onChange={setLayout} />
-        </div>
-
-        <AnimatePresence initial={false}>
-          {more && (
-            <motion.div id="more-filters" key="more" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
-              <div className="flex flex-col gap-3 rounded-[20px] bg-surface p-4">
+          <div className="flex-none tablet:relative">
+            <motion.button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={panel === "filters"}
+              onClick={() => setPanel(panel === "filters" ? null : "filters")}
+              whileTap={{ scale: 0.95 }}
+              className={clsx("inline-flex h-12 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors", panel === "filters" || extra ? "bg-accent text-accent-ink" : "bg-chip text-ink hover:bg-pressed")}
+            >
+              <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
+              Filters{extra ? <span className="tabular"><span aria-hidden>· </span>{extra}</span> : null}
+            </motion.button>
+            <Popsheet
+              open={panel === "filters"}
+              onClose={() => setPanel(null)}
+              title="Filters"
+              className="w-[min(520px,calc(100vw-80px))]!"
+              footer={
+                <>
+                  <Button type="button" variant="ghost" className="h-11 px-4 text-[15px]" disabled={!extra} onClick={() => set({ status: [], types: [], said: [], roles: [] })}>Clear</Button>
+                  <Button type="button" className="h-11 flex-1 text-[15px]" onClick={() => setPanel(null)}>
+                    {shown.length ? `Show ${shown.length} ${shown.length === 1 ? "win" : "wins"}` : "No wins match"}
+                  </Button>
+                </>
+              }
+            >
+              <div className="flex flex-col gap-5">
                 <FilterRow label="Show">
                   {(Object.keys(statusLabel) as Status[]).map((s) => (
-                    <Chip key={s} selected={f.status.includes(s)} className={f.status.includes(s) ? undefined : "bg-page!"} onClick={() => set({ status: toggle(f.status, s) })}>{statusLabel[s]}</Chip>
+                    <Chip key={s} selected={f.status.includes(s)} onClick={() => set({ status: toggle(f.status, s) })}>{statusLabel[s]}</Chip>
                   ))}
                 </FilterRow>
                 <FilterRow label="Proof type">
                   {(Object.keys(proofTypeLabel) as ProofType[]).map((t) => (
-                    <Chip key={t} selected={f.types.includes(t)} className={f.types.includes(t) ? undefined : "bg-page!"} onClick={() => set({ types: toggle(f.types, t) })}>{proofTypeLabel[t]}</Chip>
+                    <Chip key={t} selected={f.types.includes(t)} onClick={() => set({ types: toggle(f.types, t) })}>{proofTypeLabel[t]}</Chip>
                   ))}
                 </FilterRow>
                 {roles.profiles.length > 1 && (
                   <FilterRow label="Role">
                     {roles.profiles.map((p) => {
                       const on = (f.roles ?? []).includes(p.id);
-                      return <Chip key={p.id} selected={on} className={on ? undefined : "bg-page!"} onClick={() => set({ roles: toggle(f.roles ?? [], p.id) })}>{p.name}</Chip>;
+                      return <Chip key={p.id} selected={on} onClick={() => set({ roles: toggle(f.roles ?? [], p.id) })}>{p.name}</Chip>;
                     })}
                   </FilterRow>
                 )}
                 {speakers.length > 0 && (
                   <FilterRow label="Who said it">
                     {speakers.map((r) => (
-                      <Chip key={r} selected={f.said.includes(r)} className={f.said.includes(r) ? undefined : "bg-page!"} onClick={() => set({ said: toggle(f.said, r) })}>{r}</Chip>
+                      <Chip key={r} selected={f.said.includes(r)} onClick={() => set({ said: toggle(f.said, r) })}>{r}</Chip>
                     ))}
                   </FilterRow>
                 )}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </Popsheet>
+          </div>
+        </div>
+
+        <div className="-mt-2 flex items-center gap-2">
+          <PeriodSelect value={f.period} onChange={(period) => set({ period })} />
+          <DateJump label="Go to date" max={dayKey(new Date(now))} onPick={goToDate} />
+          <span className="flex-1" />
+          <LayoutSwitch value={layout} onChange={setLayout} />
+        </div>
 
         {(saved.length > 0 || filtered) && (
           <div className="flex flex-wrap items-center gap-2">
@@ -193,12 +245,17 @@ export function HistoryView() {
                 <button type="button" aria-label={`Remove saved view ${s.name}`} onClick={() => savedFilters.remove(s.id)} className="mr-1 rounded-full p-1 hover:bg-accent/50"><X className="size-3.5" aria-hidden /></button>
               </span>
             ))}
+            {active.map((x) => (
+              <button key={x.key} type="button" onClick={x.off} aria-label={`Remove filter: ${x.label}`} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-accent pl-3 pr-2 text-[13px] font-semibold text-accent-ink transition-colors hover:bg-accent/70">
+                {x.label} <X className="size-3.5" strokeWidth={2.25} aria-hidden />
+              </button>
+            ))}
             {filtered && !naming && (
               <>
                 <button type="button" onClick={() => setNaming(true)} className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-accent px-3 py-1.5 text-[13px] font-semibold text-accent-strong hover:bg-accent-soft">
                   <Bookmark className="size-3.5" aria-hidden /> Save this view
                 </button>
-                <button type="button" onClick={() => setF(EMPTY_FILTER)} className="px-2 text-[13px] font-medium text-ink-600 underline-offset-4 hover:underline">Clear filters</button>
+                <button type="button" onClick={() => setF(EMPTY_FILTER)} className="min-h-9 px-2 text-[13px] font-semibold text-ink-600 underline-offset-4 hover:underline">Clear all</button>
               </>
             )}
             <AnimatePresence>
@@ -216,17 +273,18 @@ export function HistoryView() {
         {entries.length === 0 ? (
           <div className="rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
             <p className="font-semibold text-accent-ink">Nothing here yet.</p>
-            <p className="mt-1 text-sm text-ink-600">Every win you log shows up here, grouped by week.</p>
+            <p className="mt-1 text-sm text-ink-600">Every win you add shows up here, grouped by week.</p>
           </div>
         ) : shown.length === 0 ? (
           <div className="rounded-[var(--radius-action)] bg-surface p-6 text-center">
-            <p className="font-semibold text-ink">No wins match these filters.</p>
-            <button type="button" onClick={() => setF(EMPTY_FILTER)} className="mt-2 text-sm font-semibold text-accent-strong hover:underline">Clear filters</button>
+            <p className="font-semibold text-ink">{f.q ? `No wins match "${f.q.trim()}".` : "No wins match these filters."}</p>
+            <p className="mt-1 text-sm text-ink-600">Try fewer words, a longer date range or fewer filters.</p>
+            <button type="button" onClick={() => setF(EMPTY_FILTER)} className="mt-2 text-sm font-semibold text-accent-strong hover:underline">Clear all</button>
           </div>
         ) : layout === "board" && features.boardView ? (
           <BoardView entries={shown} onOpen={openFromBoard} />
         ) : layout === "calendar" ? (
-          <CalendarView entries={shown} now={now} onFixResult={(x) => setHelper([x])} />
+          <CalendarView key={jump ?? "calendar"} initialDay={jump} filtered={filtered} entries={shown} now={now} onFixResult={(x) => setHelper([x])} />
         ) : (
           <div className="flex flex-col gap-6">
             {groups.map((g) => (
@@ -236,28 +294,15 @@ export function HistoryView() {
                   {weekTitle(g.start)}
                   <span className="text-[13px] font-medium text-ink-600 tabular">· {g.items.length} {g.items.length === 1 ? "win" : "wins"}</span>
                 </h2>
-                <ul className="flex flex-col">
+                <ul className="flex flex-col gap-2">
                   <AnimatePresence>
-                    {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={(x) => setHelper([x])} />)}
+                    {g.items.map((e, i) => <EntryRow key={e.id} index={i} entry={e} showDay onFixResult={(x) => setHelper([x])} />)}
                   </AnimatePresence>
                 </ul>
               </motion.section>
             ))}
           </div>
         )}
-
-        <div className="flex flex-wrap items-center gap-2 rounded-[20px] bg-accent-soft p-3">
-          <span className="flex w-full items-center gap-2 pl-1 text-[14px] font-semibold text-accent-ink tablet:w-auto">
-            <Download className="size-4" strokeWidth={1.75} aria-hidden /> Export {filtered ? "this view" : "everything"}
-          </span>
-          <span className="hidden flex-1 tablet:block" />
-          <ExportButton icon={<FileText className="size-4" strokeWidth={1.75} aria-hidden />} label="Markdown" disabled={!shown.length} onClick={() => exportAs("md")} />
-          <ExportButton icon={<FileSpreadsheet className="size-4" strokeWidth={1.75} aria-hidden />} label="CSV" disabled={!shown.length} onClick={() => exportAs("csv")} />
-          <ExportButton icon={<FileDown className="size-4" strokeWidth={1.75} aria-hidden />} label="PDF" disabled={!shown.length} onClick={() => exportAs("pdf")} />
-          <Link href="/review-pack" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent-strong px-4 text-[14px] font-semibold text-white transition-shadow hover:shadow-[0_8px_20px_rgba(75,42,156,0.28)]">
-            <Award className="size-4" strokeWidth={1.75} aria-hidden /> Review pack
-          </Link>
-        </div>
       </div>
 
       <PrintView entries={shown} filter={f} />
@@ -275,7 +320,7 @@ const layouts: { id: Layout; label: string; Icon: typeof List }[] = [
 /** List or calendar (board by proof type behind a switch). A segmented control with a sliding pill. */
 function LayoutSwitch({ value, onChange }: { value: Layout; onChange: (l: Layout) => void }) {
   return (
-    <div role="radiogroup" aria-label="Layout" className="flex flex-none self-start rounded-full bg-chip p-1 tablet:self-auto">
+    <div role="radiogroup" aria-label="Layout" className="flex flex-none rounded-full bg-chip p-1">
       {layouts.map(({ id, label, Icon }) => {
         const on = value === id;
         return (
@@ -284,12 +329,14 @@ function LayoutSwitch({ value, onChange }: { value: Layout; onChange: (l: Layout
             type="button"
             role="radio"
             aria-checked={on}
+            aria-label={label}
+            title={label}
             onClick={() => onChange(id)}
-            className={clsx("relative inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors", on ? "text-accent-ink" : "text-ink-600 hover:text-ink")}
+            className={clsx("relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors", on ? "text-accent-ink" : "text-ink-600 hover:text-ink")}
           >
             {on && <motion.span layoutId="layout-pill" transition={spring} className="absolute inset-0 rounded-full bg-accent" aria-hidden />}
             <Icon className="relative size-4" strokeWidth={1.75} aria-hidden />
-            <span className="relative">{label}</span>
+            <span className="relative hidden tablet:inline">{label}</span>
           </button>
         );
       })}
@@ -299,18 +346,36 @@ function LayoutSwitch({ value, onChange }: { value: Layout; onChange: (l: Layout
 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-1.5 tablet:flex-row tablet:items-center tablet:gap-3">
-      <span className="text-[13px] font-semibold uppercase tracking-[0.04em] text-ink-600 tablet:w-24 tablet:shrink-0">{label}</span>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:overflow-visible tablet:px-0 tablet:pb-0 [&>*]:shrink-0">{children}</div>
+    <div role="group" aria-label={label} className="flex flex-col gap-2">
+      <span className="text-[13px] font-semibold text-ink-600">{label}</span>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
 
-function ExportButton({ icon, label, onClick, disabled }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
+/** Date range as one compact pill, using the device's own list. */
+function PeriodSelect({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
   return (
-    <motion.button type="button" whileTap={{ scale: 0.95 }} transition={spring} onClick={onClick} disabled={disabled} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-page px-4 text-[14px] font-semibold text-accent-strong shadow-sm hover:bg-white disabled:opacity-50">
-      {icon} {label}
-    </motion.button>
+    <span className={clsx("relative inline-flex flex-none items-center rounded-full text-[14px] font-semibold transition-colors", value === "all" ? "bg-chip text-ink hover:bg-pressed" : "bg-accent text-accent-ink")}>
+      <select aria-label="Date range" value={value} onChange={(e) => onChange(e.target.value as Period)} className="h-11 cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 [field-sizing:content]">
+        {(Object.keys(periodLabel) as Period[]).map((p) => (
+          <option key={p} value={p}>{periodLabel[p]}</option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 size-4" strokeWidth={2} aria-hidden />
+    </span>
+  );
+}
+
+function ExportRow({ icon: Icon, label, hint, onClick, disabled }: { icon: typeof List; label: string; hint: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="group -mx-2 flex min-h-14 items-center gap-3 rounded-2xl px-2 text-left transition-colors hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50">
+      <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent-soft text-accent-strong transition-colors group-hover:bg-page"><Icon className="size-5" strokeWidth={1.75} aria-hidden /></span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-[15px] font-semibold text-ink">{label}</span>
+        <span className="text-[13px] text-ink-600">{hint}</span>
+      </span>
+    </button>
   );
 }
 
@@ -328,9 +393,9 @@ function PrintView({ entries, filter }: { entries: Entry[]; filter: Filter }) {
               <li key={e.id} className="break-inside-avoid text-sm">
                 <p className="font-semibold">{becauseSentence(e)}</p>
                 <p className="text-[13px] text-black/70">
-                  {new Date(e.loggedAt).toLocaleDateString("en", { weekday: "short", day: "numeric", month: "short" })}
+                  {workStamp(e)}
                   {e.proofType ? ` · ${proofTypeLabel[e.proofType]}` : ""}
-                  {!e.confidential && e.proofs?.filter((p) => p.kind === "quote" && p.text).map((p) => ` · "${p.text}"${p.speakerRole ? ` (${p.speakerRole})` : ""}`).join("")}
+                  {proofLine(e) && ` · ${proofLine(e)}`}
                 </p>
               </li>
             ))}

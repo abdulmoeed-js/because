@@ -19,6 +19,7 @@ import { AccountPill } from "@/components/auth/account-pill";
 import { sections } from "@/components/shell/nav";
 import { useInbox } from "@/lib/inbox";
 import { useClock } from "@/lib/use-clock";
+import { useKeyboardOpen } from "@/lib/use-media";
 
 /** Opens the quick-capture box from anywhere: on Today it focuses, elsewhere it goes to Today first. */
 export const NEW_ENTRY_EVENT = "because:new-entry";
@@ -75,7 +76,7 @@ export function Wordmark({ className }: { className?: string }) {
 /**
  * One column on every screen size (up to 1040 px of content on laptops, used edge to edge), with:
  * - a top bar holding the purple wordmark and your account;
- * - a floating dock with the three places (Today, Record, You) and a New entry button.
+ * - a floating dock (it steps aside while the on-screen keyboard is open) with the three places (Today, Record, You) and a Add win button.
  *   On pointer devices the icons magnify as the cursor passes (off with reduced motion).
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -105,17 +106,21 @@ function Dock() {
   const reduce = useReducedMotion();
   const newEntry = useNewEntry();
   const { total } = useInbox(useClock());
+  const keyboard = useKeyboardOpen();
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex print:hidden justify-center px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex print:hidden justify-center px-4 pb-[max(12px,env(safe-area-inset-bottom))]">
+      {/* Content fades out before it reaches the dock, so rows never show half-covered behind it. */}
+      {!keyboard && <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-page from-45% to-transparent" />}
       <motion.nav
         aria-label="Main"
         initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ ...spring, delay: 0.1 }}
+        animate={keyboard ? { y: 140, opacity: 0 } : { y: 0, opacity: 1 }}
+        transition={spring}
+        inert={keyboard}
         onMouseMove={(e) => features.dockMagnify && !reduce && mouseX.set(e.clientX)}
         onMouseLeave={() => mouseX.set(Infinity)}
-        className="pointer-events-auto flex w-full max-w-[360px] items-end justify-between gap-1 rounded-[28px] border border-white/60 bg-white/75 px-2 py-2 shadow-[var(--shadow-float)] backdrop-blur-2xl tablet:w-auto tablet:justify-center tablet:gap-3 tablet:px-4 desktop:gap-5 desktop:rounded-[32px] desktop:px-6 desktop:pt-3"
+        className="pointer-events-auto flex w-full max-w-[360px] items-end justify-between gap-1 rounded-[28px] border border-white/60 bg-white/90 px-2 py-2 shadow-[var(--shadow-float)] backdrop-blur-2xl tablet:w-auto tablet:justify-center tablet:gap-3 tablet:px-4 desktop:gap-5 desktop:rounded-[32px] desktop:px-6 desktop:pt-3"
       >
         {sections.map((item) => (
           <DockItem key={item.href} href={item.href} label={item.label} icon={item.icon} shortcut={item.key} badge={item.href === "/history" ? total : 0} mouseX={mouseX} active={item.match(path)} />
@@ -141,7 +146,7 @@ function NewButton({ mouseX, onClick }: { mouseX: MotionValue<number>; onClick: 
   const ref = useRef<HTMLButtonElement>(null);
   const { size, iconSize } = useMagnify(mouseX, ref);
   return (
-    <button ref={ref} type="button" onClick={onClick} title={features.keyboardShortcuts ? "New entry (N)" : "New entry"} className="group relative flex flex-1 flex-col items-center gap-1 rounded-2xl outline-none tablet:flex-none desktop:min-w-[72px] desktop:gap-1.5">
+    <button ref={ref} type="button" onClick={onClick} title={features.keyboardShortcuts ? "Add a win (N)" : "Add a win"} className="group relative flex flex-1 flex-col items-center gap-1 rounded-2xl outline-none tablet:flex-none desktop:min-w-[72px] desktop:gap-1.5">
       <motion.span
         style={{ width: size, height: size }}
         whileHover={{ rotate: 90 }}
@@ -153,7 +158,7 @@ function NewButton({ mouseX, onClick }: { mouseX: MotionValue<number>; onClick: 
           <Plus className="size-full" strokeWidth={2.25} aria-hidden />
         </motion.span>
       </motion.span>
-      <span className="text-[12px] font-semibold leading-none text-accent-strong desktop:text-[13px]">New</span>
+      <span className="text-[12px] font-semibold leading-none text-accent-strong desktop:text-[13px]">Add win</span>
       <span className="h-1" />
     </button>
   );

@@ -166,7 +166,7 @@ export function ProofEditor({
               if (e.target.checked && value.proofs.some((p) => sensitiveKinds.includes(p.kind))) toast("Confidential on. Links, quotes and screenshots won't be saved.");
             }}
           />
-          <span className="h-6 w-10 rounded-full bg-ring transition-colors peer-checked:bg-accent-strong peer-focus-visible:ring-2 peer-focus-visible:ring-accent-strong peer-focus-visible:ring-offset-2" />
+          <span className="h-6 w-10 rounded-full bg-track transition-colors peer-checked:bg-accent-strong peer-focus-visible:ring-2 peer-focus-visible:ring-accent-strong peer-focus-visible:ring-offset-2" />
           <span className="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
         </span>
         <span className="flex flex-col">
@@ -197,7 +197,7 @@ function ChipGroup({ label, options, value, onToggle }: { label: string; options
 
 function ProofItem({ proof, idPrefix, onChange, onRemove }: { proof: Proof; idPrefix: string; onChange: (p: Partial<Proof>) => void; onRemove: () => void }) {
   const Icon = kindIcon[proof.kind];
-  const id = `${idPrefix}-${proof.kind}`;
+  const id = `${idPrefix}-${proof.kind}-${proof.id}`;
   return (
     <div className="relative flex flex-col gap-2 rounded-[var(--radius-action)] bg-accent-soft/70 p-3 pr-11">
       <button type="button" onClick={onRemove} aria-label={`Remove ${kindLabel[proof.kind].toLowerCase()}`} className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full text-accent-strong hover:bg-accent-soft">

@@ -1,5 +1,5 @@
-import { RecapFlow } from "@/components/recap/recap-flow";
+import { RecapView } from "@/components/recap/recap-view";
 
 export default function Page() {
-  return <RecapFlow />;
+  return <RecapView />;
 }

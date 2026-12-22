@@ -19,3 +19,6 @@ export function dayTitle(key: string, now: Date) {
   if (key === dayKey(addDays(now, -1))) return `Yesterday · ${short}`;
   return date.toLocaleDateString("en", { weekday: "short", day: "numeric", month: "short" });
 }
+
+/** "Tuesday, December 22". */
+export const longDay = (d: Date) => d.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" });

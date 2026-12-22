@@ -15,6 +15,8 @@ import { Burst, ResultHelper } from "@/components/result-helper/result-helper";
 import { PageHeader } from "@/components/shell/page-header";
 import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
+import { ReviewLink } from "@/components/recap/month-recap";
+import { QuickProof } from "@/components/proof/quick-proof";
 import { UpdateComposer } from "@/components/update/update-composer";
 import { defaultPicks, draftText, useUpdatePrefs } from "@/lib/weekly-update";
 import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
@@ -24,12 +26,14 @@ import { becauseSentence } from "@/lib/polish";
 import { useRole } from "@/lib/role-packs";
 import { useClock } from "@/lib/use-clock";
 import { cheer } from "@/lib/cheer";
+import { backedUp } from "@/lib/insights";
 import { fadeUp, pop, spring } from "@/lib/motion";
+import { inWeek, workDate, workStamp, workTime } from "@/lib/work-time";
 import type { Entry } from "@/lib/types";
 
 const STEPS = ["Your week", "Add what changed", "Your top win"];
 
-export function RecapFlow() {
+export function RecapFlow({ picker }: { picker: React.ReactNode }) {
   const now = useClock();
   const entries = useEntries();
   const counters = useCounters();
@@ -46,7 +50,7 @@ export function RecapFlow() {
 
   const today = new Date(now);
   const since = startOfWeek(today).toISOString();
-  const week = entries.filter((e) => e.loggedAt >= since);
+  const week = inWeek(entries, startOfWeek(today));
   const missing = week.filter((e) => !e.result);
   const withProof = week.filter((e) => e.proofs?.length || e.context).length;
   const ticks = counters.map((c) => ({ label: c.label, n: countSince(c, since) })).filter((c) => c.n > 0);
@@ -95,6 +99,7 @@ export function RecapFlow() {
           </span>
         }
       />
+      {picker}
 
       <div className="flex flex-col gap-4">
         <div className="relative flex min-w-0 flex-col gap-4">
@@ -126,6 +131,7 @@ export function RecapFlow() {
                     </Button>
                   </div>
                 </Card>
+                {week.length > 0 && <div className="mt-4"><ReviewLink /></div>}
               </motion.div>
             ) : (
               <motion.div key="flow" variants={fadeUp} initial="hidden" animate="show" exit="exit" transition={spring} className="flex flex-col gap-4">
@@ -211,7 +217,12 @@ function WeekSummary({ week, withProof, ticks }: { week: Entry[]; withProof: num
         {week.map((e) => (
           <li key={e.id} className="flex gap-2.5 text-[15px] leading-snug text-ink">
             <span className={clsx("mt-1.5 size-2 shrink-0 rounded-full", e.result ? "bg-accent-strong" : "bg-warning-ink/60")} aria-hidden />
-            {becauseSentence(e)}
+            <span className="min-w-0">
+              {becauseSentence(e)}
+              <time dateTime={workDate(e).toISOString()} title={workStamp(e)} className="mt-0.5 block text-[13px] text-ink-600 tabular">
+                {workDate(e).toLocaleDateString("en", { weekday: "short" })}, {workTime(e)}
+              </time>
+            </span>
           </li>
         ))}
       </ul>
@@ -284,6 +295,8 @@ function GapsStep({ missing, total, onFix }: { missing: Entry[]; total: number; 
 }
 
 function TopStep({ week, top, onPick }: { week: Entry[]; top?: string; onPick: (id: string) => void }) {
+  // Offer a link or quote only for the picked win, and only while it has no proof.
+  const bare = week.find((e) => e.id === top && !e.confidential && !backedUp(e));
   return (
     <>
       <div>
@@ -309,6 +322,12 @@ function TopStep({ week, top, onPick }: { week: Entry[]; top?: string; onPick: (
           );
         })}
       </div>
+      {bare && (
+        <div className="flex flex-col gap-2">
+          <p className="text-[14px] text-ink-600">Did someone thank you for it, or is there a link that shows it?</p>
+          <QuickProof key={bare.id} entry={bare} via="recap" />
+        </div>
+      )}
     </>
   );
 }

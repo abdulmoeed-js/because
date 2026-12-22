@@ -32,6 +32,11 @@ export function isUrl(s: string) {
     return false;
   }
 }
+/** Adds https:// to a pasted address that has none, like "docs.google.com/abc". */
+export const withScheme = (s: string) => {
+  const t = s.trim();
+  return !/^https?:\/\//i.test(t) && /^[^\s/]+\.[^\s/]+/.test(t) ? `https://${t}` : t;
+};
 export const hostOf = (s: string) => {
   try {
     return new URL(s).hostname.replace(/^www\./, "");

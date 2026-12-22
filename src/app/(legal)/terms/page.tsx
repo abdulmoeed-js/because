@@ -55,7 +55,7 @@ export default function Page() {
       </Section>
 
       <Section n={4} id="content" title="Your content" short="It's yours. You give us only the permission we need to run the app for you.">
-        <p>Everything you write or add in Because (your &quot;content&quot;) stays yours. You give us a limited permission to store, copy, back up and display your content, and to send your two lines to our AI provider when you tap &quot;Fix my English&quot;, only so we can provide Because to you. This permission ends when you delete the content or your account, apart from routine backups that expire as the privacy policy describes.</p>
+        <p>Everything you write or add in Because (your &quot;content&quot;) stays yours. You give us a limited permission to store, copy, back up and display your content, and to send the text you ask us to rewrite to our AI provider when you tap &quot;Fix my English&quot; or &quot;Make it clearer&quot;, only so we can provide Because to you. This permission ends when you delete the content or your account, apart from routine backups that expire as the privacy policy describes.</p>
         <p>We don&apos;t read your record, sell it, or use it to train AI. You are responsible for your content and for making sure you have the right to keep it.</p>
       </Section>
 
@@ -81,7 +81,7 @@ export default function Page() {
       </Section>
 
       <Section n={7} id="ai" title="AI writing help" short="The AI suggests wording. You decide what to keep.">
-        <p>&quot;Fix my English&quot; uses AI (Claude, by Anthropic) to suggest clearer wording for your entries. AI can make mistakes, change your meaning, or get facts wrong, so check every suggestion before you use it. A suggestion is only saved if you tap &quot;Use this&quot;, and once saved it is your content. The AI never scores or judges you. See <a href="/privacy#ai">the privacy policy</a> for what is sent and how long it is kept.</p>
+        <p>&quot;Fix my English&quot; and &quot;Make it clearer&quot; use AI (Claude, by Anthropic) to suggest clearer wording for your entries and review answers. AI can make mistakes, change your meaning, or get facts wrong, so check every suggestion before you use it. A suggestion is only saved if you tap &quot;Use this&quot;, and once saved it is your content. The AI never scores or judges you. See <a href="/privacy#ai">the privacy policy</a> for what is sent and how long it is kept.</p>
       </Section>
 
       <Section n={8} id="plans" title="Free and Pro plans" short="Free today. Pro is planned, and you'll see the price before paying anything.">

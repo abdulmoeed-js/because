@@ -6,11 +6,13 @@ import { recordDeleted } from "./tombstones";
 import { startOfWeek } from "./entry-store";
 import { startOfQuarter } from "./counter-store";
 import { becauseSentence } from "./polish";
+import { dayKey } from "./days";
+import { workDate, workDay, workSlot, workStamp } from "./work-time";
 
 import { proofTypeLabel, type Entry, type ProofType } from "./types";
 
 /** History filters. All on this device; the same shape becomes a saved view in the database at sign-up. */
-export type Period = "week" | "month" | "quarter" | "last_quarter" | "year" | "all";
+export type Period = "week" | "month" | "last_month" | "quarter" | "last_quarter" | "year" | "all";
 export type Status = "has_proof" | "needs_result" | "confidential";
 export type Filter = { q: string; period: Period; status: Status[]; types: ProofType[]; said: string[]; roles?: string[] };
 export type Layout = "list" | "board" | "calendar";
@@ -20,6 +22,7 @@ export const EMPTY_FILTER: Filter = { q: "", period: "all", status: [], types: [
 export const periodLabel: Record<Period, string> = {
   week: "This week",
   month: "This month",
+  last_month: "Last month",
   quarter: "This quarter",
   last_quarter: "Last quarter",
   year: "This year",
@@ -27,23 +30,29 @@ export const periodLabel: Record<Period, string> = {
 };
 export const statusLabel: Record<Status, string> = { has_proof: "Has proof", needs_result: "Needs a result", confidential: "Confidential" };
 
+/** First day in the period and the first day after it, as local day keys. */
 function range(p: Period, now: Date): [string, string] {
-  const end = "9999";
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const q = startOfQuarter(now).getMonth();
+  const span = (from: Date, to: Date): [string, string] => [dayKey(from), dayKey(to)];
   switch (p) {
-    case "week":
-      return [startOfWeek(now).toISOString(), end];
-    case "month":
-      return [new Date(now.getFullYear(), now.getMonth(), 1).toISOString(), end];
-    case "quarter":
-      return [startOfQuarter(now).toISOString(), end];
-    case "last_quarter": {
-      const s = startOfQuarter(now);
-      return [new Date(s.getFullYear(), s.getMonth() - 3, 1).toISOString(), s.toISOString()];
+    case "week": {
+      const s = startOfWeek(now);
+      return span(s, new Date(s.getFullYear(), s.getMonth(), s.getDate() + 7));
     }
+    case "month":
+      return span(new Date(y, m, 1), new Date(y, m + 1, 1));
+    case "last_month":
+      return span(new Date(y, m - 1, 1), new Date(y, m, 1));
+    case "quarter":
+      return span(new Date(y, q, 1), new Date(y, q + 3, 1));
+    case "last_quarter":
+      return span(new Date(y, q - 3, 1), new Date(y, q, 1));
     case "year":
-      return [new Date(now.getFullYear(), 0, 1).toISOString(), end];
+      return span(new Date(y, 0, 1), new Date(y + 1, 0, 1));
     default:
-      return ["", end];
+      return ["", "9999"];
   }
 }
 
@@ -54,7 +63,8 @@ export function applyFilter(entries: Entry[], f: Filter, now = new Date()) {
   const [from, to] = range(f.period, now);
   const q = f.q.trim().toLowerCase();
   return entries.filter((e) => {
-    if (e.loggedAt < from || e.loggedAt >= to) return false;
+    const d = workDay(e);
+    if (d < from || d >= to) return false;
     if (f.status.includes("has_proof") && !hasProof(e)) return false;
     if (f.status.includes("needs_result") && e.result) return false;
     if (f.status.includes("confidential") && !e.confidential) return false;
@@ -88,7 +98,7 @@ export function describeFilter(f: Filter) {
 export function groupByWeek(entries: Entry[]) {
   const groups: { key: string; start: Date; items: Entry[] }[] = [];
   for (const e of entries) {
-    const start = startOfWeek(new Date(e.loggedAt));
+    const start = startOfWeek(workDate(e));
     const key = start.toISOString();
     const g = groups.at(-1);
     if (g && g.key === key) g.items.push(e);
@@ -121,7 +131,7 @@ export const savedFilters = {
 
 // Export
 /** One plain-language proof line. Confidential entries export the one line only. */
-function proofLine(e: Entry) {
+export function proofLine(e: Entry) {
   if (e.confidential) return "";
   const bits: string[] = [];
   for (const p of e.proofs ?? []) {
@@ -135,14 +145,12 @@ function proofLine(e: Entry) {
   return bits.join(" · ");
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-
 export function toMarkdown(entries: Entry[], f: Filter) {
   const out = [`# My record`, ``, `_${describeFilter(f)} · ${entries.length} ${entries.length === 1 ? "win" : "wins"}_`, ``];
   for (const g of groupByWeek(entries)) {
     out.push(`## ${weekTitle(g.start)}`, ``);
     for (const e of g.items) {
-      const meta = [day(e.loggedAt), e.proofType ? proofTypeLabel[e.proofType] : "", proofLine(e)].filter(Boolean).join(" · ");
+      const meta = [workStamp(e), e.proofType ? proofTypeLabel[e.proofType] : "", proofLine(e)].filter(Boolean).join(" · ");
       out.push(`- **${becauseSentence(e)}**`, `  ${meta}`);
     }
     out.push(``);
@@ -157,8 +165,8 @@ const cell = (v: string) => {
 };
 
 export function toCsv(entries: Entry[]) {
-  const head = ["logged_at", "did", "result", "because_sentence", "proof_type", "proof", "confidential"];
-  const rows = entries.map((e) => [e.loggedAt, e.did, e.result, becauseSentence(e), e.proofType ? proofTypeLabel[e.proofType] : "", proofLine(e), e.confidential ? "yes" : "no"].map(cell).join(","));
+  const head = ["did_on", "did_at", "logged_at", "did", "result", "because_sentence", "proof_type", "proof", "confidential"];
+  const rows = entries.map((e) => [workDay(e), workSlot(e).start, e.loggedAt, e.did, e.result, becauseSentence(e), e.proofType ? proofTypeLabel[e.proofType] : "", proofLine(e), e.confidential ? "yes" : "no"].map(cell).join(","));
   return "\uFEFF" + [head.join(","), ...rows].join("\r\n");
 }
 
