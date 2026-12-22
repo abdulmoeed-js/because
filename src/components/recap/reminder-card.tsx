@@ -46,7 +46,7 @@ export function ReminderCard() {
                 aria-pressed={on}
                 whileTap={{ scale: 0.92 }}
                 transition={spring}
-                onClick={() => save({ day: d.day }, `Recap moved to ${d.label}.`)}
+                onClick={() => save({ day: d.day }, `Review moved to ${d.label}.`)}
                 className={clsx("h-10 rounded-full text-[13px] font-semibold transition-colors", on ? "bg-accent text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft")}
               >
                 {d.label}

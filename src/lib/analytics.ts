@@ -7,7 +7,7 @@ import { track as vercelTrack } from "@vercel/analytics";
  * only event names and small flags/counts from this list. Matches PROJECT.md "Product analytics".
  */
 type Events = {
-  entry_saved: { has_result: boolean; has_proof: boolean; source: "log" | "hours" | "quick_wins" | "split"; count?: number };
+  entry_saved: { has_result: boolean; has_proof: boolean; source: "log" | "hours" | "split"; count?: number };
   activated: { first_session: boolean; minutes: number };
   inbox_action: { reason: "result" | "stronger" | "proof"; action: "fix" | "done" };
   view_changed: { view: "list" | "board" | "calendar" };
@@ -20,7 +20,7 @@ type Events = {
   reminder_changed: { day: number; email: boolean; push: boolean };
   export: { format: "md" | "csv" | "pdf" | "json"; count: number; filtered: boolean };
   update_copied: { format: "email" | "slack"; wins: number; via: "copy" | "mailto" | "recap" };
-  review_exported: { format: "copy" | "md"; period: "week" | "month" | "last_month" };
+  review_exported: { format: "copy" | "md"; period: "week" | "month" | "last_month" | "earlier" };
   review_ai_used: Record<string, never>;
   best_wins_copied: { count: number; range: "quarter" | "year" | "all" };
   proof_added: { kind: "link" | "quote"; via: "card" | "recap" | "paste" };

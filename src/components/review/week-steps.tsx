@@ -6,24 +6,22 @@ import { Confetti } from "@/components/motion/confetti";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ClipboardCopy, Flame, Send, Star, Wand2 } from "lucide-react";
+import { Check, ClipboardCopy, Send, Star, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Burst, ResultHelper } from "@/components/result-helper/result-helper";
-import { PageHeader } from "@/components/shell/page-header";
 import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
-import { ReviewLink } from "@/components/recap/month-recap";
 import { QuickProof } from "@/components/proof/quick-proof";
 import { UpdateComposer } from "@/components/update/update-composer";
 import { defaultPicks, draftText, useUpdatePrefs } from "@/lib/weekly-update";
-import { entryStore, startOfWeek, useEntries } from "@/lib/entry-store";
+import { startOfWeek, useEntries } from "@/lib/entry-store";
 import { countSince, useCounters } from "@/lib/counter-store";
 import { DAYS, canSkip, recapStore, streak, useRecaps, useReminder, weekKey, weekRange } from "@/lib/recap-store";
 import { becauseSentence } from "@/lib/polish";
-import { useRole } from "@/lib/role-packs";
+import { openWinForm } from "@/lib/win-form";
 import { useClock } from "@/lib/use-clock";
 import { cheer } from "@/lib/cheer";
 import { backedUp } from "@/lib/insights";
@@ -31,14 +29,14 @@ import { fadeUp, pop, spring } from "@/lib/motion";
 import { inWeek, workDate, workStamp, workTime } from "@/lib/work-time";
 import type { Entry } from "@/lib/types";
 
+/** The week in three quick steps: look at it, add what changed, pick a top win. Then the manager update is ready. */
 const STEPS = ["Your week", "Add what changed", "Your top win"];
 
-export function RecapFlow({ picker }: { picker: React.ReactNode }) {
+export function WeekSteps() {
   const now = useClock();
   const entries = useEntries();
   const counters = useCounters();
   const recaps = useRecaps();
-  const role = useRole();
   const [step, setStep] = useState(0);
   const [helper, setHelper] = useState<Entry[] | null>(null);
   const [top, setTop] = useState<string | undefined>();
@@ -55,7 +53,6 @@ export function RecapFlow({ picker }: { picker: React.ReactNode }) {
   const withProof = week.filter((e) => e.proofs?.length || e.context).length;
   const ticks = counters.map((c) => ({ label: c.label, n: countSince(c, since) })).filter((c) => c.n > 0);
   const rec = recaps[weekKey(today)];
-  const run = streak(recaps, today);
 
   function finish() {
     recapStore.done(top);
@@ -83,24 +80,7 @@ export function RecapFlow({ picker }: { picker: React.ReactNode }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Friday recap"
-        tabs="record"
-        summary={
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>{weekRange(today)}</span>
-            <span aria-hidden>·</span>
-            {run ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><span><AnimatedNumber value={run} />-week streak</span></span>
-            ) : (
-              <span>Finish this recap to start a streak.</span>
-            )}
-          </span>
-        }
-      />
-      {picker}
-
+    <>
       <div className="flex flex-col gap-4">
         <div className="relative flex min-w-0 flex-col gap-4">
           <AnimatePresence mode="wait" initial={false}>
@@ -109,7 +89,7 @@ export function RecapFlow({ picker }: { picker: React.ReactNode }) {
                 <Card className="relative flex flex-col gap-4 overflow-hidden bg-accent! text-accent-ink">
                   <motion.div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-accent-soft/50" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
                   <span aria-hidden className="pointer-events-none absolute left-1/2 top-10 size-0"><Confetti seed={week.length + 3} /></span>
-                  <p className="relative flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.04em]"><Check className="size-4" strokeWidth={2.5} aria-hidden /> Recap done</p>
+                  <p className="relative flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.04em]"><Check className="size-4" strokeWidth={2.5} aria-hidden /> Week reviewed</p>
                   <p className="relative text-[22px] font-bold leading-tight">
                     <AnimatedNumber value={week.length} /> {week.length === 1 ? "win" : "wins"} on your record this week.
                   </p>
@@ -127,15 +107,14 @@ export function RecapFlow({ picker }: { picker: React.ReactNode }) {
                       <Send className="size-4" strokeWidth={1.75} aria-hidden /> Edit and send
                     </Button>
                     <Button type="button" variant="ghost" className="text-accent-ink hover:bg-accent-soft/60" onClick={() => { recapStore.reopen(); setStep(0); }}>
-                      Redo recap
+                      Redo
                     </Button>
                   </div>
                 </Card>
-                {week.length > 0 && <div className="mt-4"><ReviewLink /></div>}
               </motion.div>
             ) : (
               <motion.div key="flow" variants={fadeUp} initial="hidden" animate="show" exit="exit" transition={spring} className="flex flex-col gap-4">
-                <ol className="flex gap-2" aria-label="Recap steps">
+                <ol className="flex gap-2" aria-label="Review steps">
                   {STEPS.map((s, i) => (
                     <li key={s} className="flex-1">
                       <button type="button" onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined} className="flex w-full flex-col gap-1.5 text-left">
@@ -151,7 +130,7 @@ export function RecapFlow({ picker }: { picker: React.ReactNode }) {
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={spring}>
                     <Card className="flex flex-col gap-4 bg-page! shadow-[0_1px_2px_rgba(14,15,12,0.04),0_12px_32px_rgba(75,42,156,0.10)]">
-                      {step === 0 && (week.length ? <WeekSummary week={week} withProof={withProof} ticks={ticks} /> : <QuickWins starters={role.did} />)}
+                      {step === 0 && (week.length ? <WeekSummary week={week} withProof={withProof} ticks={ticks} /> : <EmptyWeek />)}
                       {step === 1 && <GapsStep missing={missing} total={week.length} onFix={() => setHelper(missing)} />}
                       {step === 2 && <TopStep week={week} top={top} onPick={setTop} />}
                     </Card>
@@ -166,7 +145,7 @@ export function RecapFlow({ picker }: { picker: React.ReactNode }) {
                       {step === 1 && missing.length ? "Skip for now" : "Next"}
                     </Button>
                   ) : (
-                    <Button type="button" onClick={finish} disabled={!week.length}>Finish recap</Button>
+                    <Button type="button" onClick={finish} disabled={!week.length}>Finish week</Button>
                   )}
                 </div>
                 {canSkip(recaps, today) && (
@@ -179,14 +158,12 @@ export function RecapFlow({ picker }: { picker: React.ReactNode }) {
           </AnimatePresence>
           <AnimatePresence>{celebrate && <Burst />}</AnimatePresence>
         </div>
-
-        <ReminderLink />
       </div>
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
       <AnimatePresence>
         {composing && <UpdateComposer key="wu" week={week} counts={counts} range={weekRange(today)} topId={rec?.topId} onClose={() => setComposing(false)} />}
       </AnimatePresence>
-    </div>
+    </>
   );
 }
 
@@ -230,39 +207,16 @@ function WeekSummary({ week, withProof, ticks }: { week: Entry[]; withProof: num
   );
 }
 
-/** Empty week: three one-line wins, tap a starter or type. */
-function QuickWins({ starters }: { starters: string[] }) {
-  const [lines, setLines] = useState(["", "", ""]);
-  const filled = lines.filter((l) => l.trim());
-  function save() {
-    filled.forEach((did) => entryStore.add({ did, result: "", proofHints: [] }));
-    filled.forEach(() => track("entry_saved", { has_result: false, has_proof: false, source: "quick_wins" }));
-    cheer.saved(false);
-    setLines(["", "", ""]);
-  }
+/** Nothing saved yet: the same form as everywhere else, one tap away. */
+function EmptyWeek() {
   return (
-    <>
+    <div className="flex flex-col items-start gap-3">
       <div>
-        <p className="text-[19px] font-bold text-ink">3 quick wins</p>
-        <p className="mt-1 text-[14px] text-ink-600">Nothing logged yet this week. What did you get done? Small things count.</p>
+        <p className="text-[19px] font-bold text-ink">Nothing saved this week yet.</p>
+        <p className="mt-1 text-[14px] text-ink-600">What did you get done? Small things count.</p>
       </div>
-      {lines.map((v, i) => (
-        <label key={i} className="flex items-center gap-3 rounded-[16px] bg-surface px-4 py-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-bold text-accent-ink">{i + 1}</span>
-          <input
-            dir="auto"
-            aria-label={`Win ${i + 1}`}
-            value={v}
-            placeholder={`${starters[i] ?? "Finished "}…`}
-            onChange={(e) => setLines(lines.map((l, j) => (j === i ? e.target.value : l)))}
-            className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-ink placeholder:font-normal placeholder:text-ink-400 focus:outline-none"
-          />
-        </label>
-      ))}
-      <Button type="button" onClick={save} disabled={!filled.length}>
-        Add {filled.length || ""} {filled.length === 1 ? "win" : "wins"} to my record
-      </Button>
-    </>
+      <Button type="button" onClick={() => openWinForm()}>Add a win</Button>
+    </div>
   );
 }
 
@@ -333,7 +287,7 @@ function TopStep({ week, top, onPick }: { week: Entry[]; top?: string; onPick: (
 }
 
 /** Reminder settings live on You; this row shows the current one and links there. */
-function ReminderLink() {
+export function ReminderLink() {
   const r = useReminder();
   const day = DAYS.find((d) => d.day === r.day)?.label ?? "Fri";
   const [h, m] = r.time.split(":").map(Number);

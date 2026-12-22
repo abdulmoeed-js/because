@@ -8,7 +8,7 @@ import clsx from "clsx";
 import { spring } from "@/lib/motion";
 
 /**
- * Recap prompt in the stream: only once this week's reminder time has passed AND the week has a win.
+ * Review prompt in the stream: only once this week's reminder time has passed AND the week has a win.
  * It is bold on the reminder day itself and quiet on the days after, so it never outshouts the box.
  */
 export function RecapCard({ now, weekCount }: { now: number; weekCount: number }) {
@@ -20,7 +20,7 @@ export function RecapCard({ now, weekCount }: { now: number; weekCount: number }
     <AnimatePresence initial={false}>
       {due && (
         <motion.div key="recap" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
-          <Link href="/recap" className={clsx(
+          <Link href="/review?period=week" className={clsx(
               "group flex items-center gap-3 rounded-[20px] p-3.5 transition-shadow",
               bold ? "bg-accent-ink text-white hover:shadow-[0_12px_32px_rgba(34,16,74,0.35)]" : "bg-accent-soft text-accent-ink hover:shadow-[0_10px_24px_rgba(75,42,156,0.14)]",
             )}>
@@ -28,7 +28,7 @@ export function RecapCard({ now, weekCount }: { now: number; weekCount: number }
               <CalendarCheck className="size-5" strokeWidth={1.75} aria-hidden />
             </motion.span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[15px] font-semibold">{bold ? "It's recap time" : "Your week is ready to recap"}</span>
+              <span className="text-[15px] font-semibold">{bold ? "It's review time" : "Your week is ready to review"}</span>
               <span className={clsx("text-[13px]", bold ? "text-white/80" : "text-ink-600")}>
                 Two minutes to turn your wins into proof.
               </span>

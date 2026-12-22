@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const action = `/api/unsubscribe?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`;
   return page(
     "Turn off reminder emails?",
-    `<p style="color:#4A4A4A;line-height:24px;margin:0 0 24px">You'll stop getting the weekly recap email. Your log stays as it is.</p>
+    `<p style="color:#4A4A4A;line-height:24px;margin:0 0 24px">You'll stop getting the weekly review email. Your log stays as it is.</p>
 <form method="post" action="${action}"><button style="border:0;background:#C7B5FF;color:#22104A;font:600 16px Inter,Arial,sans-serif;border-radius:999px;padding:14px 24px;cursor:pointer">Turn off emails</button></form>`,
   );
 }

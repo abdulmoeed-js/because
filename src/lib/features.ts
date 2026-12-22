@@ -18,7 +18,7 @@ export const features = {
   dockMagnify: false,
   /** Record board laid out by proof type (the v2 Proof board). */
   boardView: false,
-  /** Separate Inbox tab. Off: weak wins are fixed in the Friday recap and from the row tag. */
+  /** Separate Inbox tab. Off: weak wins are fixed in the weekly review and from the row tag. */
   inbox: false,
   /** "No evidence yet" flag on wins with a result but no proof. */
   evidenceNudge: false,
