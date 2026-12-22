@@ -46,6 +46,7 @@ import { BoardView } from "@/components/history/board-view";
 import { CalendarView } from "@/components/history/calendar-view";
 import { spring } from "@/lib/motion";
 import { features } from "@/lib/features";
+import { openWinForm } from "@/lib/win-form";
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -267,6 +268,7 @@ export function HistoryView() {
         {entries.length === 0 ? (
           <div className="rounded-[var(--radius-action)] border-[1.5px] border-dashed border-accent bg-accent-soft/60 p-6 text-center">
             <p className="font-semibold text-accent-ink">Your wins will appear here.</p>
+            <Button type="button" className="mt-3 h-11" onClick={() => openWinForm()}>Add a win</Button>
           </div>
         ) : shown.length === 0 ? (
           <div className="rounded-[var(--radius-action)] bg-surface p-6 text-center">

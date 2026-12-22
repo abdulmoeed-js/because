@@ -33,7 +33,6 @@ export function HoursView() {
   const marks = useHourMarks();
   const view = useDayView();
   const [picked, setPicked] = useState<string | null>(null); // null follows today, also past midnight
-  const [open, setOpen] = useState<number | null>(null);
   const [toggled, setToggled] = useState<Partial<Record<SegmentId, boolean>>>({});
   const [gapsOpen, setGapsOpen] = useState<number[]>([]);
   const [helper, setHelper] = useState<Entry[] | null>(null);
@@ -74,7 +73,6 @@ export function HoursView() {
 
   function goTo(key: string) {
     setPicked(key === today ? null : key);
-    setOpen(null);
     setToggled({});
     setGapsOpen([]);
   }
@@ -86,15 +84,12 @@ export function HoursView() {
       slot={s}
       entries={byHour.get(s.index) ?? []}
       state={date < today || (date === today && nowHour > s.index) ? "past" : nowHour === s.index ? "now" : "future"}
-      open={open === s.index}
-      onToggle={() => setOpen((o) => (o === s.index ? null : s.index))}
-      onClose={() => setOpen(null)}
       onFixResult={(e) => setHelper([e])}
       dense={view === "compact"}
     />
   );
 
-  /** Compact day: hours that hold something, "now" and the open one; each run of free hours is one line. */
+  /** Compact day: hours that hold something, and "now"; each run of free hours is one line. */
   function compactRows() {
     const out: React.ReactNode[] = [];
     let run: Slot[] = [];

@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Flame, Sparkles } from "lucide-react";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { PageHeader } from "@/components/shell/page-header";
-import { Composer } from "@/components/today/composer";
+import { AddWinBox } from "@/components/log/win-sheet";
 import { WeekPicker } from "@/components/today/week-picker";
 import { WinsCaptured } from "@/components/today/wins-captured";
 import { RecapCard } from "@/components/today/recap-card";
@@ -27,7 +27,7 @@ import { noteVisit } from "@/lib/activation";
 const COUNTERS_AFTER = 3;
 
 /**
- * Today: date and wins captured, one-line capture, the Friday card when due, a week of wins by day (any week), then counters.
+ * Today: date and wins captured, the box that opens the add form, the Friday card when due, a week of wins by day (any week), then counters.
  * Before the first win it shows only the box and an example, so day one is about one thing.
  */
 export function LogHome() {
@@ -88,7 +88,7 @@ export function LogHome() {
         }
       />
 
-      <Composer onNeedsResult={(list) => setHelper(list)} />
+      <AddWinBox />
 
       {now > 0 && entries.length === 0 && <SampleWin />}
 

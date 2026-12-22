@@ -15,22 +15,13 @@ import clsx from "clsx";
 import { Plus, type LucideIcon } from "lucide-react";
 import { spring } from "@/lib/motion";
 import { features } from "@/lib/features";
+import { openWinForm } from "@/lib/win-form";
+import { WinSheet } from "@/components/log/win-sheet";
 import { AccountPill } from "@/components/auth/account-pill";
 import { sections } from "@/components/shell/nav";
 import { useInbox } from "@/lib/inbox";
 import { useClock } from "@/lib/use-clock";
 import { useKeyboardOpen } from "@/lib/use-media";
-
-/** Opens the quick-capture box from anywhere: on Today it focuses, elsewhere it goes to Today first. */
-export const NEW_ENTRY_EVENT = "because:new-entry";
-function useNewEntry() {
-  const path = usePathname();
-  const router = useRouter();
-  return () => {
-    if (path === "/") window.dispatchEvent(new Event(NEW_ENTRY_EVENT));
-    else router.push("/#new");
-  };
-}
 
 const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
@@ -38,7 +29,6 @@ const typing = (el: EventTarget | null) =>
 /** Single-key shortcuts on keyboards: T Today, R Record, Y You, N new entry, / search. */
 function Shortcuts() {
   const router = useRouter();
-  const newEntry = useNewEntry();
   useEffect(() => {
     if (!features.keyboardShortcuts) return;
     function onKey(e: KeyboardEvent) {
@@ -50,7 +40,7 @@ function Shortcuts() {
         router.push(s.href);
       } else if (k === "n") {
         e.preventDefault();
-        newEntry();
+        openWinForm();
       } else if (k === "/") {
         const search = document.querySelector<HTMLInputElement>("[data-search]");
         if (search) {
@@ -96,6 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1120px] px-4 pb-36 pt-2 outline-none tablet:px-10 tablet:pt-4 print:p-0">{children}</main>
       <Dock />
+      <WinSheet />
     </div>
   );
 }
@@ -104,7 +95,6 @@ function Dock() {
   const path = usePathname();
   const mouseX = useMotionValue(Infinity);
   const reduce = useReducedMotion();
-  const newEntry = useNewEntry();
   const { total } = useInbox(useClock());
   const keyboard = useKeyboardOpen();
 
@@ -126,7 +116,7 @@ function Dock() {
           <DockItem key={item.href} href={item.href} label={item.label} icon={item.icon} shortcut={item.key} badge={item.href === "/history" ? total : 0} mouseX={mouseX} active={item.match(path)} />
         ))}
         <span aria-hidden className="mb-6 h-8 w-px self-end bg-line" />
-        <NewButton mouseX={mouseX} onClick={newEntry} />
+        <NewButton mouseX={mouseX} onClick={() => openWinForm()} />
       </motion.nav>
     </div>
   );
