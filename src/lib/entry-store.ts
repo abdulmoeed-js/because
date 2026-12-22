@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import type { Entry } from "./types";
 import { markTouched, onExternalChange } from "./local-value";
 import { recordDeleted, clearDeleted } from "./tombstones";
+import { byWorkTime, slotAt } from "./work-time";
 
 /** Ids added in this tab session, so the list can flash them once. */
 export const freshEntryIds = new Set<string>();
@@ -17,7 +18,7 @@ export const freshEntryIds = new Set<string>();
 export interface EntryStore {
   list(): Entry[];
   add(input: Pick<Entry, "did" | "result" | "proofHints"> & Partial<Pick<Entry, "slot" | "proofs" | "context" | "confidential" | "proofType" | "roleId">>): Entry;
-  update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType" | "proofs" | "context" | "confidential">>): void;
+  update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType" | "proofs" | "context" | "confidential" | "slot">>): void;
   remove(id: string): Entry | undefined;
   restore(entry: Entry): void;
   subscribe(listener: () => void): () => void;
@@ -34,14 +35,14 @@ function createLocalStore(): EntryStore {
     if (cache) return cache;
     if (typeof window === "undefined") return EMPTY;
     try {
-      cache = JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as Entry[];
+      cache = (JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as Entry[]).sort(byWorkTime);
     } catch {
       cache = [];
     }
     return cache;
   };
   const write = (next: Entry[]) => {
-    cache = [...next].sort((a, b) => b.loggedAt.localeCompare(a.loggedAt));
+    cache = [...next].sort(byWorkTime);
     window.localStorage.setItem(KEY, JSON.stringify(cache));
     markTouched(KEY);
     listeners.forEach((l) => l());
@@ -55,13 +56,14 @@ function createLocalStore(): EntryStore {
   return {
     list: read,
     add(input) {
+      const now = new Date();
       const entry: Entry = {
         id: crypto.randomUUID(),
         did: input.did.trim(),
         result: input.result.trim(),
         proofHints: input.proofHints,
-        loggedAt: new Date().toISOString(),
-        ...(input.slot ? { slot: input.slot } : {}),
+        loggedAt: now.toISOString(),
+        slot: input.slot ?? slotAt(now),
         ...(input.proofs?.length ? { proofs: input.proofs } : {}),
         ...(input.context && (input.context.where || input.context.seenBy?.length) ? { context: input.context } : {}),
         ...(input.confidential ? { confidential: true } : {}),

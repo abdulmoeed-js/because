@@ -17,6 +17,7 @@ import { startOfWeek, useEntries } from "@/lib/entry-store";
 import { streak, useRecaps } from "@/lib/recap-store";
 import { useClock } from "@/lib/use-clock";
 import { dayKey, dayTitle } from "@/lib/days";
+import { countByDay, inWeek, workDay } from "@/lib/work-time";
 import { fadeUp, spring } from "@/lib/motion";
 import { noteVisit } from "@/lib/activation";
 
@@ -38,16 +39,15 @@ export function LogHome() {
   // Dates are read only on the client (now > 0), so prerendering stays deterministic.
   const today = now ? dayKey(new Date(now)) : "";
   const weekStart = now ? startOfWeek(new Date(now)) : null;
-  const thisWeek = weekStart ? entries.filter((e) => e.loggedAt >= weekStart.toISOString()) : [];
-  const counts: Record<string, number> = {};
-  for (const e of thisWeek) counts[dayKey(e.loggedAt)] = (counts[dayKey(e.loggedAt)] ?? 0) + 1;
+  const thisWeek = weekStart ? inWeek(entries, weekStart) : [];
+  const counts = countByDay(entries);
   const todayCount = counts[today] ?? 0;
     const run = now ? streak(recaps, new Date(now)) : 0;
 
-  const shown = day ? thisWeek.filter((e) => dayKey(e.loggedAt) === day) : thisWeek;
+  const shown = day ? thisWeek.filter((e) => workDay(e) === day) : thisWeek;
   const groups: { key: string; items: Entry[] }[] = [];
   for (const e of shown) {
-    const k = dayKey(e.loggedAt);
+    const k = workDay(e);
     const g = groups.find((x) => x.key === k);
     if (g) g.items.push(e);
     else groups.push({ key: k, items: [e] });

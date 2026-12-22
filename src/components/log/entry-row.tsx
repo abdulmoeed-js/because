@@ -16,7 +16,10 @@ import { entryStore, freshEntryIds } from "@/lib/entry-store";
 import { cheer, deletedToast } from "@/lib/cheer";
 import { fadeUp, spring, springSoft } from "@/lib/motion";
 import type { Variants } from "motion/react";
-import type { Entry } from "@/lib/types";
+import { WhenFields } from "@/components/log/when-fields";
+import { slotDate, workDate, workSlot, workStamp, workTime } from "@/lib/work-time";
+import { toast } from "sonner";
+import type { Entry, EntrySlot } from "@/lib/types";
 
 /** Rows rise in one after another (30 ms apart, capped) on first paint and after filters change. */
 const rowIn: Variants = {
@@ -25,8 +28,7 @@ const rowIn: Variants = {
   exit: fadeUp.exit,
 };
 
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
-const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "full", timeStyle: "short" });
+const fmtFull = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 
 export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: Entry; onFixResult?: (e: Entry) => void; index?: number; as?: "li" | "div" }) {
   const Item = as === "div" ? motion.div : motion.li;
@@ -41,15 +43,22 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
   const [result, setResult] = useState(entry.result);
   const draftOf = (): ProofDraft => ({ proofs: entry.proofs ?? [], context: entry.context ?? {}, confidential: Boolean(entry.confidential), proofType: entry.proofType });
   const [proof, setProof] = useState<ProofDraft>(draftOf);
+  const [when, setWhen] = useState<EntrySlot>(() => workSlot(entry));
   const needsResult = !entry.result;
 
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!did.trim()) return;
+    const was = workSlot(entry);
+    const moved = when.date !== was.date || when.start !== was.start;
+    if (moved && slotDate(when) > new Date()) {
+      toast("That time hasn't happened yet. Pick a time up to now.");
+      return;
+    }
     const addedResult = needsResult && result.trim();
     const hadProof = Boolean(entry.proofs?.length);
     const fin = finalizeDraft(proof, { did, result });
-    entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined });
+    entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined, ...(moved ? { slot: when } : {}) });
     if (!hadProof && fin.proofs.length && !addedResult) cheer.proofAdded();
     setEditing(false);
     setOpened(true);
@@ -103,13 +112,14 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
             <PolishBar did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
             <div className="h-px bg-line" />
             <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={`e-${entry.id}`} />
+            <WhenFields value={when} onChange={setWhen} idPrefix={`w-${entry.id}`} />
             <p className="text-[13px] text-ink-600">Logged {fmtFull(entry.loggedAt)}. The logged time never changes.</p>
             <div className="flex gap-2">
               <Button type="button" variant="ghost" className="text-danger" onClick={remove}>
                 <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
               </Button>
               <span className="flex-1" />
-              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setOpened(true); setDid(entry.did); setResult(entry.result); setProof(draftOf()); }}>
+              <Button type="button" variant="secondary" onClick={() => { setEditing(false); setOpened(true); setDid(entry.did); setResult(entry.result); setWhen(workSlot(entry)); setProof(draftOf()); }}>
                 Cancel
               </Button>
               <Button type="submit">Save</Button>
@@ -120,7 +130,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
             key="card"
             entry={entry}
             onClose={() => setOpened(false)}
-            onEdit={() => setEditing(true)}
+            onEdit={() => { setWhen(workSlot(entry)); setEditing(true); }}
             onFixResult={onFixResult}
             onDelete={remove}
           />
@@ -153,8 +163,8 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li" }: { entry: 
               <span className="desktop:col-span-2"><ProofSummary entry={entry} /></span>
             </span>
             <span className="flex flex-none flex-col items-end gap-1 self-start desktop:w-40">
-              <time dateTime={entry.loggedAt} title={fmtFull(entry.loggedAt)} className="text-[13px] text-ink-600 tabular">
-                {fmtTime(entry.loggedAt)}
+              <time dateTime={workDate(entry).toISOString()} title={workStamp(entry)} className="text-[13px] text-ink-600 tabular">
+                {workTime(entry)}
                 {entry.updatedAt ? <span className="hidden tablet:inline"> · edited</span> : null}
               </time>
               {entry.proofType ? <Tag className="hidden tablet:inline">{proofTypeLabel[entry.proofType]}</Tag> : null}
@@ -280,7 +290,7 @@ function EntryCard({
       <ProofSummary entry={entry} />
 
       <p className="text-[13px] text-ink-600">
-        Logged {fmtFull(entry.loggedAt)}
+        <span className="font-semibold text-ink">Did it {workStamp(entry)}</span> · Logged {fmtFull(entry.loggedAt)}
         {entry.proofType ? ` · ${proofTypeLabel[entry.proofType]}` : ""}
         {entry.updatedAt ? " · edited" : ""}
       </p>

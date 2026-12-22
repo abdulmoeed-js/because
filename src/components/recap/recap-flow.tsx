@@ -25,6 +25,7 @@ import { useRole } from "@/lib/role-packs";
 import { useClock } from "@/lib/use-clock";
 import { cheer } from "@/lib/cheer";
 import { fadeUp, pop, spring } from "@/lib/motion";
+import { inWeek, workDate, workStamp, workTime } from "@/lib/work-time";
 import type { Entry } from "@/lib/types";
 
 const STEPS = ["Your week", "Add what changed", "Your top win"];
@@ -46,7 +47,7 @@ export function RecapFlow() {
 
   const today = new Date(now);
   const since = startOfWeek(today).toISOString();
-  const week = entries.filter((e) => e.loggedAt >= since);
+  const week = inWeek(entries, startOfWeek(today));
   const missing = week.filter((e) => !e.result);
   const withProof = week.filter((e) => e.proofs?.length || e.context).length;
   const ticks = counters.map((c) => ({ label: c.label, n: countSince(c, since) })).filter((c) => c.n > 0);
@@ -211,7 +212,12 @@ function WeekSummary({ week, withProof, ticks }: { week: Entry[]; withProof: num
         {week.map((e) => (
           <li key={e.id} className="flex gap-2.5 text-[15px] leading-snug text-ink">
             <span className={clsx("mt-1.5 size-2 shrink-0 rounded-full", e.result ? "bg-accent-strong" : "bg-warning-ink/60")} aria-hidden />
-            {becauseSentence(e)}
+            <span className="min-w-0">
+              {becauseSentence(e)}
+              <time dateTime={workDate(e).toISOString()} title={workStamp(e)} className="mt-0.5 block text-[13px] text-ink-600 tabular">
+                {workDate(e).toLocaleDateString("en", { weekday: "short" })}, {workTime(e)}
+              </time>
+            </span>
           </li>
         ))}
       </ul>

@@ -10,7 +10,8 @@ import { SlotRow } from "@/components/hours/slot-row";
 import { AnimatedNumber } from "@/components/motion/animated-number";
 import { useEntries } from "@/lib/entry-store";
 import { SEGMENTS, hourLabel, useHourMarks } from "@/lib/hours-store";
-import { dateKey, fromHHMM, type Slot } from "@/lib/shift-store";
+import { workDay, workHour } from "@/lib/work-time";
+import { dateKey, type Slot } from "@/lib/shift-store";
 import { useClock } from "@/lib/use-clock";
 import type { Entry } from "@/lib/types";
 import { spring } from "@/lib/motion";
@@ -51,13 +52,9 @@ export function HoursView() {
   const dayMarks = marks[date] ?? {};
   const byHour = new Map<number, Entry[]>();
   for (const e of entries) {
-    let h: number | null = null;
-    if (e.slot?.date === date) h = Math.floor(fromHHMM(e.slot.start) / 60) % 24;
-    else if (!e.slot) {
-      const at = new Date(e.loggedAt);
-      if (dateKey(at) === date) h = at.getHours();
-    }
-    if (h !== null) byHour.set(h, [...(byHour.get(h) ?? []), e]);
+    if (workDay(e) !== date) continue;
+    const h = workHour(e);
+    byHour.set(h, [e, ...(byHour.get(h) ?? [])]); // the store is newest first; an hour reads oldest first
   }
   const slots: Slot[] = Array.from({ length: 24 }, (_, h) => ({ index: h, start: h * 60, mins: 60, ...dayMarks[h] }));
 

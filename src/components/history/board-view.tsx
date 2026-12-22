@@ -1,5 +1,6 @@
 "use client";
 
+import { workDate } from "@/lib/work-time";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
@@ -85,7 +86,7 @@ export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: E
                           )}
                         </button>
                         <div className="flex items-center justify-between gap-2">
-                          <time dateTime={e.loggedAt} className="text-[13px] text-ink-600 tabular">{new Date(e.loggedAt).toLocaleDateString("en", { month: "short", day: "numeric" })}</time>
+                          <time dateTime={workDate(e).toISOString()} className="text-[13px] text-ink-600 tabular">{workDate(e).toLocaleDateString("en", { month: "short", day: "numeric" })}</time>
                           <select
                             value={e.proofType ?? "none"}
                             onChange={(ev) => move(e.id, ev.target.value as Col)}

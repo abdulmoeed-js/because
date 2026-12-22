@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, Check, ChevronDown, Lock, ShieldCheck } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, Clock, Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { track } from "@/lib/analytics";
@@ -21,7 +21,17 @@ import { entryStore } from "@/lib/entry-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
 import { pop, spring } from "@/lib/motion";
-import type { Entry } from "@/lib/types";
+import { WhenFields } from "@/components/log/when-fields";
+import { slotAt, slotDate, slotTime } from "@/lib/work-time";
+import { dayKey } from "@/lib/days";
+import type { Entry, EntrySlot } from "@/lib/types";
+
+/** "Today, 9:00 AM" or "Mon 21, 9:00 AM". */
+function whenLabel(s: EntrySlot) {
+  const d = slotDate(s);
+  const day = s.date === dayKey(new Date()) ? "Today" : `${d.toLocaleDateString("en", { weekday: "short" })} ${d.getDate()}`;
+  return `${day}, ${slotTime(s)}`;
+}
 
 /** True on laptop widths, where "I did" and "So that" sit side by side. */
 function useWide() {
@@ -47,6 +57,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
   const [proof, setProof] = useState(emptyDraft);
   const [focus, setFocus] = useState<"did" | "result" | null>(null);
   const [showProof, setShowProof] = useState(false);
+  const [when, setWhen] = useState<EntrySlot | null>(null); // null: now
   const [justSaved, setJustSaved] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [keepOne, setKeepOne] = useState("");
@@ -79,6 +90,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
     setResult("");
     setProof(emptyDraft());
     setShowProof(false);
+    setWhen(null);
     setFormKey((k) => k + 1);
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 1200);
@@ -86,7 +98,7 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
   }
 
   function addMany(picked: string[]) {
-    const saved = picked.map((d) => entryStore.add({ did: d, result: "", proofHints: [] }));
+    const saved = picked.map((d) => entryStore.add({ did: d, result: "", proofHints: [], ...(when ? { slot: when } : {}) }));
     track("entry_saved", { has_result: false, has_proof: false, source: "split", count: saved.length });
     toast(`${saved.length} wins added. What changed because of them?`, { action: { label: "Add results", onClick: () => onNeedsResult(saved) }, duration: 7000 });
     reset();
@@ -101,8 +113,12 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
       didRef.current?.focus();
       return;
     }
+    if (when && slotDate(when) > new Date()) {
+      toast("That time hasn't happened yet. Pick a time up to now.");
+      return;
+    }
     const fin = finalizeDraft(proof, { did, result });
-    const saved = entryStore.add({ did, result, ...fin });
+    const saved = entryStore.add({ did, result, ...fin, ...(when ? { slot: when } : {}) });
     track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: "log" });
     if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => onNeedsResult([saved]) }, duration: 6000 });
     else if (fin.proofs.length) cheer.proofAdded();
@@ -226,8 +242,29 @@ export function Composer({ onNeedsResult }: { onNeedsResult: (e: Entry[]) => voi
                   {proofCount ? `Proof · ${proofCount}` : "Add proof"}
                   <ChevronDown className={clsx("size-4 transition-transform", showProof && "rotate-180")} strokeWidth={2} aria-hidden />
                 </motion.button>
+                <motion.button
+                  type="button"
+                  aria-expanded={Boolean(when)}
+                  onClick={() => setWhen((w) => (w ? null : slotAt(new Date())))}
+                  whileTap={{ scale: 0.95 }}
+                  className={clsx(
+                    "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
+                    when ? "bg-accent text-accent-ink" : "bg-chip text-ink hover:bg-accent-soft",
+                  )}
+                >
+                  <Clock className="size-4" strokeWidth={1.75} aria-hidden />
+                  {when ? whenLabel(when) : "Just now"}
+                  <ChevronDown className={clsx("size-4 transition-transform", when && "rotate-180")} strokeWidth={2} aria-hidden />
+                </motion.button>
                 <RolePicker />
               </PolishBar>
+              <AnimatePresence initial={false}>
+                {when && (
+                  <motion.div key="when" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="-mx-1 overflow-hidden px-1 pb-1">
+                    <WhenFields value={when} onChange={setWhen} idPrefix="new-when" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
               <AnimatePresence initial={false}>
                 {showProof && (
                   <motion.div key="proof" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">

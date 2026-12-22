@@ -37,6 +37,7 @@ import {
   type Period,
   type Status,
 } from "@/lib/history";
+import { workStamp } from "@/lib/work-time";
 import { useClock } from "@/lib/use-clock";
 import { useRoles } from "@/lib/role-packs";
 import { BoardView } from "@/components/history/board-view";
@@ -328,7 +329,7 @@ function PrintView({ entries, filter }: { entries: Entry[]; filter: Filter }) {
               <li key={e.id} className="break-inside-avoid text-sm">
                 <p className="font-semibold">{becauseSentence(e)}</p>
                 <p className="text-[13px] text-black/70">
-                  {new Date(e.loggedAt).toLocaleDateString("en", { weekday: "short", day: "numeric", month: "short" })}
+                  {workStamp(e)}
                   {e.proofType ? ` · ${proofTypeLabel[e.proofType]}` : ""}
                   {!e.confidential && e.proofs?.filter((p) => p.kind === "quote" && p.text).map((p) => ` · "${p.text}"${p.speakerRole ? ` (${p.speakerRole})` : ""}`).join("")}
                 </p>

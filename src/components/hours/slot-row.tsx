@@ -74,7 +74,7 @@ export function SlotRow({
             {logged ? (
               <>
                 <span className="flex flex-col gap-2">
-                  {[...entries].sort((a, b) => a.loggedAt.localeCompare(b.loggedAt)).map((e) => (
+                  {entries.map((e) => (
                     <motion.span key={e.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="flex min-w-0 gap-2.5">
                       <span className="mt-2 size-1.5 flex-none rounded-full bg-accent-strong" aria-hidden />
                       <span className="flex min-w-0 flex-col">

@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import { EntryRow } from "@/components/log/entry-row";
 import { dayKey } from "@/lib/days";
+import { workDay } from "@/lib/work-time";
 import { spring } from "@/lib/motion";
 import type { Entry } from "@/lib/types";
 
@@ -20,7 +21,7 @@ export function CalendarView({ entries, now, onFixResult }: { entries: Entry[]; 
 
   const counts = new Map<string, Entry[]>();
   for (const e of entries) {
-    const k = dayKey(e.loggedAt);
+    const k = workDay(e);
     counts.set(k, [...(counts.get(k) ?? []), e]);
   }
   const lead = (month.getDay() + 6) % 7;

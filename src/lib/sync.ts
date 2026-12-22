@@ -6,6 +6,8 @@ import { authStore } from "./auth";
 import { announceSynced, onLocalWrite, touchedTimes } from "./local-value";
 import { readDeleted, writeDeleted, type Tombstones } from "./tombstones";
 import { DEFAULT_REMINDER, type Reminder } from "./recap-store";
+import { byWorkTime } from "./work-time";
+import type { Entry } from "./types";
 
 /**
  * Backup and sync. The device stays the working copy; the account keeps one private
@@ -93,7 +95,7 @@ export function mergeVaults(local: Vault, remote: Vault | null): Vault {
     else if (r === undefined) keys[k] = l;
     else if (kind === "list") {
       const merged = mergeList(l as Item[], r as Item[], deleted);
-      keys[k] = k === "because.entries.v1" ? merged.sort((x, y) => (y.loggedAt ?? "").localeCompare(x.loggedAt ?? "")) : merged;
+      keys[k] = k === "because.entries.v1" ? (merged as unknown as Entry[]).sort(byWorkTime) : merged;
     } else if (kind === "map") {
       const newerLocal = (lt ?? "") >= (rt ?? "");
       keys[k] = newerLocal ? { ...(r as object), ...(l as object) } : { ...(l as object), ...(r as object) };
