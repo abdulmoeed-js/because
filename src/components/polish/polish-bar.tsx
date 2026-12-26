@@ -88,7 +88,7 @@ export function PolishBar({ did, result, onApply, className, children }: Polishe
           whileHover={{ y: -1 }}
           whileTap={{ scale: 0.96 }}
           transition={spring}
-          className="relative inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-full bg-accent-soft px-3.5 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent/60"
+          className="relative inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-full bg-accent-soft px-3.5 text-[15px] font-semibold text-accent-strong transition-colors hover:bg-accent/60"
         >
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : capped ? <Wand2 className="size-4" strokeWidth={1.75} aria-hidden /> : <Sparkles className="size-4" strokeWidth={1.75} aria-hidden />}
           {busy ? "Fixing…" : capped ? "Quick tidy-up" : "Fix my English"}
@@ -132,11 +132,11 @@ export function PolishBar({ did, result, onApply, className, children }: Polishe
               </p>
               <p className="text-[17px] font-semibold leading-snug text-accent-ink">{becauseSentence(suggestion)}</p>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" className="h-10 px-4 text-[15px]" onClick={apply}>Use this</Button>
-                <Button type="button" variant="ghost" className="h-10 px-4 text-[15px]" onClick={() => setSuggestion(null)}>Keep mine</Button>
+                <Button type="button" className="h-11 px-4 text-[15px]" onClick={apply}>Use this</Button>
+                <Button type="button" variant="ghost" className="h-11 px-4 text-[15px]" onClick={() => setSuggestion(null)}>Keep mine</Button>
               </div>
               {suggestion.source === "ai" && (
-                <p className="text-[13px] leading-snug text-accent-ink/80">
+                <p className="text-[15px] leading-snug text-accent-ink/80">
                   Written by AI (Claude, by Anthropic). Only these two lines and your role were sent. They aren&apos;t stored by us or used to train AI.{" "}
                   <Link href="/privacy#ai" className="font-semibold text-accent-strong underline underline-offset-2">How it works</Link>
                 </p>

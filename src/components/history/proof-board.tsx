@@ -40,7 +40,7 @@ export function ProofBoard({ entries, filtered, onFixResult }: { entries: Entry[
                     <Icon className="mt-0.5 size-4 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden />
                     <span className="flex flex-col">
                       <span className="text-[15px] font-semibold text-ink">{proofTypeLabel[t]}</span>
-                      <span className="text-[13px] text-ink-600">{proofTypeHint[t]}</span>
+                      <span className="text-[15px] text-ink-600">{proofTypeHint[t]}</span>
                     </span>
                   </li>
                 );
@@ -57,7 +57,7 @@ function Group({ group: { type, wins, open }, onFixResult }: { group: ProofGroup
   const [all, setAll] = useState(false);
   const Icon = icons[type];
   const label = type === "none" ? "No kind yet" : proofTypeLabel[type];
-  const hint = type === "none" ? "Add a result or proof and it finds its place" : proofTypeHint[type];
+  const hint = type === "none" ? "Add proof or what changed, and it finds its place" : proofTypeHint[type];
   const rest = wins.length - 1;
   const restOpen = open - (needsProof(wins[0]) ? 1 : 0);
   return (
@@ -66,7 +66,7 @@ function Group({ group: { type, wins, open }, onFixResult }: { group: ProofGroup
         <IconRing><Icon className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
         <div className="flex min-w-0 flex-col">
           <h2 className="text-[17px] font-bold text-ink">{label}</h2>
-          <p className="text-[13px] text-ink-600">{hint}</p>
+          <p className="text-[15px] text-ink-600">{hint}</p>
         </div>
       </div>
       <ul className="flex flex-col gap-2">
@@ -75,7 +75,7 @@ function Group({ group: { type, wins, open }, onFixResult }: { group: ProofGroup
         </AnimatePresence>
       </ul>
       {rest > 0 && (
-        <motion.button type="button" layout transition={spring} aria-expanded={all} onClick={() => setAll((v) => !v)} className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-1 text-[14px] font-semibold text-accent-strong">
+        <motion.button type="button" layout transition={spring} aria-expanded={all} onClick={() => setAll((v) => !v)} className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-1 text-[15px] font-semibold text-accent-strong">
           {all ? "Show less" : `${rest} more${restOpen > 0 ? `, ${restOpen} without proof` : ""}`}
           <ChevronDown className={clsx("size-4 transition-transform", all && "rotate-180")} strokeWidth={2} aria-hidden />
         </motion.button>

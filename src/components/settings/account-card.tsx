@@ -31,7 +31,7 @@ export function AccountCard() {
           <IconRing><CloudUpload className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
           <div>
             <h2 className="text-[17px] font-bold text-ink">Back up your record</h2>
-            <p className="text-[13px] text-ink-600">Right now it lives only on this device. Sign in to keep it safe and get email reminders.</p>
+            <p className="text-[15px] text-ink-600">Right now it lives only on this device. Sign in to keep it safe and get email reminders.</p>
           </div>
         </div>
         <Link href="/signin?next=/settings" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-accent-ink hover:brightness-[0.97]">
@@ -74,7 +74,7 @@ export function AccountCard() {
 
       <div className="flex items-center gap-3 rounded-[16px] bg-white px-4 py-3" aria-live="polite">
         <span className={clsx("size-2.5 shrink-0 rounded-full", sync.state === "error" ? "bg-danger" : "bg-accent-strong", sync.state === "syncing" && "animate-pulse")} aria-hidden />
-        <span className="flex-1 text-[14px] text-ink">
+        <span className="flex-1 text-[15px] text-ink">
           {sync.state === "syncing" ? "Backing up…" : sync.state === "error" ? "Backup paused. We'll try again." : ago ? `Backed up ${ago}` : "Checking your backup…"}
         </span>
         <motion.button
@@ -91,7 +91,7 @@ export function AccountCard() {
           <RefreshCw className={clsx("size-3.5", sync.state === "syncing" && "animate-spin")} aria-hidden /> Sync now
         </motion.button>
       </div>
-      <p className="text-[13px] leading-snug text-ink-600">Screenshots stay on the device you took them on. Everything else is backed up.</p>
+      <p className="text-[15px] leading-snug text-ink-600">Screenshots stay on the device you took them on. Everything else is backed up.</p>
 
       <div className="flex flex-wrap gap-2">
         <Button

@@ -29,7 +29,7 @@ export function RecapCard({ now, weekCount }: { now: number; weekCount: number }
             </motion.span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-[15px] font-semibold">{bold ? "It's review time" : "Your week is ready to review"}</span>
-              <span className={clsx("text-[13px]", bold ? "text-white/80" : "text-ink-600")}>
+              <span className={clsx("text-[15px]", bold ? "text-white/80" : "text-ink-600")}>
                 Two minutes to turn your wins into proof.
               </span>
             </span>

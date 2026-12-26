@@ -54,7 +54,7 @@ export function WeekPicker({
         </button>
         <span className="flex-1" />
         {!current && (
-          <motion.button type="button" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => onJump(today)} className="min-h-11 flex-none rounded-full px-3 text-[14px] font-semibold text-accent-strong hover:bg-accent-soft">
+          <motion.button type="button" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => onJump(today)} className="min-h-11 flex-none rounded-full px-3 text-[15px] font-semibold text-accent-strong hover:bg-accent-soft">
             Today
           </motion.button>
         )}
@@ -95,7 +95,7 @@ export function WeekPicker({
                   off && "opacity-45",
                 )}
               >
-                <span className="text-[12px] font-semibold uppercase tracking-[0.04em]">{d.toLocaleDateString("en", { weekday: "narrow" })}</span>
+                <span className="text-[13px] font-semibold uppercase tracking-[0.04em]">{d.toLocaleDateString("en", { weekday: "narrow" })}</span>
                 <span className="text-[17px] font-bold leading-tight tabular">{d.getDate()}</span>
                 <span aria-hidden className="flex h-2 items-center">
                   {n > 0 && <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className={clsx("size-1.5 rounded-full", active ? "bg-white" : "bg-accent-strong")} />}

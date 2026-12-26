@@ -60,8 +60,8 @@ export function WelcomeFlow() {
           <li key={title} className="flex items-start gap-3 rounded-[20px] bg-white p-4 shadow-[var(--shadow-float)]">
             <IconRing><Icon className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
             <span className="flex flex-col">
-              <span className="text-[16px] font-bold text-ink">{title}</span>
-              <span className="text-[14px] text-ink-600">{body}</span>
+              <span className="text-[17px] font-bold text-ink">{title}</span>
+              <span className="text-[15px] text-ink-600">{body}</span>
             </span>
           </li>
         ))}
@@ -73,7 +73,7 @@ export function WelcomeFlow() {
             <IconRing><Briefcase className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
             <div>
               <h2 className="text-[17px] font-bold text-ink">What kind of work do you do?</h2>
-              <p className="text-[13px] text-ink-600">Optional. It picks your suggestions and counters. Change it any time.</p>
+              <p className="text-[15px] text-ink-600">Optional. It picks your suggestions and counters. Change it any time.</p>
             </div>
           </div>
           <div role="group" aria-label="Role" className="flex flex-wrap gap-2">

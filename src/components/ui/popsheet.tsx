@@ -71,7 +71,7 @@ function Panel({ onClose, title, children, footer, className, tablet, modal }: P
 
   const head = (
     <div className="flex items-center justify-between gap-3 pl-5 pr-3 pt-2 tablet:pt-3">
-      <h2 className="text-[19px] font-bold text-ink tablet:text-[17px]">{title}</h2>
+      <h2 className="text-[20px] font-bold text-ink tablet:text-[17px]">{title}</h2>
       <button type="button" aria-label="Close" onClick={onClose} className="flex size-11 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-chip">
         <X className="size-5" strokeWidth={1.75} aria-hidden />
       </button>

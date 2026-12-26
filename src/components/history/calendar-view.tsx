@@ -56,7 +56,7 @@ export function CalendarView({ entries, now, onFixResult, initialDay = null, fil
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[17px] font-bold text-ink">
           {month.toLocaleDateString("en", { month: "long", year: "numeric" })}
-          <span className="ml-2 text-[14px] font-medium text-ink-600 tabular">· {monthTotal} {monthTotal === 1 ? "win" : "wins"}</span>
+          <span className="ml-2 text-[15px] font-medium text-ink-600 tabular">· {monthTotal} {monthTotal === 1 ? "win" : "wins"}</span>
         </h2>
         <div className="flex items-center gap-1 rounded-full bg-page p-1 shadow-[var(--shadow-float)]">
           <button type="button" aria-label="Previous month" onClick={() => shift(-1)} className="flex size-10 items-center justify-center rounded-full text-accent-strong transition-colors hover:bg-accent-soft"><ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden /></button>
@@ -95,7 +95,7 @@ export function CalendarView({ entries, now, onFixResult, initialDay = null, fil
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.94 }}
                   className={clsx(
-                    "relative flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[14px] font-semibold tabular transition-colors tablet:aspect-[4/3] desktop:aspect-[16/9]",
+                    "relative flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[15px] font-semibold tabular transition-colors tablet:aspect-[4/3] desktop:aspect-[16/9]",
                     active ? "bg-accent-strong text-white shadow-[0_8px_20px_rgba(75,42,156,0.3)]" : n >= 3 ? "bg-accent text-accent-ink" : n ? "bg-accent-soft text-accent-ink hover:bg-accent/70" : "bg-chip/60 text-ink-600 hover:bg-chip",
                     k === todayKey && !active && "ring-2 ring-accent-strong",
                   )}

@@ -120,7 +120,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
             <div className="h-px bg-line" />
             <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={`e-${entry.id}`} />
             <WhenFields value={when} onChange={setWhen} idPrefix={`w-${entry.id}`} />
-            <p className="text-[13px] text-ink-600">Logged {fmtFull(entry.loggedAt)}. The logged time never changes.</p>
+            <p className="text-[15px] text-ink-600">Saved {fmtFull(entry.loggedAt)}. The saved time never changes.</p>
             <div className="flex gap-2">
               <Button type="button" variant="ghost" className="text-danger" onClick={remove}>
                 <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
@@ -173,7 +173,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
                         {workDate(entry).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}
                       </time>
                     )}
-                    {!entry.result && !fixable && <span className="font-semibold text-accent-strong">{showDay && <span aria-hidden className="mr-1.5 font-normal text-ink-600">·</span>}Needs a result</span>}
+                    {!entry.result && !fixable && <span className="font-semibold text-accent-strong">{showDay && <span aria-hidden className="mr-1.5 font-normal text-ink-600">·</span>}What changed is missing</span>}
                   </span>
                 )}
                 {!dense && <ProofSummary entry={entry} />}
@@ -186,9 +186,9 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => onFixResult(entry)}
-                className="mb-3.5 ml-4 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[14px] font-semibold text-accent-ink"
+                className="mb-3.5 ml-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[15px] font-semibold text-accent-ink"
               >
-                <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result in 3 taps" : "Make it stronger"}
+                <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "What changed?" : "Make it stronger"}
               </motion.button>
             )}
             {wantsProof && <div className="px-4 pb-3.5"><QuickProof entry={entry} via="board" /></div>}
@@ -218,7 +218,7 @@ export function ProofSummary({ entry, brief = false }: { entry: Entry; /** Leave
   return (
     <span className="mt-1 flex flex-wrap gap-1.5">
       {said && (
-        <span className="flex w-full items-start gap-1.5 text-[14px] leading-snug text-accent-ink">
+        <span className="flex w-full items-start gap-1.5 text-[15px] leading-snug text-accent-ink">
           <Quote className="mt-0.5 size-3.5 flex-none text-accent-strong" strokeWidth={2} aria-hidden />
           <span className="line-clamp-2 min-w-0"><q dir="auto" className="italic">{said.text!.replace(/^["\u201C]+|["\u201D]+$/g, "")}</q>{said.speakerRole && <span className="font-semibold"> · {said.speakerRole}</span>}</span>
         </span>
@@ -275,7 +275,7 @@ function EntryCard({
         <div className="min-w-0 flex-1">
           <p dir="auto" className="text-[20px] font-bold leading-snug text-ink">{entry.did}</p>
           {!needsResult && (
-            <p dir="auto" className="mt-1 text-[16px] leading-snug text-ink-600">So that {entry.result}</p>
+            <p dir="auto" className="mt-1 text-[17px] leading-snug text-ink-600">So that {entry.result}</p>
           )}
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className="flex size-10 flex-none items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-chip hover:text-ink">
@@ -291,7 +291,7 @@ function EntryCard({
             </blockquote>
           ))}
           {links.map((l) => (
-            <a key={l.id} href={/^https?:/i.test(l.url!) ? l.url : `https://${l.url}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent-soft">
+            <a key={l.id} href={/^https?:/i.test(l.url!) ? l.url : `https://${l.url}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[15px] font-semibold text-accent-strong transition-colors hover:bg-accent-soft">
               <Link2 className="size-4" strokeWidth={1.75} aria-hidden /> {hostOf(l.url!)}
             </a>
           ))}
@@ -301,23 +301,23 @@ function EntryCard({
       <QuickProof entry={entry} via="card" />
 
       <p className="text-[13px] text-ink-600">
-        <span className="font-semibold text-ink">Did it {workStamp(entry)}</span> · Logged {fmtFull(entry.loggedAt)}
+        <span className="font-semibold text-ink">Did it {workStamp(entry)}</span> · Saved {fmtFull(entry.loggedAt)}
         {entry.proofType ? ` · ${proofTypeLabel[entry.proofType]}` : ""}
         {entry.updatedAt ? " · edited" : ""}
       </p>
 
       <div className="flex flex-wrap gap-2">
         {(needsResult || vague) && onFixResult && (
-          <Button type="button" className="h-10 px-4 text-[15px]" onClick={() => onFixResult(entry)}>
-            <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result" : "Make it stronger"}
+          <Button type="button" className="h-11 px-4 text-[15px]" onClick={() => onFixResult(entry)}>
+            <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "What changed?" : "Make it stronger"}
           </Button>
         )}
         {!entry.confidential && (
-          <Button type="button" variant={needsResult || vague ? "secondary" : "primary"} className="h-10 px-4 text-[15px]" onClick={() => void copyMessage(winMessage(entry), { via: "win", edited: false })}>
+          <Button type="button" variant={needsResult || vague ? "secondary" : "primary"} className="h-11 px-4 text-[15px]" onClick={() => void copyMessage(winMessage(entry), { via: "win", edited: false })}>
             <Copy className="size-4" strokeWidth={1.75} aria-hidden /> Copy message
           </Button>
         )}
-        <Button type="button" variant="secondary" className="h-10 px-4 text-[15px]" onClick={onEdit} aria-label={`Edit: ${entry.did}`}>
+        <Button type="button" variant="secondary" className="h-11 px-4 text-[15px]" onClick={onEdit} aria-label={`Edit: ${entry.did}`}>
           <Pencil className="size-4" strokeWidth={1.75} aria-hidden /> Edit
         </Button>
         <Button type="button" variant="ghost" className="ml-auto size-10 px-0! text-danger!" onClick={onDelete} aria-label={`Delete: ${entry.did}`}>

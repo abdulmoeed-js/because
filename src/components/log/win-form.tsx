@@ -36,7 +36,7 @@ function whenLabel(s: EntrySlot) {
 }
 
 const fold = { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: "auto" }, exit: { opacity: 0, height: 0 }, transition: spring };
-const tool = "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors";
+const tool = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold transition-colors";
 
 /**
  * The short form behind every "add a win". Only "I did" is needed; "So that", proof and the time are optional.
@@ -95,7 +95,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
     if (!timeOk()) return;
     const saved = picked.map((d) => entryStore.add({ did: d, result: "", proofHints: [], ...(when ? { slot: when } : {}) }));
     track("entry_saved", { has_result: false, has_proof: false, source: "split", count: saved.length });
-    toast(`${saved.length} wins added. What changed because of them?`, { action: { label: "Add results", onClick: () => onNeedsResult(saved) }, duration: 7000 });
+    toast(`${saved.length} wins added. What changed because of them?`, { action: { label: "Say what changed", onClick: () => onNeedsResult(saved) }, duration: 7000 });
     done();
   }
 
@@ -110,7 +110,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
     const fin = finalizeDraft(proof, { did, result });
     const saved = entryStore.add({ did, result, ...fin, ...(when ? { slot: when } : {}) });
     track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: slot ? "hours" : "log" });
-    if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Add result", onClick: () => onNeedsResult([saved]) }, duration: 6000 });
+    if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Say what changed", onClick: () => onNeedsResult([saved]) }, duration: 6000 });
     else if (fin.proofs.length) cheer.proofAdded();
     else cheer.saved(true);
     done();
@@ -197,15 +197,15 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
       </AnimatePresence>
       <AnimatePresence initial={false}>
         {showProof && (
-          <motion.div key="proof" {...fold} className="overflow-hidden">
+          <motion.div key="proof" {...fold} className="-mx-1 overflow-hidden px-1">
             <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={id} />
           </motion.div>
         )}
       </AnimatePresence>
       {slot && <HourType slot={slot} onDone={onDone} />}
-      <p className="flex items-center gap-1.5 text-[13px] text-ink-600">
+      <p className="flex items-center gap-1.5 text-[15px] text-ink-600">
         <Lock className="size-3.5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden /> Private. Never shared with your employer.{" "}
-        <Link href="/privacy" className="font-semibold text-accent-strong underline-offset-4 hover:underline">How</Link>
+        <Link href="/privacy" className="-my-3 inline-flex min-h-11 items-center px-1 font-semibold text-accent-strong underline-offset-4 hover:underline">How</Link>
       </p>
     </form>
   );
@@ -218,7 +218,7 @@ function HourType({ slot, onDone }: { slot: EntrySlot; onDone: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex min-h-10 w-fit items-center gap-1 text-[14px] font-semibold text-accent-strong">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex min-h-11 w-fit items-center gap-1 text-[15px] font-semibold text-accent-strong">
         No win to add? Mark this hour
         <ChevronDown className={clsx("size-4 transition-transform", open && "rotate-180")} strokeWidth={2} aria-hidden />
       </button>

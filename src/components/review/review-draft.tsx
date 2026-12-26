@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Award, ChevronDown, ChevronRight, ClipboardCopy, FileText, Loader2, Lock, PenLine, RotateCcw, Sparkles } from "lucide-react";
+import { Award, ChevronDown, ChevronRight, ClipboardCopy, FileText, Loader2, Lock, Pencil, PenLine, RotateCcw, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,8 +24,8 @@ import { buildDraft, draftToText, editKey, QUESTIONS, setReviewEdit, useReviewEd
 export type ReviewPeriod = { span: Span; title: string; key: string; kind: "week" | "month" | "last_month" | "earlier" };
 
 /**
- * Five review questions, already answered from the person's own wins. Every answer can be edited, and the
- * whole draft copied or downloaded. Folded behind one line where something else on the page comes first.
+ * Five review questions, already answered from the person's own wins. Each answer reads as text and opens to edit;
+ * the whole draft can be copied or downloaded. Folded behind one line where something else on the page comes first.
  */
 export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; folded?: boolean }) {
   const entries = useEntries();
@@ -58,17 +58,17 @@ export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; fold
   return (
     <section aria-label="Your review draft" className="flex flex-col gap-4">
       {folded && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="group flex items-center gap-3 rounded-[20px] bg-accent p-4 text-left text-accent-ink transition-shadow hover:shadow-[0_10px_24px_rgba(75,42,156,0.2)]">
-          <span className="flex size-10 flex-none items-center justify-center rounded-full bg-page text-accent-strong"><PenLine className="size-5" strokeWidth={1.75} aria-hidden /></span>
+        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex items-center gap-3 rounded-[20px] bg-surface p-4 text-left text-ink transition-colors hover:bg-accent-soft">
+          <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent-soft text-accent-strong"><PenLine className="size-5" strokeWidth={1.75} aria-hidden /></span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold">Your review draft</span>
-            <span className="text-[13px]">{wins.length ? "Five questions, already answered from your wins." : "Five short questions to answer in your own words."}</span>
+            <span className="text-[15px] font-semibold">Write a longer review</span>
+            <span className="text-[15px]">{wins.length ? "Five questions, already answered from your wins." : "Five short questions to answer in your own words."}</span>
           </span>
           <ChevronDown className={clsx("size-5 flex-none transition-transform", open && "rotate-180")} strokeWidth={1.75} aria-hidden />
         </button>
       )}
       {open && <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex flex-col gap-4">
-        {hidden > 0 && <p className="text-[14px] text-ink-600">{hidden} confidential {hidden === 1 ? "win is" : "wins are"} counted above but not used in this draft.</p>}
+        {hidden > 0 && <p className="text-[15px] text-ink-600">{hidden} confidential {hidden === 1 ? "win is" : "wins are"} not used here.</p>}
 
         {QUESTIONS.map((q) => (
           <Answer
@@ -85,7 +85,7 @@ export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; fold
           <Button type="button" onClick={copy} disabled={!hasText}><ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> Copy my review</Button>
           <Button type="button" variant="secondary" onClick={downloadMd} disabled={!hasText}><FileText className="size-4" strokeWidth={1.75} aria-hidden /> Download</Button>
         </div>
-        <p className="flex items-start gap-1.5 text-[13px] text-ink-600">
+        <p className="flex items-start gap-1.5 text-[15px] text-ink-600">
           <Lock className="mt-0.5 size-3.5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden /> Only you can see this. &quot;Make it clearer&quot; sends that one answer to our AI (Claude) when you tap it. Nothing else is sent to the AI.
         </p>
 
@@ -93,7 +93,7 @@ export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; fold
           <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent text-accent-ink"><Award className="size-5" strokeWidth={1.75} aria-hidden /></span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-[15px] font-semibold">Full review pack <span className="font-medium text-accent">· Pro, coming soon</span></span>
-            <span className="text-[13px] text-white/80">Pick your wins for the quarter or year and preview the pack.</span>
+            <span className="text-[15px] text-white/80">Pick your wins for the quarter or year and preview the pack.</span>
           </span>
           <ChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
@@ -105,6 +105,7 @@ export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; fold
 function Answer({ question, text, edited, onChange, onReset }: { question: (typeof QUESTIONS)[number]; text: string; edited: boolean; onChange: (t: string) => void; onReset: () => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const left = Math.max(0, FREE_WEEKLY - useAiUsedThisWeek());
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   // The suggestion belongs to the exact text it was made from; any later change drops it.
   const [idea, setIdea] = useState<{ from: string; text: string } | null>(null);
@@ -132,19 +133,42 @@ function Answer({ question, text, edited, onChange, onReset }: { question: (type
     }
   }
 
-  function start(s: string) {
-    onChange(`• ${s}`);
+  function focusEnd() {
     requestAnimationFrame(() => {
       const el = ref.current;
       el?.focus();
       el?.setSelectionRange(el.value.length, el.value.length);
     });
   }
+  function edit() {
+    setOpen(true);
+    focusEnd();
+  }
+  function start(s: string) {
+    onChange(`• ${s}`);
+    focusEnd();
+  }
+
+  if (!open)
+    return (
+      <Card className="p-0! desktop:p-0!">
+        <button type="button" onClick={edit} aria-label={`${empty ? "Answer" : "Edit"}: ${question.title}`} className="flex w-full items-start gap-3 rounded-[var(--radius-card)] p-4 text-left transition-colors hover:bg-accent-soft/60 desktop:p-6">
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-[15px] font-semibold text-accent-strong">{question.title}</span>
+            <span dir="auto" className={clsx("whitespace-pre-wrap text-[17px] leading-relaxed", empty ? "text-ink-600" : "text-ink")}>{empty ? question.empty : text}</span>
+          </span>
+          <Pencil className="mt-0.5 size-5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden />
+        </button>
+      </Card>
+    );
 
   return (
     <Card className="flex flex-col gap-3">
-      <label htmlFor={id} className="text-[17px] font-bold text-ink">{question.title}</label>
-      {empty && <p id={`${id}-hint`} className="-mt-2 text-[14px] text-ink-600">{question.empty}</p>}
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="text-[15px] font-semibold text-accent-strong">{question.title}</label>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-11 flex-none rounded-full px-3 text-[15px] font-semibold text-accent-strong underline-offset-4 hover:underline">Done</button>
+      </div>
+      {empty && <p id={`${id}-hint`} className="-mt-2 text-[15px] text-ink-600">{question.empty}</p>}
       <textarea
         ref={ref}
         id={id}
@@ -154,7 +178,7 @@ function Answer({ question, text, edited, onChange, onReset }: { question: (type
         aria-describedby={empty ? `${id}-hint` : undefined}
         placeholder="Write it in your own words…"
         onChange={(e) => onChange(e.target.value)}
-        className="w-full resize-y rounded-[var(--radius-input)] bg-page px-4 py-3 text-[16px] leading-relaxed text-ink [field-sizing:content] placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent-strong"
+        className="w-full resize-y rounded-[var(--radius-input)] bg-page px-4 py-3 text-[17px] leading-relaxed text-ink [field-sizing:content] placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent-strong"
       />
       {empty && (
         <div role="group" aria-label="Ways to start" className="flex flex-wrap gap-2">
@@ -164,15 +188,15 @@ function Answer({ question, text, edited, onChange, onReset }: { question: (type
       {(!empty || edited) && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {!empty && (left > 0 ? (
-            <button type="button" onClick={clearer} aria-disabled={busy} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-chip px-3.5 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent/60">
+            <button type="button" onClick={clearer} aria-disabled={busy} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-chip px-3.5 text-[15px] font-semibold text-accent-strong transition-colors hover:bg-accent/60">
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Sparkles className="size-4" strokeWidth={1.75} aria-hidden />}
               {busy ? "Rewriting…" : "Make it clearer"}
             </button>
           ) : (
-            <span className="text-[13px] text-ink-600">{FREE_WEEKLY} free AI fixes used this week.</span>
+            <span className="text-[15px] text-ink-600">{FREE_WEEKLY} free AI fixes used this week.</span>
           ))}
           {edited && (
-            <button type="button" onClick={onReset} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-[14px] font-semibold text-ink-600 underline-offset-4 hover:text-accent-strong hover:underline">
+            <button type="button" onClick={onReset} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[15px] font-semibold text-ink-600 underline-offset-4 hover:text-accent-strong hover:underline">
               <RotateCcw className="size-4" strokeWidth={1.75} aria-hidden /> Back to my wins
             </button>
           )}
@@ -184,12 +208,12 @@ function Answer({ question, text, edited, onChange, onReset }: { question: (type
           <motion.div key="idea" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
             <div role="status" className="flex flex-col gap-3 rounded-[18px] bg-page p-4">
               <p className="flex items-center gap-1.5 text-[13px] font-semibold text-accent-strong"><Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> Suggested by AI. Check it still says what you mean.</p>
-              <p dir="auto" className="whitespace-pre-wrap text-[16px] leading-relaxed text-ink">{idea.text}</p>
+              <p dir="auto" className="whitespace-pre-wrap text-[17px] leading-relaxed text-ink">{idea.text}</p>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" className="h-10 px-4 text-[15px]" onClick={() => { onChange(idea.text); setIdea(null); track("review_ai_used"); toast("Updated. Your words, only clearer."); }}>Use this</Button>
-                <Button type="button" variant="ghost" className="h-10 px-4 text-[15px]" onClick={() => setIdea(null)}>Keep mine</Button>
+                <Button type="button" className="h-11 px-4 text-[15px]" onClick={() => { onChange(idea.text); setIdea(null); track("review_ai_used"); toast("Updated. Your words, only clearer."); }}>Use this</Button>
+                <Button type="button" variant="ghost" className="h-11 px-4 text-[15px]" onClick={() => setIdea(null)}>Keep mine</Button>
               </div>
-              <p className="text-[13px] leading-snug text-ink-600">
+              <p className="text-[15px] leading-snug text-ink-600">
                 Written by AI (Claude, by Anthropic). Only this answer was sent. It isn&apos;t stored by us or used to train AI.{" "}
                 <Link href="/privacy#ai" className="font-semibold text-accent-strong underline underline-offset-2">How it works</Link>
               </p>

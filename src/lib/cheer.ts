@@ -9,14 +9,14 @@ const saved = [
 ];
 const needsResult = [
   "Saved. Add what changed when you can.",
-  "Saved. One tap to add the result later.",
+  "Saved. You can say what changed later.",
 ];
 
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
 
 export const cheer = {
   saved: (hasResult: boolean) => toast(pick(hasResult ? saved : needsResult)),
-  resultAdded: () => toast("Result added. That's proof."),
+  resultAdded: () => toast("Saved. Your win now says what changed."),
   proofAdded: () => toast(pick(["Proof added. This makes your win stronger.", "Proof saved with your win.", "Proof added. Ready for your next review."])),
   streak: (weeks: number) => toast(`${weeks} weeks in a row. Keep it going.`),
   recapDone: () => toast("Week reviewed. Your next review just got easier."),

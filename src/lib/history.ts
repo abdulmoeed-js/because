@@ -29,7 +29,7 @@ export const periodLabel: Record<Period, string> = {
   year: "This year",
   all: "All time",
 };
-export const statusLabel: Record<Status, string> = { has_proof: "Has proof", needs_result: "Needs a result", confidential: "Confidential" };
+export const statusLabel: Record<Status, string> = { has_proof: "Has proof", needs_result: "What changed is missing", confidential: "Confidential" };
 
 /** First day in the period and the first day after it, as local day keys. */
 function range(p: Period, now: Date): [string, string] {

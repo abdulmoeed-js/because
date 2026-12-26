@@ -12,7 +12,7 @@ import { spring } from "@/lib/motion";
 import { finalizeDraft, isUrl, newProof, speakerRoles, withScheme } from "@/lib/proof";
 import type { Entry, Proof } from "@/lib/types";
 
-const inputCls = "w-full rounded-[var(--radius-input)] bg-page px-3 py-2.5 text-[16px] text-ink placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent-strong";
+const inputCls = "w-full rounded-[var(--radius-input)] bg-page px-3 py-2.5 text-[17px] text-ink placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent-strong";
 
 /** Add a link or a quote to a saved win without opening the full editor. Not offered on confidential wins. */
 export function QuickProof({ entry, via }: { entry: Entry; via: "card" | "recap" | "board" }) {
@@ -57,16 +57,16 @@ export function QuickProof({ entry, via }: { entry: Entry; via: "card" | "recap"
               ) : (
                 <textarea autoFocus rows={2} dir="auto" aria-label="What they said" placeholder={"\u201CThis saved us a week.\u201D"} value={text} onChange={(e) => setText(e.target.value)} className={`${inputCls} resize-none`} />
               )}
-              {bad && <p role="alert" className="text-[13px] text-danger-ink">That doesn&apos;t look like a link. Try pasting the full address.</p>}
+              {bad && <p role="alert" className="text-[15px] text-danger-ink">That doesn&apos;t look like a link. Try pasting the full address.</p>}
               {kind === "quote" && (
                 <div role="group" aria-label="Who said it" className="flex flex-wrap items-center gap-2">
-                  <span className="w-full text-[13px] text-ink-600">Who said it? Role only, never a name.</span>
+                  <span className="w-full text-[15px] text-ink-600">Who said it? Role only, never a name.</span>
                   {speakerRoles.map((r) => <Chip key={r} selected={who === r} onClick={() => setWho(who === r ? undefined : r)}>{r}</Chip>)}
                 </div>
               )}
               <div className="flex gap-2">
-                <Button type="submit" className="h-10 px-4 text-[15px]" disabled={!text.trim()}>Save {kind}</Button>
-                <Button type="button" variant="ghost" className="h-10 px-4 text-[15px]" onClick={() => setKind(null)}>Cancel</Button>
+                <Button type="submit" className="h-11 px-4 text-[15px]" disabled={!text.trim()}>Save {kind}</Button>
+                <Button type="button" variant="ghost" className="h-11 px-4 text-[15px]" onClick={() => setKind(null)}>Cancel</Button>
               </div>
             </div>
           </motion.form>

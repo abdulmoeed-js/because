@@ -21,7 +21,7 @@ export function Chip({
       transition={spring}
       aria-pressed={selected}
       className={clsx(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors duration-200",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] transition-colors duration-200",
         selected ? "bg-accent font-semibold text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink",
         className,
       )}

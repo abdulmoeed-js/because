@@ -18,7 +18,8 @@ import { features } from "@/lib/features";
 import { openWinForm } from "@/lib/win-form";
 import { WinSheet } from "@/components/log/win-sheet";
 import { AccountPill } from "@/components/auth/account-pill";
-import { sections } from "@/components/shell/nav";
+import { sections, you } from "@/components/shell/nav";
+import { useAuth } from "@/lib/auth";
 import { useInbox } from "@/lib/inbox";
 import { useClock } from "@/lib/use-clock";
 import { useKeyboardOpen } from "@/lib/use-media";
@@ -26,7 +27,7 @@ import { useKeyboardOpen } from "@/lib/use-media";
 const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 
-/** Single-key shortcuts on keyboards: T Today, R Record, Y You, N new entry, / search. */
+/** Single-key shortcuts on keyboards: T Today, R Record, V Review, Y You, N new win, / search. */
 function Shortcuts() {
   const router = useRouter();
   useEffect(() => {
@@ -34,7 +35,7 @@ function Shortcuts() {
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
       const k = e.key.toLowerCase();
-      const s = sections.find((x) => x.key === k);
+      const s = [...sections, you].find((x) => x.key === k);
       if (s) {
         e.preventDefault();
         router.push(s.href);
@@ -57,7 +58,7 @@ function Shortcuts() {
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={clsx("font-display text-2xl font-black uppercase tracking-[-0.02em] text-accent-strong", className)}>
+    <span className={clsx("font-display text-[24px] font-black uppercase tracking-[-0.02em] text-accent-strong", className)}>
       Because
     </span>
   );
@@ -65,8 +66,8 @@ export function Wordmark({ className }: { className?: string }) {
 
 /**
  * One column on every screen size (up to 1040 px of content on laptops, used edge to edge), with:
- * - a top bar holding the purple wordmark and your account;
- * - a floating dock (it steps aside while the on-screen keyboard is open) with the three places (Today, Record, You) and a Add win button.
+ * - a top bar holding the purple wordmark and your account and You;
+ * - a floating dock (it steps aside while the on-screen keyboard is open) with the three places (Today, Record, Review) and an Add win button.
  *   On pointer devices the icons magnify as the cursor passes (off with reduced motion).
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -81,13 +82,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/" aria-label="Because, home" className="rounded-full">
             <Wordmark />
           </Link>
-          <AccountPill />
+          <div className="flex items-center gap-2">
+            <AccountPill />
+            <YouLink />
+          </div>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1120px] px-4 pb-36 pt-2 outline-none tablet:px-10 tablet:pt-4 print:p-0">{children}</main>
       <Dock />
       <WinSheet />
     </div>
+  );
+}
+
+/** You, top right on every screen. Once signed in, the account initial does this job. */
+function YouLink() {
+  const active = you.match(usePathname());
+  if (useAuth().status === "in") return null;
+  return (
+    <Link href={you.href} aria-label={you.label} title={you.label} aria-current={active ? "page" : undefined} className={clsx("flex size-11 items-center justify-center rounded-full transition-colors", active ? "bg-accent text-accent-ink" : "text-accent-strong hover:bg-accent-soft")}>
+      <you.icon className="size-6" strokeWidth={1.75} aria-hidden />
+    </Link>
   );
 }
 
@@ -148,7 +163,7 @@ function NewButton({ mouseX, onClick }: { mouseX: MotionValue<number>; onClick: 
           <Plus className="size-full" strokeWidth={2.25} aria-hidden />
         </motion.span>
       </motion.span>
-      <span className="text-[12px] font-semibold leading-none text-accent-strong desktop:text-[13px]">Add win</span>
+      <span className="text-[13px] font-semibold leading-none text-accent-strong desktop:text-[13px]">Add win</span>
       <span className="h-1" />
     </button>
   );
@@ -199,15 +214,15 @@ function DockItem({
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 500, damping: 15 }}
-            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-strong px-1 text-[11px] font-bold text-white tabular ring-2 ring-white"
+            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-strong px-1 text-[13px] font-bold text-white tabular ring-2 ring-white"
             aria-hidden
           >
             {badge > 9 ? "9+" : badge}
           </motion.span>
         )}
       </motion.span>
-      {badge > 0 && <span className="sr-only">, {features.inbox ? `${badge} in your inbox` : `${badge} ${badge === 1 ? "win needs" : "wins need"} a result`}</span>}
-      <span className={clsx("text-[12px] leading-none desktop:text-[13px]", active ? "font-semibold text-accent-strong" : "font-medium text-ink-600 group-hover:text-ink")}>{label}</span>
+      {badge > 0 && <span className="sr-only">, {features.inbox ? `${badge} in your inbox` : `${badge} ${badge === 1 ? "win" : "wins"} missing what changed`}</span>}
+      <span className={clsx("text-[13px] leading-none desktop:text-[13px]", active ? "font-semibold text-accent-strong" : "font-medium text-ink-600 group-hover:text-ink")}>{label}</span>
       {/* Running-app dot under the active item. */}
       <span className="flex h-1 items-center">
         {active && <motion.span layoutId="dock-dot" transition={spring} className="size-1 rounded-full bg-accent-strong" />}

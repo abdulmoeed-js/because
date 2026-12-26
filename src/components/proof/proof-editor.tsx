@@ -31,8 +31,8 @@ const inputCls =
   "w-full rounded-[var(--radius-input)] bg-page px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent";
 
 /**
- * Proof for one win: link, quote (speaker role only), screenshot, count, or safe context
- * when there is no proof. Confidential mode keeps only the one line plus counts and context.
+ * Proof for one win: link, quote (speaker role only), screenshot, count, or where it
+ * happened and who saw it. Confidential mode keeps only the one line plus counts and where it happened.
  */
 export function ProofEditor({
   value,
@@ -79,7 +79,7 @@ export function ProofEditor({
           );
         })}
         <Chip selected={showContext} onClick={() => setShowContext((v) => !v)}>
-          <MapPin className="size-4" strokeWidth={1.75} aria-hidden /> No proof? Add context
+          <MapPin className="size-4" strokeWidth={1.75} aria-hidden /> {showContext ? "Where it happened" : "+ Where it happened"}
         </Chip>
       </div>
 
@@ -94,7 +94,7 @@ export function ProofEditor({
         {showContext && (
           <motion.div key="ctx" layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
             <div className="flex flex-col gap-3 rounded-[var(--radius-action)] bg-accent-soft/70 p-3">
-              <p className="text-[13px] text-accent-ink">No link or quote? Note where it happened and who saw it. The date and time are saved for you.</p>
+              <p className="text-[15px] text-accent-ink">Say where it happened and who saw it. The date and time are saved for you.</p>
               <ChipGroup label="Where" options={wherePlaces} value={value.context.where ? [value.context.where] : []} onToggle={(w) => set({ context: { ...value.context, where: value.context.where === w ? undefined : w } })} />
               <ChipGroup
                 label="Who saw it (role only)"
@@ -113,7 +113,7 @@ export function ProofEditor({
       <AnimatePresence initial={false}>
         {showType && !pickType && (
           <motion.div key="auto" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[13px] text-ink-600">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[15px] text-ink-600">
               {value.proofType ?? suggested ? (
                 <>
                   <Sparkles className="size-3.5 text-accent-strong" strokeWidth={1.75} aria-hidden />
@@ -122,7 +122,7 @@ export function ProofEditor({
               ) : (
                 <span>We&apos;ll label the kind of proof for you.</span>
               )}
-              <button type="button" onClick={() => setPickType(true)} className="min-h-10 rounded-full px-2 font-semibold text-accent-strong underline-offset-4 hover:underline">
+              <button type="button" onClick={() => setPickType(true)} className="min-h-11 rounded-full px-2 font-semibold text-accent-strong underline-offset-4 hover:underline">
                 Change
               </button>
             </p>
@@ -131,7 +131,7 @@ export function ProofEditor({
         {showType && pickType && (
           <motion.div key="type" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
             <div className="flex flex-col gap-2 pt-1">
-              <span className="text-[13px] text-ink-600">What kind of proof is this?</span>
+              <span className="text-[15px] text-ink-600">What kind of proof is this?</span>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Proof type">
                 {(Object.keys(proofTypeLabel) as ProofType[]).map((t) => (
                   <Chip key={t} selected={value.proofType === t} title={proofTypeHint[t]} onClick={() => set({ proofType: value.proofType === t ? undefined : t })}>
@@ -141,7 +141,7 @@ export function ProofEditor({
                 ))}
               </div>
               <AnimatePresence mode="wait" initial={false}>
-                <motion.p key={value.proofType ?? suggested ?? "none"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-[13px] text-ink-600">
+                <motion.p key={value.proofType ?? suggested ?? "none"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-[15px] text-ink-600">
                   {value.proofType
                     ? proofTypeHint[value.proofType]
                     : suggested
@@ -173,7 +173,7 @@ export function ProofEditor({
           <span className="flex items-center gap-1.5 text-[15px] font-semibold">
             {value.confidential ? <EyeOff className="size-4 text-accent-strong" strokeWidth={1.75} aria-hidden /> : <ShieldCheck className="size-4 text-accent-strong" strokeWidth={1.75} aria-hidden />} Keep it confidential
           </span>
-          <span className="text-[13px] text-ink-600">Saves only your one line, counts and context. No links or quotes.</span>
+          <span className="text-[15px] text-ink-600">Saves only your words and where it happened. No links or quotes.</span>
         </span>
       </label>
     </div>
@@ -210,7 +210,7 @@ function ProofItem({ proof, idPrefix, onChange, onRemove }: { proof: Proof; idPr
       {proof.kind === "quote" && (
         <>
           <textarea id={id} rows={2} placeholder={"\u201CThis saved us a week.\u201D"} value={proof.text ?? ""} onChange={(e) => onChange({ text: e.target.value })} className={clsx(inputCls, "resize-none")} aria-label="What they said" />
-          <span className="text-[13px] text-accent-ink">Who said it? Role only, never a name.</span>
+          <span className="text-[15px] text-accent-ink">Who said it? Role only, never a name.</span>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Who said it">
             {speakerRoles.map((r) => (
               <Chip key={r} selected={proof.speakerRole === r} className={proof.speakerRole === r ? undefined : "bg-page!"} onClick={() => onChange({ speakerRole: proof.speakerRole === r ? undefined : r })}>
@@ -252,9 +252,9 @@ function LinkInput({ id, proof, onChange }: { id: string; proof: Proof; onChange
         aria-invalid={bad ? true : undefined}
       />
       {bad ? (
-        <span className="text-[13px] text-danger-ink">That doesn&apos;t look like a link. Try pasting the full address.</span>
+        <span className="text-[15px] text-danger-ink">That doesn&apos;t look like a link. Try pasting the full address.</span>
       ) : proof.url && isUrl(proof.url) ? (
-        <span className="text-[13px] text-accent-ink">Linked to {hostOf(proof.url)}. Only you can open it from here.</span>
+        <span className="text-[15px] text-accent-ink">Linked to {hostOf(proof.url)}. Only you can open it from here.</span>
       ) : null}
     </>
   );
@@ -285,7 +285,7 @@ function ScreenshotInput({ id, proof, onChange }: { id: string; proof: Proof; on
 
   return (
     <>
-      <div role="note" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-[13px] leading-snug text-warning-ink">
+      <div role="note" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-[15px] leading-snug text-warning-ink">
         <EyeOff className="mt-0.5 size-4 flex-none" strokeWidth={1.75} aria-hidden />
         <span>
           <b>Check before you add it.</b> Screenshots can show client names, customer data or internal numbers, and your employer may not allow copies outside work tools. Crop or blur private details. If it&apos;s sensitive, describe it in words and turn on <b>Keep it confidential</b> below instead.
@@ -296,12 +296,12 @@ function ScreenshotInput({ id, proof, onChange }: { id: string; proof: Proof; on
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL */}
           <img src={url} alt="Your screenshot" className="h-20 w-28 rounded-xl object-cover" />
-          <button type="button" onClick={() => ref.current?.click()} className="text-[13px] font-semibold text-accent-strong">
+          <button type="button" onClick={() => ref.current?.click()} className="text-[15px] font-semibold text-accent-strong">
             Replace
           </button>
         </div>
       ) : (
-        <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="flex h-20 items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-accent bg-page text-sm font-semibold text-accent-strong disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={() => ref.current?.click()} className="flex h-20 items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-accent bg-page text-[15px] font-semibold text-accent-strong disabled:opacity-60">
           <Camera className="size-4" strokeWidth={1.75} aria-hidden /> {busy ? "Adding…" : "Choose a screenshot"}
         </button>
       )}

@@ -39,7 +39,7 @@ export function RolesCard() {
           <h2 className="flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
             {features.multipleRoles ? "Your roles" : "Your role"}
           </h2>
-          <p className="text-[13px] text-ink-600">{features.multipleRoles ? "A day job, a side project, a volunteer role. Each has its own ideas, and you can filter and export by role." : "Ideas and suggestions follow your role. Change it any time."}</p>
+          <p className="text-[15px] text-ink-600">{features.multipleRoles ? "A day job, a side project, a volunteer role. Each has its own ideas, and you can filter and export by role." : "Ideas and suggestions follow your role. Change it any time."}</p>
         </div>
       </div>
 
@@ -85,9 +85,9 @@ export function RolesCard() {
                   value={p.name}
                   aria-label="Role name"
                   onChange={(e) => roleProfiles.update(p.id, { name: e.target.value })}
-                  className="min-h-10 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-[15px] font-semibold text-ink focus:bg-surface focus:outline-none"
+                  className="min-h-11 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-[15px] font-semibold text-ink focus:bg-surface focus:outline-none"
                 />
-                <label className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-chip px-3 text-[13px] text-ink-600">
+                <label className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-chip px-3 text-[13px] text-ink-600">
                   Ideas
                   <select value={p.pack} onChange={(e) => roleProfiles.update(p.id, { pack: e.target.value as RoleId })} className="cursor-pointer bg-transparent font-semibold text-ink focus:outline-none">
                     {rolePacks.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
@@ -115,22 +115,22 @@ export function RolesCard() {
       <AnimatePresence initial={false} mode="wait">
         {adding ? (
           <motion.form key="form" onSubmit={add} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="flex flex-wrap items-center gap-2 overflow-hidden">
-            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Side project" aria-label="New role name" className="min-h-10 min-w-0 flex-1 rounded-full bg-page px-4 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-accent" />
-            <label className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-page px-3 text-[13px] text-ink-600">
+            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Side project" aria-label="New role name" className="min-h-11 min-w-0 flex-1 rounded-full bg-page px-4 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-accent" />
+            <label className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-page px-3 text-[13px] text-ink-600">
               Ideas
               <select value={pack} onChange={(e) => setPack(e.target.value as RoleId)} aria-label="Ideas for the new role" className="cursor-pointer bg-transparent font-semibold text-ink focus:outline-none">
                 {rolePacks.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
               </select>
             </label>
-            <Button type="submit" className="h-10 px-4 text-[15px]">Add role</Button>
+            <Button type="submit" className="h-11 px-4 text-[15px]">Add role</Button>
             <Button type="button" variant="ghost" className="h-10 px-3 text-[15px]" onClick={() => setAdding(false)}>Cancel</Button>
           </motion.form>
         ) : !features.multipleRoles ? null : roles.profiles.length < MAX_ROLES ? (
-          <motion.button key="add" type="button" initial={{ opacity: 0 }} animate={{ opacity: 1 }} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => setAdding(true)} className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-accent px-4 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-accent-soft">
+          <motion.button key="add" type="button" initial={{ opacity: 0 }} animate={{ opacity: 1 }} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} onClick={() => setAdding(true)} className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-accent px-4 text-[15px] font-semibold text-accent-strong transition-colors hover:bg-accent-soft">
             <Plus className="size-4" strokeWidth={2} aria-hidden /> Add another role
           </motion.button>
         ) : (
-          <p key="max" className="text-[13px] text-ink-600">You can have up to {MAX_ROLES} roles.</p>
+          <p key="max" className="text-[15px] text-ink-600">You can have up to {MAX_ROLES} roles.</p>
         )}
       </AnimatePresence>
     </Card>

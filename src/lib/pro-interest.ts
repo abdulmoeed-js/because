@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { localValue } from "@/lib/local-value";
 import { track } from "@/lib/analytics";
 
-/** "I want Pro" on this device. Counts willingness to pay before any price is charged. */
+/** "Tell us you want Pro" on this device. Counts willingness to pay before any price is charged. */
 const proInterest = localValue<boolean>("because.pro-interest.v1", false);
 
 export const useProInterest = () => useSyncExternalStore(proInterest.subscribe, proInterest.get, () => false);

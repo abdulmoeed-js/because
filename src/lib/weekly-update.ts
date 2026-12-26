@@ -16,7 +16,7 @@ import type { Entry } from "./types";
  */
 export const MAX_WINS = 3;
 
-/** The top win first, then wins with a result, newest first. */
+/** The best win first, then wins that say what changed, newest first. */
 export function shareable(wins: Entry[], topId?: string) {
   return wins
     .filter((e) => !e.confidential)

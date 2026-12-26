@@ -39,7 +39,7 @@ export function SlotRow({ date, slot, entries, state, onFixResult, dense = false
                 {entries.map((e, i) => <EntryRow key={e.id} index={i} entry={e} onFixResult={onFixResult} dense={dense} />)}
               </AnimatePresence>
             </ul>
-            {status && !dense && <p className="px-4 pb-1 text-[13px] text-ink-600">{status}</p>}
+            {status && !dense && <p className="px-4 pb-1 text-[15px] text-ink-600">{status}</p>}
           </>
         ) : (
           <button
@@ -58,7 +58,7 @@ export function SlotRow({ date, slot, entries, state, onFixResult, dense = false
               </span>
             ) : null}
             {status && (
-              <span className="flex items-center gap-1.5 text-[14px] text-ink-600">
+              <span className="flex items-center gap-1.5 text-[15px] text-ink-600">
                 {slot.kind === "break" ? <Coffee className="size-4" strokeWidth={1.75} aria-hidden /> : slot.quiet ? <Moon className="size-4" strokeWidth={1.75} aria-hidden /> : null}
                 {status}
               </span>

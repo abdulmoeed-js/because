@@ -16,7 +16,7 @@ export const QUESTIONS: { id: QuestionId; title: string; empty: string; starters
   { id: "well", title: "What went well?", empty: "Nothing saved for this one yet. What are you glad you got done?", starters: ["Finished ", "Helped ", "Improved "] },
   { id: "hard", title: "What challenges did you overcome?", empty: "None of your wins mention a problem. Was anything harder than it looked?", starters: ["Fixed ", "Kept going when ", "Found a way around "] },
   { id: "learned", title: "What did you learn?", empty: "Only you know this one. A single line is enough.", starters: ["I learned that ", "Next time I will ", "I got better at "] },
-  { id: "impact", title: "What impact did your work create?", empty: "Add a result to a win and it shows up here.", starters: ["Because of my work, ", "My team could ", "Customers now "] },
+  { id: "impact", title: "What changed because of your work?", empty: "Say what changed on a win and it shows up here.", starters: ["Because of my work, ", "My team could ", "Customers now "] },
   { id: "next", title: "What should you focus on next?", empty: "What do you want to do more of, or finish?", starters: ["Finish ", "Keep improving ", "Ask for help with "] },
 ];
 

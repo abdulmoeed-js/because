@@ -35,7 +35,7 @@ export function ResultHelper({ queue, onClose }: { queue: Entry[]; onClose: () =
     setDone(total);
     if (index + 1 < queue.length) setIndex(index + 1);
     else {
-      if (total > 1) toast(`${total} results added. Your review just got easier.`);
+      if (total > 1) toast(`${total} wins now say what changed. Your review just got easier.`);
       onClose();
     }
   }
@@ -121,7 +121,7 @@ function HelperFlow({ entry, position, onDone, onClose }: { entry: Entry; positi
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={spring} className="flex flex-col gap-3">
-          <h2 id="rh-title" className="text-[22px] font-bold leading-7">{steps[step]}</h2>
+          <h2 id="rh-title" className="text-[24px] font-bold leading-7">{steps[step]}</h2>
           <div ref={firstRef} className="flex flex-wrap gap-2" role="group" aria-label={steps[step]}>
             {step === 0 &&
               whoOptions(role.id).map((w) => (
@@ -145,12 +145,12 @@ function HelperFlow({ entry, position, onDone, onClose }: { entry: Entry; positi
           {step === 1 && (
             <form onSubmit={(e) => { e.preventDefault(); if (own.trim()) setStep(2); }} className="flex gap-2">
               <input value={own} onChange={(e) => setOwn(e.target.value)} placeholder="Or say it your way" aria-label="What changed, in your words" className="min-w-0 flex-1 rounded-full bg-chip px-4 py-2.5 text-[15px] placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent" />
-              <Button type="submit" variant="secondary" className="h-11 px-4 text-sm" disabled={!own.trim()}>Next</Button>
+              <Button type="submit" variant="secondary" className="h-11 px-4 text-[15px]" disabled={!own.trim()}>Next</Button>
             </form>
           )}
           {step === 2 && (
             <div className="flex flex-wrap justify-end gap-2 pt-1">
-              <Button variant="ghost" onClick={() => onDone(false)} className="h-11 px-4 text-sm">Not now</Button>
+              <Button variant="ghost" onClick={() => onDone(false)} className="h-11 px-4 text-[15px]">Not now</Button>
               <Button onClick={() => save(undefined)} className="h-11">Save without size</Button>
             </div>
           )}
@@ -190,5 +190,5 @@ export function Burst() {
 }
 
 const lower = (s: string) => (s ? s[0].toLowerCase() + s.slice(1) : s);
-const cheers = ["That's proof. Nice.", "Result added. Future you is grateful.", "Now that's a sentence a manager remembers.", "Impact, on the record."];
+const cheers = ["Saved. That makes your win stronger.", "Saved. Your next review just got easier.", "Saved. Now your win says why it mattered."];
 const pickCheer = () => cheers[Math.floor(Math.random() * cheers.length)];

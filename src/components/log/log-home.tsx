@@ -77,7 +77,7 @@ export function LogHome({ toggle }: { toggle: React.ReactNode }) {
         summary={
           now ? (
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {entries.length ? <WinsCaptured count={counts[today] ?? 0} when="today" /> : <span>Keep proof of your impact, one line at a time.</span>}
+              {entries.length ? <WinsCaptured count={counts[today] ?? 0} when="today" /> : <span>Save what you did, one line at a time.</span>}
               {run > 0 && (
                 <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><span><AnimatedNumber value={run} />-week streak</span></span>
               )}
@@ -102,7 +102,7 @@ export function LogHome({ toggle }: { toggle: React.ReactNode }) {
             {day && <span className="ml-1.5 font-medium text-ink-600 tabular">· {shown.length} {shown.length === 1 ? "win" : "wins"}</span>}
           </h2>
           {day && (
-            <button type="button" onClick={() => setDay(null)} className="min-h-10 rounded-full px-3 text-[14px] font-semibold text-accent-strong hover:bg-accent-soft">
+            <button type="button" onClick={() => setDay(null)} className="min-h-11 rounded-full px-3 text-[15px] font-semibold text-accent-strong hover:bg-accent-soft">
               Show whole week
             </button>
           )}
@@ -124,7 +124,7 @@ export function LogHome({ toggle }: { toggle: React.ReactNode }) {
           </div>
         )}
         {isThisWeek && earlierCount > 0 && (
-          <Link href="/history" className="group inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-accent-strong hover:bg-accent-soft">
+          <Link href="/history" className="group inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-3 text-[15px] font-semibold text-accent-strong hover:bg-accent-soft">
             {earlierCount} earlier {earlierCount === 1 ? "win" : "wins"} in your Record
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
           </Link>
@@ -154,7 +154,7 @@ function SampleWin() {
       <p className="text-[17px] font-semibold leading-snug text-accent-ink">
         Because I rebuilt the intake form, new joiners finish onboarding in 2 days, not 5.
       </p>
-      <p className="text-[14px] text-ink-600">
+      <p className="text-[15px] text-ink-600">
         Write what you did, then what changed because of it. Small things count. Your first win shows up here.
       </p>
     </motion.div>

@@ -18,7 +18,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.id)}
-            className={clsx("relative min-h-10 flex-1 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold transition-colors tablet:flex-none tablet:px-4", on ? "text-accent-ink" : "text-ink-600 hover:text-ink")}
+            className={clsx("relative min-h-11 flex-1 whitespace-nowrap rounded-full px-3 text-[15px] font-semibold transition-colors tablet:flex-none tablet:px-4", on ? "text-accent-ink" : "text-ink-600 hover:text-ink")}
           >
             {on && <motion.span layoutId={id} transition={spring} aria-hidden className="absolute inset-0 rounded-full bg-accent" />}
             <span className="relative">{o.label}</span>

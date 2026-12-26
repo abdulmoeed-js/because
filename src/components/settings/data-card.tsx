@@ -33,7 +33,7 @@ export function DataCard({ count, className }: { count: number; className?: stri
         <IconRing><Download className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
         <div>
           <h2 className="text-[17px] font-bold text-ink">Your data</h2>
-          <p className="text-[13px] text-ink-600">It&apos;s yours. Take all of it, or wipe it, any time.</p>
+          <p className="text-[15px] text-ink-600">It&apos;s yours. Take all of it, or wipe it, any time.</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">

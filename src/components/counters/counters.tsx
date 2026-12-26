@@ -49,7 +49,7 @@ export function Counters() {
         )}
       </div>
 
-      {counters.length === 0 && <p className="text-sm text-ink-600">Count the things you do again and again. Small numbers add up to proof.</p>}
+      {counters.length === 0 && <p className="text-[15px] text-ink-600">Count the things you do again and again. Small numbers add up to proof.</p>}
 
       {counters.length > 0 && (
         <ul className="grid grid-cols-2 gap-2 tablet:grid-cols-3 desktop:grid-cols-4">
@@ -92,7 +92,7 @@ export function Counters() {
                   aria-label="New counter name"
                   className="min-w-0 flex-1 rounded-full bg-page px-4 py-2.5 text-[15px] placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent"
                 />
-                <button type="submit" disabled={!custom.trim()} className="rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink disabled:opacity-50">
+                <button type="submit" disabled={!custom.trim()} className="rounded-full bg-accent px-4 text-[15px] font-semibold text-accent-ink disabled:opacity-50">
                   Add
                 </button>
               </form>
@@ -164,7 +164,7 @@ function CounterTile({ counter, week, quarter }: { counter: Counter; week: strin
               {bursts.map((id) => (
                 <motion.span
                   key={id}
-                  className="pointer-events-none absolute -top-2 text-sm font-bold text-accent-strong"
+                  className="pointer-events-none absolute -top-2 text-[15px] font-bold text-accent-strong"
                   initial={{ opacity: 1, y: 0 }}
                   animate={{ opacity: 0, y: -26 }}
                   exit={{ opacity: 0 }}

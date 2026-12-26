@@ -14,7 +14,7 @@ const variants: Record<Variant, string> = {
   dark: "bg-ink text-white hover:bg-ink/90 hover:shadow-[0_8px_20px_rgba(14,15,12,0.22)]",
 };
 const sizes: Record<Size, string> = {
-  md: "h-12 px-5 text-base",
+  md: "h-12 px-5 text-[17px]",
   lg: "h-14 px-6 text-[17px]",
 };
 
