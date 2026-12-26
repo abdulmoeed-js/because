@@ -9,6 +9,7 @@ import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { Card, IconRing } from "@/components/ui/card";
 import { signOut, useAuth } from "@/lib/auth";
+import { releaseDevice } from "@/lib/device-owner";
 import { syncNow, useSyncStatus } from "@/lib/sync";
 import { useClock } from "@/lib/use-clock";
 import { track } from "@/lib/analytics";
@@ -55,6 +56,7 @@ export function AccountCard() {
     }
     track("account_deleted");
     await signOut();
+    releaseDevice();
     toast("Account deleted. Your log is still on this device.");
   }
 
@@ -73,15 +75,15 @@ export function AccountCard() {
       <div className="flex items-center gap-3 rounded-[16px] bg-white px-4 py-3" aria-live="polite">
         <span className={clsx("size-2.5 shrink-0 rounded-full", sync.state === "error" ? "bg-danger" : "bg-accent-strong", sync.state === "syncing" && "animate-pulse")} aria-hidden />
         <span className="flex-1 text-[14px] text-ink">
-          {sync.state === "syncing" ? "Backing up…" : sync.state === "error" ? "Backup paused. We'll try again." : ago ? `Backed up ${ago}` : "Backed up"}
+          {sync.state === "syncing" ? "Backing up…" : sync.state === "error" ? "Backup paused. We'll try again." : ago ? `Backed up ${ago}` : "Checking your backup…"}
         </span>
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
           onClick={async () => {
             track("sync_manual");
-            await syncNow();
-            toast("Your record is backed up.");
+            if (await syncNow()) toast("Your record is backed up.");
+            else toast.error("Couldn't back up. Check your internet and try again. Your record is still on this device.");
           }}
           disabled={sync.state === "syncing"}
           className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-[13px] font-semibold text-accent-strong hover:bg-accent/60 disabled:opacity-50"
@@ -98,7 +100,7 @@ export function AccountCard() {
           onClick={async () => {
             await signOut();
             track("signed_out");
-            toast("Signed out. Your log stays on this device.");
+            toast("Signed out. Your log stays on this device.", { description: "Sharing this computer? Use \"Delete everything on this device\" in Settings." });
           }}
         >
           <LogOut className="size-4" strokeWidth={1.75} aria-hidden /> Sign out

@@ -10,10 +10,12 @@ import { dateKey } from "./shift-store";
  * and the reminder the person picked. On this device until sign-up; reminders send after sign-up.
  */
 export type WeekRecap = { doneAt?: string; skipped?: boolean; topId?: string };
-export type Reminder = { day: number; time: string; email: boolean; push: boolean };
+/** emailAt is when the person turned email on. Email used to start on, so without it nobody chose it. */
+export type Reminder = { day: number; time: string; email: boolean; emailAt?: string; push: boolean };
 
 /** day uses JS numbering: 0 Sunday … 5 Friday. */
-export const DEFAULT_REMINDER: Reminder = { day: 5, time: "16:00", email: true, push: false };
+export const DEFAULT_REMINDER: Reminder = { day: 5, time: "16:00", email: false, push: false };
+export const emailOn = (r: Reminder) => r.email && Boolean(r.emailAt);
 export const DAYS = [
   { day: 1, label: "Mon" },
   { day: 2, label: "Tue" },
