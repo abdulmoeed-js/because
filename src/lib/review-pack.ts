@@ -83,6 +83,9 @@ export function buildReviewPack(wins: Entry[], counters: Counter[], span: Span):
   };
 }
 
+/** One review pack, paid once. Shown as "coming soon" until checkout exists. */
+export const PACK_PRICE = "$8.99";
+
 /** The last line of every pack, so a reader knows what it is. */
 export const PACK_NOTE = "Written by me from my own work log. Because does not check it.";
 
