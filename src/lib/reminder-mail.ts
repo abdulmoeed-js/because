@@ -36,12 +36,19 @@ export function localNow(timeZone: string, now = new Date()) {
   return { weekday, minutes, monday };
 }
 
+/**
+ * The job runs once in every hour, at any minute of it. A Sunday reminder after 22:00 goes out from 22:00,
+ * so a run always lands before the week turns over.
+ */
+const SUNDAY_LATEST = 22 * 60;
+
 /** True once this week's reminder moment has passed in the person's own time zone. */
 export function reminderDue(weekday: number, minutes: number, recapDay: number, recapTime: string) {
   const [h, m] = recapTime.split(":").map(Number);
   const dueIndex = (recapDay + 6) % 7; // Monday = 0
   const nowIndex = (weekday + 6) % 7;
-  return nowIndex > dueIndex || (nowIndex === dueIndex && minutes >= h * 60 + m);
+  const due = dueIndex === 6 ? Math.min(h * 60 + m, SUNDAY_LATEST) : h * 60 + m;
+  return nowIndex > dueIndex || (nowIndex === dueIndex && minutes >= due);
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

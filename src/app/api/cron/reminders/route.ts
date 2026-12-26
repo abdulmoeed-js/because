@@ -7,7 +7,8 @@ import { mailer, mailFrom } from "@/lib/mailer";
  * GET /api/cron/reminders  (Authorization: Bearer CRON_SECRET)
  * Sends the weekly recap email to everyone whose reminder time has passed in their own time zone,
  * at most once a week, and never when this week's recap is already done or skipped.
- * Safe to call as often as you like: hourly gives on-time emails, daily still works.
+ * vercel.json calls it every hour: 24 once-a-day jobs, because Vercel's free plan refuses an hourly one.
+ * Safe to call as often as you like.
  */
 type Prefs = { recap_weekday: number; recap_time: string; timezone: string; last_reminded_week: string | null; id: string };
 type VaultData = { keys?: Record<string, unknown> };

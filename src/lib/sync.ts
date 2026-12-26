@@ -5,7 +5,9 @@ import { supabaseBrowser } from "./supabase";
 import { authStore } from "./auth";
 import { announceSynced, onLocalWrite, touchedTimes } from "./local-value";
 import { readDeleted, writeDeleted, type Tombstones } from "./tombstones";
-import { DEFAULT_REMINDER, type Reminder } from "./recap-store";
+import { KEYS } from "./sync-keys";
+import { isDeviceOwner, markBackedUp } from "./device-owner";
+import { DEFAULT_REMINDER, emailOn, type Reminder } from "./recap-store";
 import { byWorkTime } from "./work-time";
 import type { Entry } from "./types";
 
@@ -17,24 +19,6 @@ import type { Entry } from "./types";
  * - single settings take whichever device changed them last.
  * Screenshots stay on the device they were taken on.
  */
-
-type Kind = "list" | "map" | "value" | "raw";
-const KEYS: Record<string, Kind> = {
-  "because.entries.v1": "list",
-  "because.counters.v1": "list",
-  "because.filters.v1": "list",
-  "because.recaps.v1": "map",
-  "because.days.v1": "map",
-  "because.hourmarks.v1": "map",
-  "because.inbox.v1": "map",
-  "because.reviews.v1": "map",
-  "because.review-pack.v1": "map",
-  "because.roles.v1": "value",
-  "because.role.v1": "raw",
-  "because.shift.v1": "value",
-  "because.reminder.v1": "value",
-  "because.pro-interest.v1": "value",
-};
 
 export type Vault = { v: 1; keys: Record<string, unknown>; touched: Record<string, string>; deleted: Tombstones };
 type Item = { id: string; updatedAt?: string; loggedAt?: string; createdAt?: string };
@@ -137,11 +121,11 @@ const syncStore = {
 };
 export const useSyncStatus = () => useSyncExternalStore(syncStore.subscribe, syncStore.get, () => status);
 
-let running: Promise<number> | null = null;
+let running: Promise<boolean> | null = null;
 let again = false;
 
-/** Pull, merge, write back. Returns how many device keys changed. */
-export function syncNow(): Promise<number> {
+/** Pull, merge, write back. True only when the backup now holds everything on this device. */
+export function syncNow(): Promise<boolean> {
   if (running) {
     again = true;
     return running;
@@ -156,28 +140,31 @@ export function syncNow(): Promise<number> {
   return running;
 }
 
-async function run(): Promise<number> {
+async function run(): Promise<boolean> {
   const auth = authStore.get();
-  if (auth.status !== "in") return 0;
+  if (auth.status !== "in") return false;
   setStatus({ ...status, state: "syncing" });
   try {
     const sb = supabaseBrowser();
     const { data, error } = await sb.from("vaults").select("data").eq("user_id", auth.userId).maybeSingle();
     if (error) throw error;
     const remote = (data?.data as Vault | undefined)?.v === 1 ? (data!.data as Vault) : null;
+    // Someone else signed in (maybe in another tab) while we waited: never mix two records.
+    if (!isDeviceOwner(auth.userId)) throw new Error("this device now belongs to another account");
     const merged = mergeVaults(localVault(), remote);
     const changed = applyLocally(merged);
     if (JSON.stringify(merged) !== JSON.stringify(remote)) {
       const { error: upErr } = await sb.from("vaults").upsert({ user_id: auth.userId, data: merged });
       if (upErr) throw upErr;
     }
+    if (isDeviceOwner(auth.userId)) markBackedUp(merged.touched);
     await pushProfile(auth.userId, merged);
     setStatus({ state: "idle", lastAt: new Date().toISOString(), pulled: changed.length });
-    return changed.length;
+    return true;
   } catch (e) {
     console.error("sync failed", e);
     setStatus({ ...status, state: "error" });
-    return 0;
+    return false;
   }
 }
 
@@ -188,12 +175,13 @@ async function pushProfile(userId: string, v: Vault) {
   const role = v.keys["because.role.v1"] as string | undefined;
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const profile = { recap_weekday: r.day, recap_time: r.time, timezone, ...(role ? { role } : {}) };
-  const sig = JSON.stringify([profile, r.email]);
+  const email = emailOn(r);
+  const sig = JSON.stringify([profile, email]);
   if (sig === lastProfile) return;
   const sb = supabaseBrowser();
   const { error } = await sb.from("profiles").update(profile).eq("id", userId);
   if (error) throw error;
-  const { error: e2 } = await sb.from("reminder_prefs").update({ enabled: r.email }).eq("user_id", userId).eq("channel", "email");
+  const { error: e2 } = await sb.from("reminder_prefs").update({ enabled: email, opted_in_at: email ? r.emailAt : null }).eq("user_id", userId).eq("channel", "email");
   if (e2) throw e2;
   lastProfile = sig;
 }

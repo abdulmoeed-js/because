@@ -6,7 +6,7 @@ import { Bell, Lock, Mail, MessageCircle, Smartphone } from "lucide-react";
 import clsx from "clsx";
 import { toast } from "sonner";
 import { Card, IconRing } from "@/components/ui/card";
-import { DAYS, setReminder, useReminder, type Reminder } from "@/lib/recap-store";
+import { DAYS, emailOn, setReminder, useReminder, type Reminder } from "@/lib/recap-store";
 import { spring } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
 
@@ -14,12 +14,13 @@ import { useAuth } from "@/lib/auth";
 export function ReminderCard() {
   const r = useReminder();
   const auth = useAuth();
+  const email = emailOn(r);
   const emailNote =
     auth.status === "in" ? `To ${auth.email}` : auth.status === "off" ? "Starts once accounts open" : "Sign in to get it by email";
   const save = (patch: Partial<Reminder>, msg?: string) => {
     const next = { ...r, ...patch };
     setReminder(next);
-    track("reminder_changed", { day: next.day, email: next.email, push: next.push });
+    track("reminder_changed", { day: next.day, email: emailOn(next), push: next.push });
     if (msg) toast(msg);
   };
   const dayLabel = DAYS.find((d) => d.day === r.day)?.label ?? "Fri";
@@ -63,7 +64,7 @@ export function ReminderCard() {
 
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-semibold text-ink-600">Remind me by</p>
-        <Channel icon={<Mail className="size-4" strokeWidth={1.75} aria-hidden />} label="Email" note={emailNote} on={r.email} onToggle={() => save({ email: !r.email })} />
+        <Channel icon={<Mail className="size-4" strokeWidth={1.75} aria-hidden />} label="Email" note={emailNote} on={email} onToggle={() => save(email ? { email: false, emailAt: undefined } : { email: true, emailAt: new Date().toISOString() })} />
         <Channel icon={<Smartphone className="size-4" strokeWidth={1.75} aria-hidden />} label="Push notification" note="Coming soon" />
         <Channel icon={<MessageCircle className="size-4" strokeWidth={1.75} aria-hidden />} label="SMS and WhatsApp" pro />
       </div>
