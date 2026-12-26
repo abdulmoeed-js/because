@@ -79,7 +79,7 @@ export function LogHome({ toggle }: { toggle: React.ReactNode }) {
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {entries.length ? <WinsCaptured count={counts[today] ?? 0} when="today" /> : <span>Keep proof of your impact, one line at a time.</span>}
               {run > 0 && (
-                <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><AnimatedNumber value={run} />-week streak</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-accent-strong"><Flame className="size-4" strokeWidth={2} aria-hidden /><span><AnimatedNumber value={run} />-week streak</span></span>
               )}
             </span>
           ) : (

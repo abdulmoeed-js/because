@@ -130,9 +130,9 @@ function ProCard() {
         type="button"
         variant="dark"
         disabled={interested}
-        onClick={() => { markProInterest("review_pack"); toast("Thanks! You'll be first to know when the Review pack opens."); }}
+        onClick={() => { markProInterest("review_pack"); toast("Thanks. This helps us decide when to open the Review pack."); }}
       >
-        {interested ? <><BadgeCheck className="size-4" aria-hidden /> You&apos;re on the list</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
+        {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
       </Button>
     </Card>
   );

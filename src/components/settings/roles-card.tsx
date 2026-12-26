@@ -19,6 +19,9 @@ export function RolesCard() {
   const [pack, setPack] = useState<RoleId>("general");
   const multi = roles.profiles.length > 1;
 
+  // One role: the only choice is which ideas to show, so ask just that.
+  const single = !features.multipleRoles && !multi ? roles.profiles[0] : null;
+
   function add(e: React.FormEvent) {
     e.preventDefault();
     const p = roleProfiles.add(name, pack);
@@ -40,7 +43,21 @@ export function RolesCard() {
         </div>
       </div>
 
-      <ul className="flex flex-col gap-2">
+      {single && (
+        <select
+          value={single.pack}
+          aria-label="Your role"
+          onChange={(e) => {
+            const pack = rolePacks.find((r) => r.id === e.target.value);
+            if (pack) roleProfiles.update(single.id, { pack: pack.id, ...(rolePacks.some((r) => r.label === single.name) ? { name: pack.label } : {}) });
+          }}
+          className="min-h-11 w-full cursor-pointer rounded-full bg-chip px-4 text-[15px] font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+        >
+          {rolePacks.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+        </select>
+      )}
+
+      {!single && <ul className="flex flex-col gap-2">
         <AnimatePresence initial={false}>
           {roles.profiles.map((p) => {
             const active = p.id === roles.active;
@@ -93,7 +110,7 @@ export function RolesCard() {
             );
           })}
         </AnimatePresence>
-      </ul>
+      </ul>}
 
       <AnimatePresence initial={false} mode="wait">
         {adding ? (

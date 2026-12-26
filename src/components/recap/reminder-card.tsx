@@ -64,7 +64,7 @@ export function ReminderCard() {
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-semibold text-ink-600">Remind me by</p>
         <Channel icon={<Mail className="size-4" strokeWidth={1.75} aria-hidden />} label="Email" note={emailNote} on={r.email} onToggle={() => save({ email: !r.email })} />
-        <Channel icon={<Smartphone className="size-4" strokeWidth={1.75} aria-hidden />} label="Push notification" note="Coming soon. We'll save your choice" on={r.push} onToggle={() => save({ push: !r.push })} />
+        <Channel icon={<Smartphone className="size-4" strokeWidth={1.75} aria-hidden />} label="Push notification" note="Coming soon" />
         <Channel icon={<MessageCircle className="size-4" strokeWidth={1.75} aria-hidden />} label="SMS and WhatsApp" pro />
       </div>
       <p className="flex items-start gap-1.5 text-[13px] leading-snug text-ink-600">
@@ -85,7 +85,7 @@ function Channel({ icon, label, note, on, onToggle, pro }: { icon: React.ReactNo
       </span>
       {pro ? (
         <span className="rounded-full bg-accent-ink px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-white">Pro</span>
-      ) : (
+      ) : onToggle && (
         <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className={clsx("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-accent-strong" : "bg-track")}>
           <motion.span className="absolute top-1 size-5 rounded-full bg-white shadow" initial={false} animate={{ left: on ? 24 : 4 }} transition={spring} />
         </button>

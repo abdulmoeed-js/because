@@ -13,16 +13,20 @@ import { ReminderCard } from "@/components/recap/reminder-card";
 import { DataCard } from "@/components/settings/data-card";
 import { AccountCard } from "@/components/settings/account-card";
 import { RolesCard } from "@/components/settings/roles-card";
+import { useAuth } from "@/lib/auth";
 import { useEntries } from "@/lib/entry-store";
 import { markProInterest, useProInterest } from "@/lib/pro-interest";
 import { fadeUp, spring } from "@/lib/motion";
 
-const FREE = ["One-line log, proof and counters", "Backup to your account", "Weekly review and manager update", "Email and push reminders", "Weekly and monthly review drafts", "10 AI writing fixes a week", "Ideas for your role", "Calendar and saved views", "Markdown, CSV and PDF export"];
+/** What works today. Backup and email reminders join the list once accounts are open. */
+const FREE = ["One-line log, proof and counters", "Weekly and monthly review drafts", "Messages to copy and paste", "10 AI writing fixes a week", "Ideas for your role", "Calendar and saved views", "Markdown, CSV and PDF export"];
+const FREE_WITH_ACCOUNT = ["Backup to your account", "Email reminders"];
 const PRO = ["Review pack for appraisal season", "Job search pack: CV bullets and interview stories", "Unlimited AI with a stronger model", "Everything in Free", "Extras: SMS and WhatsApp reminders, phone sign-in"];
 
 export function SettingsView() {
   const entries = useEntries();
   const interested = useProInterest();
+  const accountsOpen = useAuth().status !== "off";
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,7 +46,7 @@ export function SettingsView() {
                 <span className="rounded-full bg-page/80 px-3 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-accent-strong">Free</span>
               </div>
               <div className="relative grid gap-3 tablet:grid-cols-2">
-                <PlanList title="Free" items={FREE} />
+                <PlanList title="Free" items={accountsOpen ? [...FREE, ...FREE_WITH_ACCOUNT] : FREE} />
                 <PlanList title="Pro · coming soon" items={PRO} pro />
               </div>
               <div className="relative flex flex-wrap items-center gap-3">
@@ -50,9 +54,9 @@ export function SettingsView() {
                   type="button"
                   variant="dark"
                   disabled={interested}
-                  onClick={() => { markProInterest("plan"); toast("Thanks! You'll be first to know when Pro opens."); }}
+                  onClick={() => { markProInterest("plan"); toast("Thanks. This helps us decide what to build in Pro."); }}
                 >
-                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> You&apos;re on the list</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
+                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
                 </Button>
                 <Link href="/review-pack" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-ink">
                   <Award className="size-4" strokeWidth={1.75} aria-hidden /> See a Review pack preview
@@ -63,7 +67,7 @@ export function SettingsView() {
           </motion.div>
           <div id="data" className="scroll-mt-32"><DataCard count={entries.length} /></div>
           <Card id="legal" className="flex scroll-mt-32 flex-col gap-1 p-2!">
-            <LinkRow href="/privacy" icon={<ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden />} label="Privacy policy" note="Your employer can't see your record" />
+            <LinkRow href="/privacy" icon={<ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden />} label="Privacy policy" note="What we keep, and why we never share it with your employer" />
             <LinkRow href="/terms" icon={<MessageCircle className="size-5" strokeWidth={1.75} aria-hidden />} label="Terms of use" note="The simple rules" />
           </Card>
       </div>
@@ -100,7 +104,7 @@ function LinkRow({ href, icon, label, note }: { href: string; icon: React.ReactN
   );
 }
 
-const sections = [["account", "Account"], ["reminders", "Reminders"], ["role", "Roles"], ["plan", "Plan"], ["data", "Data"], ["legal", "Privacy"]] as const;
+const sections = [["account", "Account"], ["reminders", "Reminders"], ["role", "Role"], ["plan", "Plan"], ["data", "Data"], ["legal", "Privacy"]] as const;
 
 /** Sticky jump links. A pill slides to the section you are reading. */
 function JumpNav() {

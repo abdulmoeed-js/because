@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Because — proof of your work",
+    name: "Because: proof of your work",
     short_name: "Because",
     description: "A private work log that turns everyday work into proof of impact.",
     start_url: "/",

@@ -68,7 +68,7 @@ export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; fold
         </button>
       )}
       {open && <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex flex-col gap-4">
-        {hidden > 0 && <p className="text-[14px] text-ink-600">{hidden} confidential {hidden === 1 ? "win is" : "wins are"} left out.</p>}
+        {hidden > 0 && <p className="text-[14px] text-ink-600">{hidden} confidential {hidden === 1 ? "win is" : "wins are"} counted above but not used in this draft.</p>}
 
         {QUESTIONS.map((q) => (
           <Answer

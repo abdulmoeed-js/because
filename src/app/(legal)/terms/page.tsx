@@ -85,8 +85,8 @@ export default function Page() {
       </Section>
 
       <Section n={8} id="plans" title="Free and Pro plans" short="Free today. Pro is planned, and you'll see the price before paying anything.">
-        <p>Because is free to use today. The Free plan includes logging, proof, counters, private backup across devices, recaps, exports, email reminders, and a weekly allowance of AI fixes.</p>
-        <p>A paid Pro plan is planned. Tapping &quot;I want Pro&quot; only adds you to the waiting list and doesn&apos;t charge you. Before you can buy anything, we will show you the price, what you get, how billing and cancellation work, and any refund rights you have, and ask you to agree.</p>
+        <p>Because is free to use today. The Free plan includes logging, proof, counters, private backup across devices, reviews, exports, email reminders, and a weekly allowance of AI fixes.</p>
+        <p>A paid Pro plan is planned. Tapping &quot;I want Pro&quot; only counts your interest and doesn&apos;t charge you. Before you can buy anything, we will show you the price, what you get, how billing and cancellation work, and any refund rights you have, and ask you to agree.</p>
         <p>We may change or stop free features over time. If we remove something you rely on, we will give you notice and a way to export your data.</p>
       </Section>
 

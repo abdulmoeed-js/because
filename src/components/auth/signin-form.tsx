@@ -196,7 +196,7 @@ export function SignInForm() {
       </Card>
 
       <ul className="flex flex-col gap-2 text-[13px] text-ink-600">
-        <li className="flex items-start gap-2"><Lock className="mt-0.5 size-4 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden /> Your log is private to you. No employer, manager or team can see it.</li>
+        <li className="flex items-start gap-2"><Lock className="mt-0.5 size-4 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden /> Your log is private to you. We never share it with an employer, manager or team.</li>
         <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden /> We only use your email to sign you in and send reminders you turned on.</li>
       </ul>
       <p className="text-center text-[13px] text-ink-600">

@@ -13,11 +13,11 @@ const description = "A private work log that turns everyday work into proof of i
 
 export const metadata: Metadata = {
   ...(SITE.url ? { metadataBase: new URL(SITE.url) } : {}),
-  title: "Because — proof of your work",
+  title: "Because: proof of your work",
   description,
   applicationName: "Because",
-  openGraph: { title: "Because — proof of your work", description, siteName: "Because", type: "website" },
-  twitter: { card: "summary_large_image", title: "Because — proof of your work", description },
+  openGraph: { title: "Because: proof of your work", description, siteName: "Because", type: "website" },
+  twitter: { card: "summary_large_image", title: "Because: proof of your work", description },
   appleWebApp: { capable: true, title: "Because", statusBarStyle: "default" },
 };
 

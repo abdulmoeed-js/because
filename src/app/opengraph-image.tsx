@@ -12,7 +12,7 @@ export default function OgImage() {
         <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>Proof of your work, even when your job doesn&apos;t have numbers.</div>
         <div style={{ display: "flex", alignSelf: "flex-start", background: "#C7B5FF", borderRadius: 999, padding: "16px 32px", fontSize: 34, fontWeight: 700 }}>Because I rebuilt the form, sales launched early.</div>
       </div>
-      <div style={{ fontSize: 28, color: "#4B2A9C" }}>Private to you. Your employer can&apos;t see it.</div>
+      <div style={{ fontSize: 28, color: "#4B2A9C" }}>Private to you. We never share it with your employer.</div>
     </div>,
     size,
   );

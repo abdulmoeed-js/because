@@ -204,7 +204,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
       </AnimatePresence>
       {slot && <HourType slot={slot} onDone={onDone} />}
       <p className="flex items-center gap-1.5 text-[13px] text-ink-600">
-        <Lock className="size-3.5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden /> Private to you. Your employer can&apos;t see this.{" "}
+        <Lock className="size-3.5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden /> Private. Never shared with your employer.{" "}
         <Link href="/privacy" className="font-semibold text-accent-strong underline-offset-4 hover:underline">How</Link>
       </p>
     </form>

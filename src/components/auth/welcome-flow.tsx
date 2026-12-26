@@ -19,7 +19,7 @@ import { listStagger, fadeUp, spring } from "@/lib/motion";
 const WELCOMED = "because.welcomed.v1";
 
 const PROMISES = [
-  { icon: EyeOff, title: "Private by default", body: "Only you can see your log. No employer, manager or team can." },
+  { icon: EyeOff, title: "Private by default", body: "We never share your log with an employer, manager or team." },
   { icon: CloudUpload, title: "Backed up to your account", body: "Change phones or clear your browser and your record is still here." },
   { icon: Trash2, title: "Yours to take or delete", body: "Download everything or delete your account any time in Settings." },
 ];
