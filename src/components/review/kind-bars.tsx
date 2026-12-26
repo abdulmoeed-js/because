@@ -15,7 +15,7 @@ export function KindBars({ kinds, other }: { kinds: { type: ProofType; label: st
           <li key={k.type} className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[15px] font-semibold text-ink">{k.label} <span className="hidden text-[13px] font-normal text-ink-600 tablet:inline">· {proofTypeHint[k.type]}</span></span>
-              <span className="flex-none text-[14px] text-ink-600 tabular">{k.n} {k.n === 1 ? "win" : "wins"}</span>
+              <span className="flex-none text-[15px] text-ink-600 tabular">{k.n} {k.n === 1 ? "win" : "wins"}</span>
             </div>
             <div aria-hidden className="h-2 overflow-hidden rounded-full bg-page">
               <motion.div className="h-full rounded-full bg-accent-strong" initial={{ width: 0 }} animate={{ width: `${(k.n / max) * 100}%` }} transition={springSoft} />
@@ -23,7 +23,7 @@ export function KindBars({ kinds, other }: { kinds: { type: ProofType; label: st
           </li>
         ))}
       </ul>
-      {other > 0 && <p className="text-[13px] text-ink-600">{other} more {other === 1 ? "win has" : "wins have"} no kind yet. Adding a result or proof labels it for you.</p>}
+      {other > 0 && <p className="text-[13px] text-ink-600">{other} more {other === 1 ? "win has" : "wins have"} no kind yet. Add proof or what changed, and we label it for you.</p>}
     </div>
   );
 }

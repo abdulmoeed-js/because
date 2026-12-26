@@ -1,98 +1,157 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { motion } from "motion/react";
-import { ArrowRight, Briefcase, CloudUpload, EyeOff, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Lock } from "lucide-react";
 import { toast } from "sonner";
+import { Suggestions } from "@/components/log/suggestions";
 import { Button } from "@/components/ui/button";
-import { Card, IconRing } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { ReminderCard } from "@/components/recap/reminder-card";
-import { rolePacks, roleStore, useRole } from "@/lib/role-packs";
-import { emailOn, useReminder } from "@/lib/recap-store";
+import { Field } from "@/components/ui/field";
+import { noteVisit } from "@/lib/activation";
+import { track } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
+import { entryStore } from "@/lib/entry-store";
+import { spring } from "@/lib/motion";
+import { becauseSentence } from "@/lib/polish";
+import { DEFAULT_REMINDER, emailOn, setReminder, useReminder } from "@/lib/recap-store";
+import { rolePacks, roleStore, suggestFor, useRole, type RoleId } from "@/lib/role-packs";
 import { safeNext } from "@/lib/safe-next";
 import { useSyncStatus } from "@/lib/sync";
-import { track } from "@/lib/analytics";
-import { listStagger, fadeUp, spring } from "@/lib/motion";
+import type { Entry } from "@/lib/types";
 
 const WELCOMED = "because.welcomed.v1";
+const STEPS = 3;
+const roles = [...rolePacks.filter((p) => p.id !== "general").map((p) => ({ id: p.id, label: p.label })), { id: "general" as RoleId, label: "Something else" }];
 
-const PROMISES = [
-  { icon: EyeOff, title: "Private by default", body: "Only you can see your log. No employer, manager or team can." },
-  { icon: CloudUpload, title: "Backed up to your account", body: "Change phones or clear your browser and your record is still here." },
-  { icon: Trash2, title: "Yours to take or delete", body: "Download everything or delete your account any time in Settings." },
-];
-
-/** First run after sign-up: the privacy promise, an optional role, and the reminder. Under a minute. */
+/**
+ * First run after sign-up, one question per screen: your work, your first win, a Friday reminder. Every step can be skipped.
+ * Someone who already has wins isn't asked for a first one, and someone who gets the email isn't asked again.
+ */
 export function WelcomeFlow() {
   const router = useRouter();
   const auth = useAuth();
   const role = useRole();
   const reminder = useReminder();
   const sync = useSyncStatus();
+  const [step, setStep] = useState(1);
+  const [picked, setPicked] = useState<RoleId | null>(null);
+  const [did, setDid] = useState("");
+  const [result, setResult] = useState("");
+  const [focus, setFocus] = useState<"did" | "result">("did");
+  const [win, setWin] = useState<Entry | null>(null);
+  const didRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
+  useEffect(() => noteVisit(), []);
   useEffect(() => {
     if (auth.status === "out") router.replace("/signin");
   }, [auth.status, router]);
 
-  function finish() {
+  function show(n: number) {
+    setStep(n);
+    window.scrollTo({ top: 0 });
+  }
+
+  function finish(remind: boolean) {
+    if (remind) setReminder({ ...DEFAULT_REMINDER, email: true, emailAt: new Date().toISOString() });
     window.localStorage.setItem(WELCOMED, new Date().toISOString());
-    track("welcome_done", { role_set: role.id !== "general", email_reminder: emailOn(reminder) });
-    toast.success("All set. Log your first win.");
+    track("welcome_done", { role_set: role.id !== "general", email_reminder: remind || emailOn(reminder) });
+    if (remind) toast(auth.status === "off" ? "Done. Your reminder starts once accounts open." : "Done. We'll remind you on Fridays at 4:00 PM.");
     const next = safeNext(new URLSearchParams(window.location.search).get("next"));
     router.push(next === "/welcome" ? "/" : next);
   }
 
+  const afterWin = () => (emailOn(reminder) ? finish(false) : show(3));
+
+  function afterWork(work: RoleId | null) {
+    if (work) roleStore.set(work);
+    if (entryStore.list().length) afterWin();
+    else show(2);
+  }
+
+  function saveWin(e: React.FormEvent) {
+    e.preventDefault();
+    if (!did.trim()) {
+      didRef.current?.focus();
+      toast("Write what you did first. One line is enough.");
+      return;
+    }
+    setWin(entryStore.add({ did, result, proofHints: [] }));
+    track("entry_saved", { has_result: Boolean(result.trim()), has_proof: false, source: "welcome" });
+    afterWin();
+  }
+
+  const title = "text-[28px] font-bold leading-[34px] tracking-[-0.015em] text-ink outline-none tablet:text-[32px] tablet:leading-[38px]";
+  const h1 = (text: string) => <h1 ref={heading} tabIndex={-1} className={title}>{text}</h1>;
+
   return (
-    <motion.div variants={listStagger} initial="hidden" animate="show" className="flex flex-col gap-6">
-      <motion.div variants={fadeUp} transition={spring} className="flex flex-col gap-2">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">
-          {auth.status === "in" ? `Signed in as ${auth.email}` : "Welcome"}
-        </p>
-        <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">You&apos;re in. Here&apos;s our promise.</h1>
-        {sync.pulled ? <p className="text-[15px] text-ink-600">We brought your record over from your account.</p> : null}
-      </motion.div>
-
-      <motion.ul variants={fadeUp} transition={spring} className="flex flex-col gap-2">
-        {PROMISES.map(({ icon: Icon, title, body }) => (
-          <li key={title} className="flex items-start gap-3 rounded-[20px] bg-white p-4 shadow-[var(--shadow-float)]">
-            <IconRing><Icon className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
-            <span className="flex flex-col">
-              <span className="text-[16px] font-bold text-ink">{title}</span>
-              <span className="text-[14px] text-ink-600">{body}</span>
-            </span>
-          </li>
+    <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-5 tablet:min-h-[560px]">
+      <div role="img" aria-label={`Step ${step} of ${STEPS}`} className="flex gap-1.5">
+        {Array.from({ length: STEPS }, (_, i) => (
+          <motion.span key={i} className="h-1.5 flex-1 rounded-full" initial={false} animate={{ backgroundColor: i < step ? "#4B2A9C" : "#E2D8FF" }} transition={spring} />
         ))}
-      </motion.ul>
-
-      <motion.div variants={fadeUp} transition={spring}>
-        <Card className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <IconRing><Briefcase className="size-5" strokeWidth={1.75} aria-hidden /></IconRing>
-            <div>
-              <h2 className="text-[17px] font-bold text-ink">What kind of work do you do?</h2>
-              <p className="text-[13px] text-ink-600">Optional. It picks your suggestions and counters. Change it any time.</p>
-            </div>
-          </div>
-          <div role="group" aria-label="Role" className="flex flex-wrap gap-2">
-            {rolePacks.map((p) => (
-              <Chip key={p.id} selected={p.id === role.id} onClick={() => roleStore.set(p.id)}>{p.label}</Chip>
-            ))}
-          </div>
-        </Card>
-      </motion.div>
-
-      <motion.div variants={fadeUp} transition={spring}>
-        <ReminderCard />
-      </motion.div>
-
-      <motion.div variants={fadeUp} transition={spring} className="sticky bottom-4 z-10">
-        <Button type="button" size="lg" onClick={finish} className="w-full shadow-[var(--shadow-float)]">
-          Start logging <ArrowRight className="size-5" aria-hidden />
-        </Button>
-      </motion.div>
-    </motion.div>
+      </div>
+      <AnimatePresence mode="wait" initial={false} onExitComplete={() => heading.current?.focus({ preventScroll: true })}>
+        <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24, transition: { duration: 0.12 } }} transition={spring} className="flex flex-1 flex-col gap-5">
+          {step === 1 && (
+            <>
+              <div className="flex flex-col gap-1.5">
+                {h1("What kind of work do you do?")}
+                <p className="text-[17px] text-ink-600">We use it to suggest words when you write.</p>
+                {sync.pulled ? <p className="text-[15px] font-semibold text-accent-strong">We brought your record over from your account.</p> : null}
+              </div>
+              <div role="group" aria-label="Your work" className="flex flex-wrap gap-2">
+                {roles.map((r) => <Chip key={r.id} selected={r.id === picked} onClick={() => setPicked(r.id === picked ? null : r.id)}>{r.label}</Chip>)}
+              </div>
+              <div className="mt-auto flex flex-col gap-1.5">
+                <Button type="button" className="w-full" disabled={!picked} onClick={() => afterWork(picked)}>Next</Button>
+                <Button type="button" variant="link" className="w-full" onClick={() => afterWork(null)}>Skip</Button>
+                <p className="flex items-center justify-center gap-1.5 text-[15px] text-ink-600"><Lock className="size-3.5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden /> Private. Never shared with your employer.</p>
+              </div>
+            </>
+          )}
+          {step === 2 && (
+            <form onSubmit={saveWin} className="flex flex-1 flex-col gap-5">
+              <div className="flex flex-col gap-1.5">
+                {h1("What did you get done this week?")}
+                <p className="text-[17px] text-ink-600">One line is enough. Tap an idea to start.</p>
+              </div>
+              <div className="flex flex-col gap-3 rounded-[var(--radius-action)] bg-page p-4 shadow-[0_0_0_1.5px_var(--color-line)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent)]">
+                <Field ref={didRef} id="first-did" label="I did" placeholder="e.g. Set up the new tracker" value={did} autoComplete="off" enterKeyHint="next" onFocus={() => setFocus("did")} onChange={(e) => setDid(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); resultRef.current?.focus(); } }} />
+                {focus === "did" && <Suggestions label="Ideas for what you did" items={suggestFor(role.did, did, 5)} onPick={(s) => { setDid(s); track("suggestion_used", { field: "did" }); didRef.current?.focus(); }} />}
+                <div className="h-px bg-line" />
+                <Field ref={resultRef} id="first-result" label="So that (optional)" placeholder="e.g. Nothing got missed" value={result} autoComplete="off" enterKeyHint="done" onFocus={() => setFocus("result")} onChange={(e) => setResult(e.target.value)} />
+                {focus === "result" && <Suggestions label="Ideas for what changed" items={suggestFor(role.result, result, 5)} onPick={(s) => { setResult(s); track("suggestion_used", { field: "result" }); resultRef.current?.focus(); }} />}
+              </div>
+              <div className="mt-auto flex flex-col gap-1.5">
+                <Button type="submit" className="w-full">Save my first win</Button>
+                <Button type="button" variant="link" className="w-full" onClick={afterWin}>Later</Button>
+              </div>
+            </form>
+          )}
+          {step === 3 && (
+            <>
+              {win && (
+                <div className="flex flex-col gap-1 rounded-[var(--radius-action)] bg-surface p-4">
+                  <p className="flex items-center gap-1.5 text-[15px] font-semibold text-accent-strong"><Check className="size-4" strokeWidth={2.25} aria-hidden /> Saved to your record</p>
+                  <p dir="auto" className="text-[17px] font-bold leading-snug text-ink">{becauseSentence(win)}</p>
+                </div>
+              )}
+              <div className="flex flex-col gap-1.5">
+                {h1("Want a reminder on Friday?")}
+                <p className="text-[17px] text-ink-600">One email a week, at 4:00 PM. You can change it or stop it any time.{auth.status === "off" && " It starts once accounts open."}</p>
+              </div>
+              <div className="mt-auto flex flex-col gap-1.5">
+                <Button type="button" className="w-full" onClick={() => finish(true)}>Yes, remind me on Fridays</Button>
+                <Button type="button" variant="link" className="w-full" onClick={() => finish(false)}>No thanks</Button>
+              </div>
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }

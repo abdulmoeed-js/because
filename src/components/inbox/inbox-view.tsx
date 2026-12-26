@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { PartyPopper, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
+import { outlined, pickedCls } from "@/components/ui/controls";
 import { PageHeader } from "@/components/shell/page-header";
 import { EntryRow } from "@/components/log/entry-row";
 import { ResultHelper } from "@/components/result-helper/result-helper";
@@ -45,7 +46,6 @@ export function InboxView() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Inbox"
-        tabs="record"
         summary={total ? `${total} ${total === 1 ? "win needs" : "wins need"} one more step before ${total === 1 ? "it counts" : "they count"} as proof.` : "Wins that need one more step before they count as proof."}
       />
 
@@ -63,9 +63,9 @@ export function InboxView() {
             <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 400, damping: 14 }} className="flex size-14 items-center justify-center rounded-full bg-accent text-accent-ink">
               <PartyPopper className="size-7" strokeWidth={1.75} aria-hidden />
             </motion.span>
-            <p className="text-[19px] font-bold text-accent-ink">Inbox zero.</p>
-            <p className="max-w-sm text-[15px] text-ink-600">Every win has a result and proof. That&apos;s a record you can take into any review.</p>
-            <Link href="/" className="mt-2 inline-flex min-h-10 items-center rounded-full bg-page px-4 text-[14px] font-semibold text-accent-strong transition-colors hover:bg-white">Log something new</Link>
+            <p className="text-[20px] font-bold text-accent-ink">Inbox zero.</p>
+            <p className="max-w-sm text-[15px] text-ink-600">Every win has proof and says what changed. That&apos;s a record you can take into any review.</p>
+            <Link href="/" className="mt-2 inline-flex min-h-11 items-center rounded-full bg-page px-4 text-[15px] font-semibold text-accent-strong transition-colors hover:bg-white">Log something new</Link>
           </motion.div>
         ) : (
           shown.map((r) => (
@@ -76,7 +76,7 @@ export function InboxView() {
                     <span className={clsx("rounded-full px-2.5 py-0.5 text-[13px] font-semibold tabular", tone[r])}>{groups[r].length}</span>
                     {reasonLabel[r].title}
                   </h2>
-                  <p className="text-[14px] text-ink-600">{reasonLabel[r].hint}</p>
+                  <p className="text-[15px] text-ink-600">{reasonLabel[r].hint}</p>
                 </div>
                 {r !== "proof" && groups[r].length > 1 && (
                   <motion.button
@@ -84,7 +84,7 @@ export function InboxView() {
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => { track("inbox_action", { reason: r, action: "fix" }); setHelper(groups[r]); }}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[14px] font-semibold text-accent-ink"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[15px] font-semibold text-accent-ink"
                   >
                     <Sparkles className="size-4" strokeWidth={2} aria-hidden /> Fix all {groups[r].length}
                   </motion.button>
@@ -120,10 +120,10 @@ function FilterPill({ active, onClick, label, n }: { active: boolean; onClick: (
       onClick={onClick}
       whileHover={{ scale: 1.03 }}
       whileTap={{ scale: 0.95 }}
-      className={clsx("inline-flex min-h-10 flex-none items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold transition-colors", active ? "bg-accent-strong text-white" : "bg-chip text-ink hover:bg-accent-soft")}
+      className={clsx("inline-flex min-h-11 flex-none items-center gap-2 rounded-full px-3.5 text-[15px] font-semibold transition-colors", active ? pickedCls : outlined)}
     >
       {label}
-      <span className={clsx("rounded-full px-1.5 text-[12px] tabular", active ? "bg-white/20" : "bg-page")}>{n}</span>
+      <span className={clsx("rounded-full px-1.5 text-[13px] tabular", active ? "bg-white/20" : "bg-page")}>{n}</span>
     </motion.button>
   );
 }

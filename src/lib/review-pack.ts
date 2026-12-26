@@ -63,7 +63,7 @@ export function buildReviewPack(wins: Entry[], counters: Counter[], span: Span):
   return {
     stats: [
       { n: wins.length, label: wins.length === 1 ? "win" : "wins" },
-      { n: wins.filter((e) => e.result).length, label: "with a result" },
+      { n: wins.filter((e) => e.result).length, label: "say what changed" },
       { n: wins.filter(backedUp).length, label: "with proof" },
       { n: quotes.length, label: quotes.length === 1 ? "quote" : "quotes" },
     ],
@@ -83,6 +83,9 @@ export function buildReviewPack(wins: Entry[], counters: Counter[], span: Span):
   };
 }
 
+/** The last line of every pack, so a reader knows what it is. */
+export const PACK_NOTE = "Written by me from my own work log. Because does not check it.";
+
 export const kindLine = (k: ReviewPack["kinds"][number]) => `${k.wins.length === 1 ? "win" : "wins"} ${k.wins.join(", ")}`;
 
 export function packToText(title: string, p: ReviewPack) {
@@ -91,7 +94,8 @@ export function packToText(title: string, p: ReviewPack) {
     title,
     ...part("My wins", p.wins.map((w, i) => `${i + 1}. ${w.text}${w.links.map((l) => ` ${l.url}`).join("")}`)),
     ...part("What people said", p.quotes.map((q) => `• "${q.text}" (${q.who})`)),
-    ...part("Kinds of impact", p.kinds.map((k) => `• ${k.label}: ${kindLine(k)}`)),
+    ...part("Kinds of wins", p.kinds.map((k) => `• ${k.label}: ${kindLine(k)}`)),
     ...part("By the numbers", p.numbers.map((n) => `• ${n.label}: ${n.n}`)),
+    PACK_NOTE,
   ].join("\n\n");
 }

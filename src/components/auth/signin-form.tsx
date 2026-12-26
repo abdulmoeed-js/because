@@ -120,7 +120,7 @@ export function SignInForm() {
     <motion.div variants={fadeUp} initial="hidden" animate="show" transition={spring} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Keep your record safe</h1>
-        <p className="text-[16px] leading-6 text-ink-600">Sign in to back up your log, use it on your other devices, and get a weekly reminder by email if you want one.</p>
+        <p className="text-[17px] leading-6 text-ink-600">Sign in to back up your log, use it on your other devices, and get a weekly reminder by email if you want one.</p>
       </div>
 
       <Card className="flex flex-col gap-4 bg-white! p-5 shadow-[var(--shadow-float)] tablet:p-6">
@@ -189,18 +189,18 @@ export function SignInForm() {
 
         <AnimatePresence>
           {error && (
-            <motion.p id="signin-error" role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-[16px] bg-danger/10 px-4 py-3 text-[14px] font-medium text-danger">
+            <motion.p id="signin-error" role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-[16px] bg-danger/10 px-4 py-3 text-[15px] font-medium text-danger">
               {error}
             </motion.p>
           )}
         </AnimatePresence>
       </Card>
 
-      <ul className="flex flex-col gap-2 text-[13px] text-ink-600">
-        <li className="flex items-start gap-2"><Lock className="mt-0.5 size-4 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden /> Your log is private to you. No employer, manager or team can see it.</li>
+      <ul className="flex flex-col gap-2 text-[15px] text-ink-600">
+        <li className="flex items-start gap-2"><Lock className="mt-0.5 size-4 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden /> Your log is private to you. We never share it with an employer, manager or team.</li>
         <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden /> We only use your email to sign you in and send reminders you turned on.</li>
       </ul>
-      <p className="text-center text-[13px] text-ink-600">
+      <p className="text-center text-[15px] text-ink-600">
         By continuing you agree to the <Link href="/terms" className="font-semibold text-accent-strong underline">terms</Link> and <Link href="/privacy" className="font-semibold text-accent-strong underline">privacy policy</Link>.
         <br />
         <Link href="/" className="mt-2 inline-block font-semibold text-ink-600 underline">Not now, keep using this device only</Link>

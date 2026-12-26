@@ -17,8 +17,8 @@ import type { Entry } from "./types";
  */
 export type Reason = "result" | "stronger" | "proof";
 export const reasonLabel: Record<Reason, { title: string; hint: string }> = {
-  result: { title: "Needs a result", hint: "Say what changed because you did it." },
-  stronger: { title: "Make it stronger", hint: "The result is vague. One more detail makes it proof." },
+  result: { title: "What changed is missing", hint: "Say what changed because you did it." },
+  stronger: { title: "Make it stronger", hint: "What changed is not clear yet. Add one more detail." },
   proof: { title: "No evidence yet", hint: "A proof type says what kind of win it is. Evidence is a link, a quote or a number that backs it up." },
 };
 

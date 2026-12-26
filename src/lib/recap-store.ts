@@ -84,10 +84,11 @@ export function recapDue(all: Record<string, WeekRecap>, r: Reminder, now = new 
   return now >= moment;
 }
 
+/** "December 21 to 27", or "December 28 to January 3" when the week crosses a month. */
 export function weekRange(now = new Date()) {
   const s = startOfWeek(now);
   const e = new Date(s);
   e.setDate(e.getDate() + 6);
-  const f = (d: Date) => d.toLocaleDateString("en", { month: "short", day: "numeric" });
-  return `${f(s)} – ${f(e)}`;
+  const f = (d: Date) => d.toLocaleDateString("en", { month: "long", day: "numeric" });
+  return `${f(s)} to ${s.getMonth() === e.getMonth() ? e.getDate() : f(e)}`;
 }

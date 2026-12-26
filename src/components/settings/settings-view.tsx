@@ -1,69 +1,71 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { Award, BadgeCheck, ChevronRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, Check, ChevronRight, MessageCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ReminderCard } from "@/components/recap/reminder-card";
 import { DataCard } from "@/components/settings/data-card";
 import { AccountCard } from "@/components/settings/account-card";
 import { RolesCard } from "@/components/settings/roles-card";
+import { useAuth } from "@/lib/auth";
+import { setShowCounters, useShowCounters } from "@/lib/hours-store";
 import { useEntries } from "@/lib/entry-store";
 import { markProInterest, useProInterest } from "@/lib/pro-interest";
 import { fadeUp, spring } from "@/lib/motion";
 
-const FREE = ["One-line log, proof and counters", "Backup to your account", "Weekly review and manager update", "Email and push reminders", "Weekly and monthly review drafts", "10 AI writing fixes a week", "Ideas for your role", "Calendar and saved views", "Markdown, CSV and PDF export"];
-const PRO = ["Review pack for appraisal season", "Job search pack: CV bullets and interview stories", "Unlimited AI with a stronger model", "Everything in Free", "Extras: SMS and WhatsApp reminders, phone sign-in"];
+/** Three lines each: enough to compare, short enough to read. */
+const FREE = ["Unlimited wins, links and quotes", "Weekly and monthly reviews", "10 AI writing fixes a week"];
+const PRO = ["Review pack for your appraisal", "CV bullets and interview stories", "Unlimited AI writing help"];
 
 export function SettingsView() {
   const entries = useEntries();
   const interested = useProInterest();
+  const counters = useShowCounters();
+  const accountsOpen = useAuth().status !== "off";
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="You" tabs="you" summary="Your account, reminders, role, plan and data." />
-      <JumpNav />
-
+      <PageHeader title="You" summary="Your reminder, role, plan and data." />
       <div className="flex flex-col gap-4">
-          <div id="account" className="scroll-mt-32"><AccountCard /></div>
-          <div id="reminders" className="scroll-mt-32"><ReminderCard /></div>
+          {accountsOpen && <div id="account" className="scroll-mt-20"><AccountCard /></div>}
+          <div id="reminders" className="scroll-mt-20"><ReminderCard /></div>
           <RolesCard />
+          <Card className="flex items-center gap-3">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-[17px] font-bold text-ink">Counters on Today</span>
+              <span className="text-[15px] text-ink-600">Count work you repeat, like tickets solved. Your counts are kept if you turn this off.</span>
+            </span>
+            <Switch on={counters} label="Counters on Today" onToggle={() => setShowCounters(!counters)} />
+          </Card>
 
-          <motion.div id="plan" className="scroll-mt-32" variants={fadeUp} initial="hidden" animate="show" transition={spring}>
-            <Card className="relative flex flex-col gap-4 overflow-hidden bg-accent! text-accent-ink">
-              <div aria-hidden className="absolute -right-12 -top-12 size-44 rounded-full bg-accent-soft/50" />
-              <div className="relative flex items-center justify-between gap-3">
-                <h2 className="text-[17px] font-bold">Your plan</h2>
-                <span className="rounded-full bg-page/80 px-3 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-accent-strong">Free</span>
-              </div>
-              <div className="relative grid gap-3 tablet:grid-cols-2">
-                <PlanList title="Free" items={FREE} />
-                <PlanList title="Pro · coming soon" items={PRO} pro />
-              </div>
-              <div className="relative flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  variant="dark"
-                  disabled={interested}
-                  onClick={() => { markProInterest("plan"); toast("Thanks! You'll be first to know when Pro opens."); }}
-                >
-                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> You&apos;re on the list</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> I want Pro</>}
+          <motion.div id="plan" className="scroll-mt-20" variants={fadeUp} initial="hidden" animate="show" transition={spring}>
+            <div className="grid gap-3 tablet:grid-cols-2">
+              <Card className="flex flex-col gap-3">
+                <h2 className="text-[20px] font-bold">Your plan: Free</h2>
+                <PlanList items={FREE} />
+              </Card>
+              <Card className="flex flex-col gap-3 bg-accent-ink! text-white">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-[20px] font-bold">Pro</h2>
+                  <span className="text-[15px] font-semibold text-accent">Coming soon</span>
+                </div>
+                <PlanList items={PRO} pro />
+                <Button type="button" className="mt-1 w-full" disabled={interested} onClick={() => { markProInterest("plan"); toast("Thanks. This helps us decide what to build in Pro."); }}>
+                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : "Tell us you want Pro"}
                 </Button>
-                <Link href="/review-pack" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[14px] font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-ink">
-                  <Award className="size-4" strokeWidth={1.75} aria-hidden /> See a Review pack preview
-                </Link>
-                <span className="text-[13px] font-medium">About $6 a month or $48 a year.</span>
-              </div>
-            </Card>
+                <p className="text-center text-[15px] text-accent-soft">About $6 a month or $48 a year</p>
+              </Card>
+            </div>
           </motion.div>
-          <div id="data" className="scroll-mt-32"><DataCard count={entries.length} /></div>
-          <Card id="legal" className="flex scroll-mt-32 flex-col gap-1 p-2!">
-            <LinkRow href="/privacy" icon={<ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden />} label="Privacy policy" note="Your employer can't see your record" />
+          <div id="data" className="scroll-mt-20"><DataCard count={entries.length} /></div>
+          <Card id="legal" className="flex scroll-mt-20 flex-col gap-1 p-2!">
+            <LinkRow href="/privacy" icon={<ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden />} label="Privacy policy" note="What we keep, and why we never share it with your employer" />
             <LinkRow href="/terms" icon={<MessageCircle className="size-5" strokeWidth={1.75} aria-hidden />} label="Terms of use" note="The simple rules" />
           </Card>
       </div>
@@ -71,19 +73,15 @@ export function SettingsView() {
   );
 }
 
-function PlanList({ title, items, pro }: { title: string; items: string[]; pro?: boolean }) {
+function PlanList({ items, pro }: { items: string[]; pro?: boolean }) {
   return (
-    <div className={clsx("rounded-[18px] p-4", pro ? "bg-accent-ink text-white" : "bg-page/80 text-ink")}>
-      <p className={clsx("text-[13px] font-bold uppercase tracking-[0.04em]", pro ? "text-accent" : "text-accent-strong")}>{title}</p>
-      <ul className="mt-2 flex flex-col gap-1.5">
-        {items.map((i) => (
-          <li key={i} className="flex items-start gap-2 text-[14px] leading-snug">
-            <BadgeCheck className={clsx("mt-0.5 size-4 shrink-0", pro ? "text-accent" : "text-accent-strong")} strokeWidth={1.75} aria-hidden />
-            {i}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex flex-1 flex-col gap-2.5">
+      {items.map((i) => (
+        <li key={i} className="flex items-start gap-2.5 text-[15px] leading-snug">
+          <Check className={clsx("mt-0.5 size-4 flex-none", pro ? "text-accent" : "text-accent-strong")} strokeWidth={2} aria-hidden /> {i}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -93,65 +91,9 @@ function LinkRow({ href, icon, label, note }: { href: string; icon: React.ReactN
       <span className="text-accent-strong">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[15px] font-semibold text-ink">{label}</span>
-        <span className="text-[13px] text-ink-600">{note}</span>
+        <span className="text-[15px] text-ink-600">{note}</span>
       </span>
       <ChevronRight className="size-5 text-ink-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>
-  );
-}
-
-const sections = [["account", "Account"], ["reminders", "Reminders"], ["role", "Roles"], ["plan", "Plan"], ["data", "Data"], ["legal", "Privacy"]] as const;
-
-/** Sticky jump links. A pill slides to the section you are reading. */
-function JumpNav() {
-  const [current, setCurrent] = useState<string>("account");
-  const lockUntil = useRef(0);
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        // Right after a tap on a link, keep the section that was tapped.
-        if (Date.now() < lockUntil.current) return;
-        // The current section is the last one whose top is in the upper part of the screen.
-        let id: string = sections[0][0];
-        for (const [sid] of sections) {
-          const el = document.getElementById(sid);
-          if (el && el.getBoundingClientRect().top <= Math.max(200, window.innerHeight * 0.35)) id = sid;
-        }
-        // At the very bottom, the last section counts even if it is short.
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) id = sections[sections.length - 1][0];
-        setCurrent(id);
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-
-  return (
-    <nav aria-label="On this page" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto bg-page/80 px-4 py-2 backdrop-blur [scrollbar-width:none] tablet:mx-0 tablet:rounded-full tablet:px-2">
-      {sections.map(([id, label]) => {
-        const on = current === id;
-        return (
-          <a
-            key={id}
-            href={`#${id}`}
-            aria-current={on ? "location" : undefined}
-            onClick={() => {
-              lockUntil.current = Date.now() + 1000;
-              setCurrent(id);
-            }}
-            className={clsx("relative inline-flex min-h-10 flex-none items-center rounded-full px-3.5 text-[14px] font-semibold transition-colors", on ? "text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink")}
-          >
-            {on && <motion.span layoutId="jump-pill" transition={spring} aria-hidden className="absolute inset-0 rounded-full bg-accent" />}
-            <span className="relative">{label}</span>
-          </a>
-        );
-      })}
-    </nav>
   );
 }

@@ -20,7 +20,7 @@ export function SplitBar({ parts, onAdd, onKeep }: { parts: string[]; onAdd: (pi
       className="overflow-hidden"
     >
       <div role="region" aria-label="Split into separate wins" className="flex flex-col gap-3 rounded-[18px] border-[1.5px] border-accent bg-accent-soft p-3.5">
-        <p className="flex items-center gap-2 text-[14px] font-semibold text-accent-ink">
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-accent-ink">
           <ListPlus className="size-4" strokeWidth={2} aria-hidden /> Looks like {parts.length} wins. Add them separately?
         </p>
         <ul className="flex flex-col gap-1.5">
@@ -35,7 +35,7 @@ export function SplitBar({ parts, onAdd, onKeep }: { parts: string[]; onAdd: (pi
                     aria-checked={on}
                     onClick={() => setOff((o) => (on ? [...o, i] : o.filter((x) => x !== i)))}
                     className={clsx(
-                      "flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[15px] transition-colors",
+                      "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[15px] transition-colors",
                       on ? "bg-page text-ink" : "text-ink-600 line-through decoration-ink-400 hover:bg-page/60",
                     )}
                   >
@@ -50,10 +50,10 @@ export function SplitBar({ parts, onAdd, onKeep }: { parts: string[]; onAdd: (pi
           </AnimatePresence>
         </ul>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" className="h-10 px-4 text-[15px]" disabled={!picked.length} onClick={() => onAdd(picked)}>
+          <Button type="button" className="h-11 px-4 text-[15px]" disabled={!picked.length} onClick={() => onAdd(picked)}>
             Add {picked.length} {picked.length === 1 ? "win" : "wins"}
           </Button>
-          <Button type="button" variant="ghost" className="h-10 px-4 text-[15px]" onClick={onKeep}>Keep as one</Button>
+          <Button type="button" variant="ghost" className="h-11 px-4 text-[15px]" onClick={onKeep}>Keep as one</Button>
         </div>
       </div>
     </motion.div>

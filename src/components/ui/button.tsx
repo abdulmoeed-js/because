@@ -2,19 +2,20 @@
 
 import { motion, type HTMLMotionProps } from "motion/react";
 import clsx from "clsx";
+import { outlined } from "@/components/ui/controls";
 import { spring } from "@/lib/motion";
 
-type Variant = "primary" | "secondary" | "ghost" | "dark";
+type Variant = "primary" | "secondary" | "ghost" | "link";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-accent-ink hover:brightness-[0.97] hover:shadow-[0_8px_20px_rgba(75,42,156,0.28)]",
-  secondary: "bg-chip text-ink hover:bg-pressed",
+  secondary: outlined,
   ghost: "bg-transparent text-ink-600 hover:bg-chip",
-  dark: "bg-ink text-white hover:bg-ink/90 hover:shadow-[0_8px_20px_rgba(14,15,12,0.22)]",
+  link: "bg-transparent text-accent-strong underline-offset-4 hover:underline",
 };
 const sizes: Record<Size, string> = {
-  md: "h-12 px-5 text-base",
+  md: "h-12 px-5 text-[17px]",
   lg: "h-14 px-6 text-[17px]",
 };
 

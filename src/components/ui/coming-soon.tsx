@@ -14,7 +14,7 @@ export function ComingSoon({ title, blurb, icon, points }: { title: string; blur
         <span className="relative flex size-14 items-center justify-center rounded-2xl bg-page/80 text-accent-strong">
           {icon}
         </span>
-        <p className="relative mt-4 max-w-md text-xl font-semibold">{blurb}</p>
+        <p className="relative mt-4 max-w-md text-[20px] font-semibold">{blurb}</p>
         <span className="relative mt-3 inline-block rounded-full bg-accent-ink px-3 py-1 text-[13px] font-semibold text-white">Coming soon</span>
       </motion.div>
       <ul className="grid gap-3 tablet:grid-cols-3">

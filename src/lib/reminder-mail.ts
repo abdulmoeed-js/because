@@ -54,18 +54,24 @@ export function reminderDue(weekday: number, minutes: number, recapDay: number, 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function reminderEmail({ site, unsubscribeUrl, weekCount }: { site: string; unsubscribeUrl: string; weekCount: number }) {
-  const lead = weekCount > 0 ? `You logged ${weekCount} ${weekCount === 1 ? "win" : "wins"} this week.` : "Nothing logged yet this week? One line is enough.";
-  const subject = "Your weekly review is ready (2 minutes)";
-  const text = `${lead}\n\nTake two minutes to add results and pick your top win:\n${site}/review?period=week\n\nTurn off these emails: ${unsubscribeUrl}`;
+  const wins = weekCount > 0;
+  const subject = wins ? `You saved ${weekCount} ${weekCount === 1 ? "win" : "wins"} this week` : "What did you get done this week?";
+  const title = wins ? "Finish your week in 2 minutes" : "Save one win from this week";
+  const lead = wins ? "Star your best win. Add what changed where it is missing. That is all." : "Small things count. One line is enough.";
+  const action = wins ? "Finish my week" : "Add a win";
+  const link = wins ? `${site}/review?period=week` : `${site}/#new`;
+  const note = "This email never shows what you wrote, in case someone else sees your inbox.";
+  const text = `${title}\n\n${lead}\n${link}\n\n${note}\n\nYou get this because you turned on email reminders in Because.\nTurn off these emails: ${unsubscribeUrl}`;
   const html = `<!doctype html><html><body style="margin:0;background:#F6F5F9;font-family:Inter,Segoe UI,Arial,sans-serif;color:#141414">
 <div style="max-width:520px;margin:0 auto;padding:32px 20px">
 <p style="font-weight:900;letter-spacing:-0.02em;text-transform:uppercase;color:#4B2A9C;font-size:22px;margin:0 0 24px">Because</p>
 <div style="background:#ffffff;border-radius:24px;padding:28px">
-<h1 style="font-size:24px;line-height:30px;margin:0 0 12px">Time for your weekly review</h1>
-<p style="font-size:16px;line-height:24px;color:#4A4A4A;margin:0 0 24px">${esc(lead)} Take two minutes to add results and pick your top win.</p>
-<a href="${esc(site)}/review?period=week" style="display:inline-block;background:#C7B5FF;color:#22104A;font-weight:600;font-size:16px;text-decoration:none;border-radius:999px;padding:14px 24px">Start my review</a>
+<h1 style="font-size:24px;line-height:30px;margin:0 0 12px">${title}</h1>
+<p style="font-size:16px;line-height:24px;color:#454745;margin:0 0 24px">${lead}</p>
+<a href="${esc(link)}" style="display:block;background:#C7B5FF;color:#22104A;font-weight:600;font-size:16px;text-align:center;text-decoration:none;border-radius:999px;padding:14px 24px">${action}</a>
 </div>
-<p style="font-size:13px;line-height:20px;color:#6B6B6B;margin:20px 4px 0">You get this because you turned on email reminders in Because. Your work log stays private; this email doesn't include any of it.<br><a href="${esc(unsubscribeUrl)}" style="color:#4B2A9C">Turn off these emails</a></p>
+<p style="font-size:14px;line-height:21px;color:#454745;margin:20px 4px 12px">${note}</p>
+<p style="font-size:14px;line-height:21px;color:#454745;margin:0 4px">You get this because you turned on email reminders in Because. <a href="${esc(unsubscribeUrl)}" style="color:#4B2A9C;font-weight:600">Turn off these emails</a></p>
 </div></body></html>`;
   return { subject, text, html };
 }

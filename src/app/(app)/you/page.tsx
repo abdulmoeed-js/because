@@ -1,5 +1,6 @@
-import { YouView } from "@/components/you/you-view";
+import { redirect } from "next/navigation";
 
+/** You is now one page, the settings. Old links and bookmarks still point here. */
 export default function Page() {
-  return <YouView />;
+  redirect("/settings");
 }

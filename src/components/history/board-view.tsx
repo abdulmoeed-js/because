@@ -57,7 +57,7 @@ export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: E
               )}
             >
               <header className="flex items-center justify-between gap-2 px-1.5 pt-1" title={c === "none" ? "Pick a type to show what kind of proof this is" : proofTypeHint[c]}>
-                <h3 className="text-[14px] font-semibold text-ink">{colLabel(c)}</h3>
+                <h3 className="text-[15px] font-semibold text-ink">{colLabel(c)}</h3>
                 <motion.span key={items.length} initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={spring} className="rounded-full bg-page px-2 text-[13px] font-bold text-ink-600 tabular">{items.length}</motion.span>
               </header>
               <ul className="flex flex-col gap-2">
@@ -82,7 +82,7 @@ export function BoardView({ entries, onOpen }: { entries: Entry[]; onOpen: (e: E
                           {e.result ? (
                             <span className="mt-1 line-clamp-2 block text-[13px] text-ink-600">So that {e.result}</span>
                           ) : (
-                            <span className="mt-1 block text-[13px] font-medium text-accent-strong">Needs a result</span>
+                            <span className="mt-1 block text-[13px] font-medium text-accent-strong">What changed is missing</span>
                           )}
                         </button>
                         <div className="flex items-center justify-between gap-2">

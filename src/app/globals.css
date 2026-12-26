@@ -20,6 +20,8 @@
   --color-chip: var(--color-surface);
   --color-pressed: #E2D8FF;
   --color-line: #E4DDF6;
+  /* Outline of white controls: chips, second buttons, switches between views. */
+  --color-outline: #CFC3EE;
   /* A filled row that must stand out from --color-surface, e.g. a logged hour. */
   --color-accent-tint: #E2D8FF;
   /* Switch that is off: 3:1 against white and lavender. */

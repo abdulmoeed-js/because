@@ -12,13 +12,11 @@ export const features = {
   countProof: false,
   /** Proof type chooser in the proof editor. Off: the app sets the type, shown as a label. */
   proofTypePicker: false,
-  /** Single-key shortcuts (T, R, Y, N, /). */
+  /** Single-key shortcuts (T, R, V, Y, N, /). */
   keyboardShortcuts: false,
-  /** Dock icons that grow as the pointer passes. */
-  dockMagnify: false,
   /** Old drag-and-drop columns by proof type. Replaced by the Proof view in Record (v2 Proof board). */
   boardView: false,
-  /** Separate Inbox tab. Off: weak wins are fixed in the weekly review and from the row tag. */
+  /** Separate Inbox page at /inbox (link it from Record if it comes back). Off: weak wins are fixed in the weekly review and from the row tag. */
   inbox: false,
   /** "No evidence yet" flag on wins with a result but no proof. */
   evidenceNudge: false,

@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site";
 import { PROVIDERS } from "@/lib/legal";
 import { Contents, Section } from "@/components/legal/legal-parts";
 
-export const metadata: Metadata = { title: "Privacy policy · Because", description: "How Because handles your data. Short version: it's yours, and your employer can't see it." };
+export const metadata: Metadata = { title: "Privacy policy · Because", description: "How Because handles your data. Short version: it's yours, and we never share it with your employer." };
 
 const TOC = [
   { id: "about", title: "Who we are and what this covers" },
@@ -30,9 +30,9 @@ export default function Page() {
       <div className="tldr">
         <p><strong>The short version</strong></p>
         <ul>
-          <li>Your record is yours. Your employer can&apos;t see it, and we never contact them.</li>
+          <li>Your record is yours. We never share it with your employer, and we never contact them.</li>
           <li>Without an account, your entries stay in this browser on this device and we don&apos;t have a copy.</li>
-          <li>If you sign in, we keep a private, free backup so you can use another device. Only you can read it.</li>
+          <li>If you sign in, we keep a private, free backup so you can use another device. Other users can&apos;t open it, and we don&apos;t share it.</li>
           <li>We don&apos;t sell your data, show ads, or use what you write to train AI.</li>
           <li>AI only runs when you tap &quot;Fix my English&quot; or &quot;Make it clearer&quot;. Then the text you asked it to rewrite goes to Anthropic, and the rest of your record does not.</li>
           <li>You can download or delete everything at any time.</li>
@@ -42,7 +42,7 @@ export default function Page() {
       <Contents items={TOC} />
 
       <Section n={1} id="about" title="Who we are and what this covers" short="This policy explains how the Because app handles personal data, in plain words.">
-        <p>Because is a private work log. You write what you did and what changed because of it, add proof, and turn it into a recap or an update that you choose to share. It is a personal tool for the person doing the work. It is not a timesheet, and it is not employee monitoring.</p>
+        <p>Because is a private work log. You write what you did and what changed because of it, add proof, and turn it into a review or an update that you choose to share. It is a personal tool for the person doing the work. It is not a timesheet, and it is not employee monitoring.</p>
         <p>In this policy, &quot;Because&quot;, &quot;we&quot; and &quot;us&quot; mean the team that runs the Because app{SITE.url ? <> at <a href={SITE.url}>{SITE.url.replace(/^https?:\/\//, "")}</a></> : null}. &quot;You&quot; means the person using it. This policy covers the app, its website and the emails it sends. It sits alongside our <a href="/terms">terms of use</a>.</p>
         <p>For the data in your account, we decide how and why it is processed, which makes us the &quot;controller&quot; under laws like the GDPR. The companies that help us run Because act only on our instructions (see <a href="#share">section 5</a>).</p>
       </Section>
@@ -50,16 +50,16 @@ export default function Page() {
       <Section n={2} id="collect" title="What we collect" short="Only what you write, a few account details if you sign in, and anonymous counts of how the app is used.">
         <h3>What you give us</h3>
         <ul>
-          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, recaps, messages and review answers you edit, the wins you pick for a review pack, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
+          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, weekly reviews, messages and review answers you edit, the wins you pick for a review pack, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
           <li><strong>Account details.</strong> If you sign in, your email address. We send a one-time code or link to it, so there is no password for us to store.</li>
-          <li><strong>Reminder settings.</strong> Your recap day, time and time zone, if you turn reminders on.</li>
+          <li><strong>Reminder settings.</strong> Your review day, time and time zone, if you turn reminders on.</li>
           <li><strong>Messages to us.</strong> Anything you send when you contact us.</li>
         </ul>
         <p><strong>Other people in your record.</strong> Your work involves other people, so we designed Because to keep them out of it. Quotes keep only the speaker&apos;s role (for example &quot;Manager&quot; or &quot;Client&quot;), and there is no field for their name. Please don&apos;t type names or private details about others. Confidential mode keeps only your one-line summary, counts and context.</p>
 
         <h3>What we collect automatically</h3>
         <ul>
-          <li><strong>Anonymous usage events</strong>, such as &quot;entry saved&quot;, &quot;recap done&quot; or &quot;export&quot;, with simple counts and yes/no flags. These never include what you wrote. See <a href="#cookies">section 6</a>.</li>
+          <li><strong>Anonymous usage events</strong>, such as &quot;entry saved&quot;, &quot;review done&quot; or &quot;export&quot;, with simple counts and yes/no flags. These never include what you wrote. See <a href="#cookies">section 6</a>.</li>
           <li><strong>Technical logs</strong> kept by our host for a short time, such as IP address, browser type and the page requested, to run and protect the service.</li>
           <li><strong>AI usage counts.</strong> Your device counts how many AI fixes you used this week, for the Free plan&apos;s limit. Our server logs only how many tokens each fix used, to keep costs in check, never the text.</li>
         </ul>
@@ -122,6 +122,7 @@ export default function Page() {
         </div>
         <p>We will only share data otherwise if you ask us to, if the law requires it (for example a valid court order, which we will push back on where we can and tell you about unless we are not allowed to), or to protect someone&apos;s safety. If Because is ever sold or merged, your data would move only under this policy, and we would tell you first.</p>
         <p>We never share anything with your employer. Because has no way for an employer to see your record. Anything you share, such as a copied message or an exported PDF, is shared by you.</p>
+        <p><strong>On a work laptop or phone,</strong> your employer may be able to see your screen, browser or network, and we can&apos;t prevent that. If that worries you, use Because on your own device.</p>
       </Section>
 
       <Section n={6} id="cookies" title="Cookies and analytics" short="No ad or tracking cookies. Signing in uses one cookie that keeps you signed in.">

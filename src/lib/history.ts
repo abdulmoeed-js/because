@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { track } from "./analytics";
 import { isSetAside } from "./device-owner";
 import { useSyncExternalStore } from "react";
 import { localValue } from "./local-value";
@@ -29,7 +31,7 @@ export const periodLabel: Record<Period, string> = {
   year: "This year",
   all: "All time",
 };
-export const statusLabel: Record<Status, string> = { has_proof: "Has proof", needs_result: "Needs a result", confidential: "Confidential" };
+export const statusLabel: Record<Status, string> = { has_proof: "Has proof", needs_result: "What changed is missing", confidential: "Confidential" };
 
 /** First day in the period and the first day after it, as local day keys. */
 function range(p: Period, now: Date): [string, string] {
@@ -195,6 +197,12 @@ export function allLocalData() {
     }
   }
   return data;
+}
+
+export function downloadEverything(count: number) {
+  download(`because-all-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(allLocalData(), null, 2), "application/json");
+  track("export", { format: "json", count, filtered: false });
+  toast("Downloaded all your data.");
 }
 
 export function deleteAllLocalData() {

@@ -4,7 +4,7 @@ import { UserRound } from "lucide-react";
 import { roleProfiles, useRoles } from "@/lib/role-packs";
 
 const pill =
-  "relative inline-flex min-h-10 items-center gap-1.5 rounded-full bg-chip pl-3.5 pr-3 text-[14px] text-ink-600 transition-colors focus-within:ring-2 focus-within:ring-accent hover:bg-accent-soft";
+  "relative inline-flex min-h-11 items-center gap-1.5 rounded-full bg-page pl-3.5 pr-3 text-[15px] text-ink-600 ring-[1.5px] ring-inset ring-outline transition-colors focus-within:ring-accent-strong hover:bg-accent-soft";
 
 /**
  * Beside the composer tools. With one role: pick which ideas show. With several roles:

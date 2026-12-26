@@ -38,16 +38,13 @@ export function WinSheet() {
   );
 }
 
-/** The box on Today. It looks like a field and opens the form. */
+/** Shown on Today only while the day is empty. It opens the same form as "Add win" in the dock. */
 export function AddWinBox() {
   return (
-    <button
-      type="button"
-      onClick={() => openWinForm()}
-      className="group flex w-full items-center gap-3 rounded-[var(--radius-card)] bg-page p-3 text-left shadow-[0_1px_2px_rgba(14,15,12,0.04),0_12px_32px_rgba(75,42,156,0.10)] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(14,15,12,0.05),0_16px_40px_rgba(75,42,156,0.16)]"
-    >
-      <span className="flex size-11 flex-none items-center justify-center rounded-full bg-accent text-accent-ink transition-transform duration-300 group-hover:rotate-90"><Plus className="size-5" strokeWidth={2.25} aria-hidden /></span>
-      <span className="text-[17px] font-semibold text-ink">Add a win</span>
-    </button>
+    <section aria-labelledby="add-win" className="flex flex-col items-stretch gap-1 rounded-[var(--radius-card)] bg-surface px-5 py-6">
+      <h2 id="add-win" className="text-[24px] font-bold leading-7 text-ink">What did you get done?</h2>
+      <p className="text-[15px] text-ink-600">One line is enough.</p>
+      <Button type="button" onClick={() => openWinForm()} className="mt-3 w-fit"><Plus className="size-5" strokeWidth={2.25} aria-hidden /> Add a win</Button>
+    </section>
   );
 }

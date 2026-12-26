@@ -1,4 +1,4 @@
-import { kindLine, type ReviewPack } from "@/lib/review-pack";
+import { kindLine, PACK_NOTE, type ReviewPack } from "@/lib/review-pack";
 
 /** Wins everyone can see before the Pro part starts. */
 const FREE_WINS = 3;
@@ -13,7 +13,7 @@ export function PackDocument({ title, pack, full, lock }: { title: string; pack:
         <dl className="flex flex-wrap gap-x-6 gap-y-2">
           {pack.stats.filter((s) => s.n > 0).map((s) => (
             <div key={s.label} className="flex flex-row-reverse items-baseline gap-1.5">
-              <dt className="text-[14px] text-ink-600">{s.label}</dt>
+              <dt className="text-[15px] text-ink-600">{s.label}</dt>
               <dd className="text-[20px] font-bold tabular text-accent-strong">{s.n}</dd>
             </div>
           ))}
@@ -31,7 +31,7 @@ export function PackDocument({ title, pack, full, lock }: { title: string; pack:
           <div className="absolute inset-0 flex items-start justify-center p-2 tablet:p-6">{lock}</div>
         </div>
       )}
-      <p className="hidden text-[12px] text-ink-600 print:block">Made with Because, from my own record.</p>
+      <p className="text-[13px] text-ink-600">{PACK_NOTE}</p>
     </article>
   );
 }
@@ -50,9 +50,9 @@ function Wins({ wins, from = 0 }: { wins: ReviewPack["wins"]; from?: number }) {
     <ol start={from + 1} className="flex flex-col gap-3.5">
       {wins.map((w, i) => (
         <li key={w.id} className="flex gap-3 break-inside-avoid">
-          <span className="w-6 flex-none text-[16px] font-bold tabular text-accent-strong">{from + i + 1}</span>
+          <span className="w-6 flex-none text-[17px] font-bold tabular text-accent-strong">{from + i + 1}</span>
           <div className="min-w-0">
-            <p dir="auto" className="text-[16px] font-semibold leading-snug text-ink">{w.text}</p>
+            <p dir="auto" className="text-[17px] font-semibold leading-snug text-ink">{w.text}</p>
             <p className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-ink-600">
               {w.date}
               {w.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-strong underline underline-offset-2">{l.label}</a>)}
@@ -64,7 +64,7 @@ function Wins({ wins, from = 0 }: { wins: ReviewPack["wins"]; from?: number }) {
   );
 }
 
-/** What people said, kinds of impact and numbers. A section with nothing in it is left out. */
+/** What people said, kinds of wins and numbers. A section with nothing in it is left out. */
 function Rest({ pack }: { pack: ReviewPack }) {
   return (
     <>
@@ -78,7 +78,7 @@ function Rest({ pack }: { pack: ReviewPack }) {
         </Section>
       )}
       {pack.kinds.length > 0 && (
-        <Section title="Kinds of impact">
+        <Section title="Kinds of wins">
           <ul className="flex flex-col gap-1.5 text-[15px] text-ink">
             {pack.kinds.map((k) => <li key={k.type}><b className="font-semibold">{k.label}</b> <span className="text-ink-600">{kindLine(k)}</span></li>)}
           </ul>
