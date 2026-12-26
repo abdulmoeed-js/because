@@ -20,7 +20,7 @@ export const cheer = {
   proofAdded: () => toast(pick(["Proof added. Hard to argue with that.", "Receipts saved.", "Proof attached. Review season, sorted."])),
   streak: (weeks: number) => toast(`${weeks} weeks in a row. Keep it going.`),
   recapDone: () => toast("Week reviewed. Your next review is writing itself."),
-  copied: () => toast("Copied. Paste it anywhere."),
+  copied: (text?: string) => toast("Copied. Paste it anywhere.", { description: text }),
   error: (message = "That didn't save. Try again?") => toast(message),
 };
 

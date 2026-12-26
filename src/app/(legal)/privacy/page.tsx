@@ -50,7 +50,7 @@ export default function Page() {
       <Section n={2} id="collect" title="What we collect" short="Only what you write, a few account details if you sign in, and anonymous counts of how the app is used.">
         <h3>What you give us</h3>
         <ul>
-          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, recaps, weekly updates, review answers you edit, the wins you pick for a review pack, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
+          <li><strong>Your record.</strong> Entries (&quot;I did&quot; and &quot;So that&quot;), results, proof (links, quotes, short notes), counters, recaps, messages and review answers you edit, the wins you pick for a review pack, saved views, reminder choices and your role. Without an account these are stored only in your browser&apos;s storage on your device. With an account, a copy is also kept in your private backup.</li>
           <li><strong>Account details.</strong> If you sign in, your email address. We send a one-time code or link to it, so there is no password for us to store.</li>
           <li><strong>Reminder settings.</strong> Your recap day, time and time zone, if you turn reminders on.</li>
           <li><strong>Messages to us.</strong> Anything you send when you contact us.</li>
@@ -121,7 +121,7 @@ export default function Page() {
           </table>
         </div>
         <p>We will only share data otherwise if you ask us to, if the law requires it (for example a valid court order, which we will push back on where we can and tell you about unless we are not allowed to), or to protect someone&apos;s safety. If Because is ever sold or merged, your data would move only under this policy, and we would tell you first.</p>
-        <p>We never share anything with your employer. Because has no way for an employer to see your record. Anything you share, such as a copied weekly update or an exported PDF, is shared by you.</p>
+        <p>We never share anything with your employer. Because has no way for an employer to see your record. Anything you share, such as a copied message or an exported PDF, is shared by you.</p>
       </Section>
 
       <Section n={6} id="cookies" title="Cookies and analytics" short="No ad or tracking cookies. Signing in uses one cookie that keeps you signed in.">

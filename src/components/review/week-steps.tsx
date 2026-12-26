@@ -1,12 +1,11 @@
 "use client";
 
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { AnimatedNumber } from "@/components/motion/animated-number";
 import { Confetti } from "@/components/motion/confetti";
 import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ClipboardCopy, Send, Star, Wand2 } from "lucide-react";
+import { Check, Star, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
@@ -15,11 +14,10 @@ import { Burst, ResultHelper } from "@/components/result-helper/result-helper";
 import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
 import { QuickProof } from "@/components/proof/quick-proof";
-import { UpdateComposer } from "@/components/update/update-composer";
-import { defaultPicks, draftText, useUpdatePrefs } from "@/lib/weekly-update";
+import { MessageEditor, MessageRow } from "@/components/update/message-card";
 import { startOfWeek, useEntries } from "@/lib/entry-store";
 import { countSince, useCounters } from "@/lib/counter-store";
-import { DAYS, canSkip, recapStore, streak, useRecaps, useReminder, weekKey, weekRange } from "@/lib/recap-store";
+import { DAYS, canSkip, recapStore, streak, useRecaps, useReminder, weekKey } from "@/lib/recap-store";
 import { becauseSentence } from "@/lib/polish";
 import { openWinForm } from "@/lib/win-form";
 import { useClock } from "@/lib/use-clock";
@@ -29,7 +27,7 @@ import { fadeUp, pop, spring } from "@/lib/motion";
 import { inWeek, workDate, workStamp } from "@/lib/work-time";
 import type { Entry } from "@/lib/types";
 
-/** The week in three quick steps: look at it, add what changed, pick a top win. Then the manager update is ready. */
+/** The week in three quick steps: look at it, add what changed, pick a top win. The message to paste is there throughout. */
 const STEPS = ["Your week", "Add what changed", "Your top win"];
 
 export function WeekSteps() {
@@ -41,8 +39,6 @@ export function WeekSteps() {
   const [helper, setHelper] = useState<Entry[] | null>(null);
   const [top, setTop] = useState<string | undefined>();
   const [celebrate, setCelebrate] = useState(false);
-  const [composing, setComposing] = useState(false);
-  const prefs = useUpdatePrefs();
 
   if (!now) return <PageSkeleton />;
 
@@ -70,15 +66,6 @@ export function WeekSteps() {
     toast("Week skipped. Your streak is safe. See you next week.");
   }
 
-  const counts = ticks.map((t) => `${t.n} ${t.label.toLowerCase()}`);
-  const picks = defaultPicks(week, rec?.topId ?? top);
-  const updateText = draftText({ ...prefs, wins: week.filter((e) => picks.includes(e.id)).sort((a, b) => picks.indexOf(a.id) - picks.indexOf(b.id)), counts, next: "", blockers: "", range: weekRange(today) });
-
-  function copyUpdate() {
-    track("update_copied", { format: prefs.format, wins: picks.length, via: "recap" });
-    navigator.clipboard?.writeText(updateText).then(cheer.copied, () => toast("Couldn't copy. Try again?"));
-  }
-
   return (
     <>
       <div className="flex flex-col gap-4">
@@ -87,29 +74,13 @@ export function WeekSteps() {
             {rec?.doneAt ? (
               <motion.div key="done" variants={fadeUp} initial="hidden" animate="show" exit="exit" transition={spring}>
                 <Card className="relative flex flex-col gap-4 overflow-hidden bg-accent! text-accent-ink">
-                  <motion.div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-accent-soft/50" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
                   <span aria-hidden className="pointer-events-none absolute left-1/2 top-10 size-0"><Confetti seed={week.length + 3} /></span>
-                  <p className="relative flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.04em]"><Check className="size-4" strokeWidth={2.5} aria-hidden /> Week reviewed</p>
-                  <p className="relative text-[22px] font-bold leading-tight">
-                    <AnimatedNumber value={week.length} /> {week.length === 1 ? "win" : "wins"} on your record this week.
-                  </p>
-                  {week.length > 0 && (
-                    <div className="relative flex flex-col gap-2 rounded-[18px] bg-page/90 p-4 text-ink">
-                      <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong"><Send className="size-3.5" strokeWidth={2} aria-hidden /> Your weekly update is ready</p>
-                      <pre className="max-h-64 overflow-auto whitespace-pre-wrap font-sans text-[15px] leading-relaxed" aria-label="Weekly update draft">{updateText}</pre>
-                    </div>
-                  )}
-                  <div className="relative flex flex-wrap gap-2">
-                    <Button type="button" variant="dark" onClick={copyUpdate} disabled={!week.length}>
-                      <ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> Copy update
+                  <h3 className="relative text-[20px] font-bold leading-tight">{week.some((e) => !e.confidential) ? "Your week, ready to paste" : "Week reviewed"}</h3>
+                  <MessageEditor entries={entries} today={today} topId={rec.topId} dark>
+                    <Button type="button" variant="ghost" className="px-3! text-accent-ink! hover:bg-accent-soft/60" onClick={() => { recapStore.reopen(); setStep(0); }}>
+                      Redo review
                     </Button>
-                    <Button type="button" variant="secondary" className="bg-page/80!" onClick={() => setComposing(true)} disabled={!week.length}>
-                      <Send className="size-4" strokeWidth={1.75} aria-hidden /> Edit and send
-                    </Button>
-                    <Button type="button" variant="ghost" className="text-accent-ink hover:bg-accent-soft/60" onClick={() => { recapStore.reopen(); setStep(0); }}>
-                      Redo
-                    </Button>
-                  </div>
+                  </MessageEditor>
                 </Card>
               </motion.div>
             ) : (
@@ -153,6 +124,7 @@ export function WeekSteps() {
                     Busy week? Skip it and keep your streak
                   </button>
                 )}
+                <MessageRow entries={entries} today={today} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -160,9 +132,6 @@ export function WeekSteps() {
         </div>
       </div>
       <AnimatePresence>{helper && helper.length > 0 && <ResultHelper key="rh" queue={helper} onClose={() => setHelper(null)} />}</AnimatePresence>
-      <AnimatePresence>
-        {composing && <UpdateComposer key="wu" week={week} counts={counts} range={weekRange(today)} topId={rec?.topId} onClose={() => setComposing(false)} />}
-      </AnimatePresence>
     </>
   );
 }

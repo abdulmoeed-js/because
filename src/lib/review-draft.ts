@@ -57,7 +57,8 @@ export function draftToText(title: string, d: Draft, format: "plain" | "md") {
 }
 
 /**
- * Only edited answers are stored, one per question and period ("2026-12:well"), so untouched ones keep
+ * Only edited answers are stored, one per question and period ("2026-12:well"), plus messages
+ * edited before copying, one per span and day ("message:week:2026-12-25"), so untouched ones keep
  * following the record. null means "back to my wins" and is kept so a sync doesn't bring the old edit back.
  */
 const edits = localValue<Record<string, string | null>>("because.reviews.v1", {});

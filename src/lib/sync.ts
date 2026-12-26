@@ -33,7 +33,6 @@ const KEYS: Record<string, Kind> = {
   "because.role.v1": "raw",
   "because.shift.v1": "value",
   "because.reminder.v1": "value",
-  "because.update.v1": "value",
   "because.pro-interest.v1": "value",
 };
 

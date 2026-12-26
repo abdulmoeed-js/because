@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { Camera, ChevronDown, Copy, EyeOff, Hash, Link2, MapPin, Pencil, Quote, Sparkles, Trash2, UserRound, X } from "lucide-react";
-import { becauseSentence } from "@/lib/polish";
+import { copyMessage, winMessage } from "@/lib/weekly-update";
 import { needsProof } from "@/lib/insights";
 import { isVague } from "@/lib/result-helper";
 import { QuickProof } from "@/components/proof/quick-proof";
@@ -258,10 +258,6 @@ function EntryCard({
   const quotes = (entry.proofs ?? []).filter((p) => p.kind === "quote" && p.text);
   const links = (entry.proofs ?? []).filter((p) => p.kind === "link" && p.url);
 
-  function copy() {
-    navigator.clipboard?.writeText(becauseSentence(entry)).then(cheer.copied, () => {});
-  }
-
   return (
     <motion.div
       ref={ref}
@@ -316,15 +312,16 @@ function EntryCard({
             <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "Add a result" : "Make it stronger"}
           </Button>
         )}
+        {!entry.confidential && (
+          <Button type="button" variant={needsResult || vague ? "secondary" : "primary"} className="h-10 px-4 text-[15px]" onClick={() => void copyMessage(winMessage(entry), { via: "win", edited: false })}>
+            <Copy className="size-4" strokeWidth={1.75} aria-hidden /> Copy message
+          </Button>
+        )}
         <Button type="button" variant="secondary" className="h-10 px-4 text-[15px]" onClick={onEdit} aria-label={`Edit: ${entry.did}`}>
           <Pencil className="size-4" strokeWidth={1.75} aria-hidden /> Edit
         </Button>
-        <Button type="button" variant="secondary" className="h-10 px-4 text-[15px]" onClick={copy}>
-          <Copy className="size-4" strokeWidth={1.75} aria-hidden /> Copy sentence
-        </Button>
-        <span className="flex-1" />
-        <Button type="button" variant="ghost" className="h-10 px-3 text-[15px] text-danger" onClick={onDelete}>
-          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
+        <Button type="button" variant="ghost" className="ml-auto size-10 px-0! text-danger!" onClick={onDelete} aria-label={`Delete: ${entry.did}`}>
+          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden />
         </Button>
       </div>
     </motion.div>
