@@ -10,8 +10,9 @@ import { Card, IconRing } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { ReminderCard } from "@/components/recap/reminder-card";
 import { rolePacks, roleStore, useRole } from "@/lib/role-packs";
-import { useReminder } from "@/lib/recap-store";
-import { safeNext, useAuth } from "@/lib/auth";
+import { emailOn, useReminder } from "@/lib/recap-store";
+import { useAuth } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 import { useSyncStatus } from "@/lib/sync";
 import { track } from "@/lib/analytics";
 import { listStagger, fadeUp, spring } from "@/lib/motion";
@@ -38,7 +39,7 @@ export function WelcomeFlow() {
 
   function finish() {
     window.localStorage.setItem(WELCOMED, new Date().toISOString());
-    track("welcome_done", { role_set: role.id !== "general", email_reminder: reminder.email });
+    track("welcome_done", { role_set: role.id !== "general", email_reminder: emailOn(reminder) });
     toast.success("All set. Log your first win.");
     const next = safeNext(new URLSearchParams(window.location.search).get("next"));
     router.push(next === "/welcome" ? "/" : next);

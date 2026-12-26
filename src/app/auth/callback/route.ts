@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase-server";
-import { safeNext } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 
 /**
  * GET /auth/callback?code=…&next=/welcome

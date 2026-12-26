@@ -17,7 +17,7 @@ import { QuickProof } from "@/components/proof/quick-proof";
 import { MessageEditor, MessageRow } from "@/components/update/message-card";
 import { startOfWeek, useEntries } from "@/lib/entry-store";
 import { countSince, useCounters } from "@/lib/counter-store";
-import { DAYS, canSkip, recapStore, streak, useRecaps, useReminder, weekKey } from "@/lib/recap-store";
+import { DAYS, canSkip, emailOn, recapStore, streak, useRecaps, useReminder, weekKey } from "@/lib/recap-store";
 import { becauseSentence } from "@/lib/polish";
 import { openWinForm } from "@/lib/win-form";
 import { useClock } from "@/lib/use-clock";
@@ -261,7 +261,7 @@ export function ReminderLink() {
   const day = DAYS.find((d) => d.day === r.day)?.label ?? "Fri";
   const [h, m] = r.time.split(":").map(Number);
   const time = new Date(2000, 0, 1, h || 0, m || 0).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
-  const how = [r.email && "email", r.push && "push"].filter(Boolean).join(" and ") || "in the app only";
+  const how = [emailOn(r) && "email", r.push && "push"].filter(Boolean).join(" and ") || "in the app only";
   return (
     <Link href="/settings#reminders" className="group flex items-center gap-3 rounded-[20px] bg-surface p-4 transition-colors hover:bg-accent-soft/60">
       <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent-soft text-accent-strong transition-transform group-hover:rotate-12"><Bell className="size-5" strokeWidth={1.75} aria-hidden /></span>

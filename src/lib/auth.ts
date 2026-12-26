@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { authEnabled, supabaseBrowser } from "./supabase";
+import { claimDevice } from "./device-owner";
 
 /**
  * Who is signed in. "off" means accounts aren't switched on for this deployment yet,
@@ -28,6 +29,7 @@ function start() {
   const sb = supabaseBrowser();
   sb.auth.onAuthStateChange((_event, session) => {
     const u = session?.user;
+    if (u) claimDevice(u.id);
     set(u ? { status: "in", userId: u.id, email: u.email ?? "", createdAt: u.created_at } : { status: "out" });
   });
 }
@@ -43,11 +45,6 @@ export const authStore = {
 
 const SERVER: AuthState = authEnabled ? { status: "loading" } : { status: "off" };
 export const useAuth = () => useSyncExternalStore(authStore.subscribe, authStore.get, () => SERVER);
-
-/** Where to come back to after a link or Google sign-in. Only same-site paths. */
-export function safeNext(next: string | null | undefined, fallback = "/") {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
-}
 
 export async function signOut() {
   await supabaseBrowser().auth.signOut();

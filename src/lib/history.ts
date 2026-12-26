@@ -1,5 +1,6 @@
 "use client";
 
+import { isSetAside } from "./device-owner";
 import { useSyncExternalStore } from "react";
 import { localValue } from "./local-value";
 import { recordDeleted } from "./tombstones";
@@ -186,7 +187,7 @@ export function allLocalData() {
   const data: Record<string, unknown> = { exportedAt: new Date().toISOString(), app: "Because" };
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)!;
-    if (!k.startsWith("because.")) continue;
+    if (!k.startsWith("because.") || isSetAside(k)) continue; // set aside = another person's
     try {
       data[k.replace(/^because\./, "")] = JSON.parse(localStorage.getItem(k)!);
     } catch {

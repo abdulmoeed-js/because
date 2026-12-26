@@ -9,7 +9,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authEnabled, supabaseBrowser } from "@/lib/supabase";
-import { safeNext, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 import { track } from "@/lib/analytics";
 import { fadeUp, spring } from "@/lib/motion";
 import { features } from "@/lib/features";
@@ -102,7 +103,7 @@ export function SignInForm() {
       return;
     }
     track("signin_done", { method: "email" });
-    toast.success("You're in. Your record is backed up.");
+    toast.success("You're in. Backing up your record now.");
   }
 
   async function google() {
@@ -119,7 +120,7 @@ export function SignInForm() {
     <motion.div variants={fadeUp} initial="hidden" animate="show" transition={spring} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-[32px] font-bold leading-[38px] tracking-[-0.015em]">Keep your record safe</h1>
-        <p className="text-[16px] leading-6 text-ink-600">Sign in to back up your log, use it on your other devices, and get your Friday reminder by email.</p>
+        <p className="text-[16px] leading-6 text-ink-600">Sign in to back up your log, use it on your other devices, and get a weekly reminder by email if you want one.</p>
       </div>
 
       <Card className="flex flex-col gap-4 bg-white! p-5 shadow-[var(--shadow-float)] tablet:p-6">
