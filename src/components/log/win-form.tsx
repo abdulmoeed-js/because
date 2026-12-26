@@ -12,7 +12,7 @@ import { PolishBar } from "@/components/polish/polish-bar";
 import { Suggestions } from "@/components/log/suggestions";
 import { RolePicker } from "@/components/log/role-picker";
 import { SplitBar } from "@/components/log/split-bar";
-import { WhenFields } from "@/components/log/when-fields";
+import { HourStrip } from "@/components/log/hour-strip";
 import { Chip } from "@/components/ui/chip";
 import { outlined, pickedCls } from "@/components/ui/controls";
 import { Field } from "@/components/ui/field";
@@ -24,17 +24,13 @@ import { kindLabel, type SlotKind } from "@/lib/shift-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
 import { spring } from "@/lib/motion";
-import { slotAt, slotDate, slotTime } from "@/lib/work-time";
-import { dayKey } from "@/lib/days";
+import { sameTime, slotAt, slotDate, slotTime } from "@/lib/work-time";
+import { dayName } from "@/lib/days";
 import { keptDraft } from "@/lib/win-form";
 import type { Entry, EntrySlot } from "@/lib/types";
 
-/** "Today, 9:00 AM" or "Mon 21, 9:00 AM". */
-function whenLabel(s: EntrySlot) {
-  const d = slotDate(s);
-  const day = s.date === dayKey(new Date()) ? "Today" : `${d.toLocaleDateString("en", { weekday: "short" })} ${d.getDate()}`;
-  return `${day}, ${slotTime(s)}`;
-}
+/** "Today, 9 AM" or "Mon, Dec 21, 9:42 AM". */
+const whenLabel = (s: EntrySlot) => `${dayName(s.date, new Date())}, ${slotTime(s)}`;
 
 const fold = { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: "auto" }, exit: { opacity: 0, height: 0 }, transition: spring };
 const tool = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold transition-colors";
@@ -74,7 +70,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
 
   /** The hour it was opened from is always fine; a time typed in has to be in the past. */
   function timeOk() {
-    if (!when || when === slot || slotDate(when) <= new Date()) return true;
+    if (!when || (slot && sameTime(when, slot)) || slotDate(when) <= new Date()) return true;
     toast("That time hasn't happened yet. Pick a time up to now.");
     return false;
   }
@@ -192,7 +188,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
       <AnimatePresence initial={false}>
         {showWhen && when && (
           <motion.div key="when" {...fold} className="-mx-1 overflow-hidden px-1 pb-1">
-            <WhenFields value={when} onChange={setWhen} idPrefix={`${id}-when`} />
+            <HourStrip value={when} onChange={setWhen} opened={slot} idPrefix={`${id}-when`} />
           </motion.div>
         )}
       </AnimatePresence>

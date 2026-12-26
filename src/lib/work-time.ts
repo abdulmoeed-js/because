@@ -26,6 +26,7 @@ export const slotDate = (s: Pick<EntrySlot, "date" | "start">) => {
   const [h, min] = s.start.split(":").map(Number);
   return new Date(y, m - 1, d, h || 0, min || 0);
 };
+export const sameTime = (a: EntrySlot, b: EntrySlot) => a.date === b.date && a.start === b.start;
 export const workDate = (e: Timed) => slotDate(workSlot(e));
 
 /** Newest work first; wins from the same minute keep the order they were logged in. */
