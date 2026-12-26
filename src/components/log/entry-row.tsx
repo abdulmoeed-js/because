@@ -18,7 +18,7 @@ import { entryStore, freshEntryIds } from "@/lib/entry-store";
 import { cheer, deletedToast } from "@/lib/cheer";
 import { fadeUp, spring, springSoft } from "@/lib/motion";
 import type { Variants } from "motion/react";
-import { WhenFields } from "@/components/log/when-fields";
+import { HourStrip, WhenButton } from "@/components/log/hour-strip";
 import { slotDate, workDate, workSlot, workStamp } from "@/lib/work-time";
 import { toast } from "sonner";
 import type { Entry, EntrySlot } from "@/lib/types";
@@ -119,10 +119,10 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
             <PolishBar did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }} />
             <div className="h-px bg-line" />
             <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={`e-${entry.id}`} />
-            <WhenFields value={when} onChange={setWhen} idPrefix={`w-${entry.id}`} />
+            <EditWhen entry={entry} value={when} onChange={setWhen} />
             <p className="text-[15px] text-ink-600">Saved {fmtFull(entry.loggedAt)}. The saved time never changes.</p>
-            <div className="flex gap-2">
-              <Button type="button" variant="ghost" className="text-danger" onClick={remove}>
+            <div className="flex gap-1 tablet:gap-2">
+              <Button type="button" variant="ghost" className="-ml-4 text-danger" onClick={remove}>
                 <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
               </Button>
               <span className="flex-1" />
@@ -338,5 +338,24 @@ function RoleTag({ roleId }: { roleId?: string }) {
       <UserRound className="size-3.5 flex-none" strokeWidth={2} aria-hidden />
       <span className="truncate">{p.name}</span>
     </span>
+  );
+}
+
+/** The time of a saved win: a pill that opens the same strip of hours as the add form. */
+function EditWhen({ entry, value, onChange }: { entry: Entry; value: EntrySlot; onChange: (s: EntrySlot) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <WhenButton value={value} open={open} onClick={() => setOpen((v) => !v)} />
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div key="when" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="-mx-1 overflow-hidden px-1">
+            <div className="pt-3">
+              <HourStrip value={value} onChange={onChange} opened={workSlot(entry)} editingId={entry.id} idPrefix={`w-${entry.id}`} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

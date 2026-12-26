@@ -3,25 +3,38 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
+import { ChevronDown, Clock } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
+import { outlined, pickedCls } from "@/components/ui/controls";
 import { DateJump } from "@/components/ui/date-jump";
 import { addDays, dayKey, dayName } from "@/lib/days";
 import { useEntries } from "@/lib/entry-store";
 import { hourLabel } from "@/lib/hours-store";
 import { toHHMM } from "@/lib/shift-store";
 import { spring } from "@/lib/motion";
-import { sameTime, slotAt, slotDate, workDay, workHour } from "@/lib/work-time";
+import { sameTime, slotAt, slotDate, slotTime, workDay, workHour } from "@/lib/work-time";
 import { useClock } from "@/lib/use-clock";
 import type { Entry, EntrySlot } from "@/lib/types";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const wholeHour = (date: string, hour: number): EntrySlot => ({ date, start: toHHMM(hour * 60), mins: 60 });
 
+/** The pill that opens the strip: "Today, 9 AM", "Mon, Dec 21, 9:42 AM", or "Just now" while no time is set. */
+export function WhenButton({ value, open, onClick }: { value: EntrySlot | null; open: boolean; onClick: () => void }) {
+  return (
+    <motion.button type="button" aria-expanded={open} onClick={onClick} whileTap={{ scale: 0.95 }} className={clsx("inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold transition-colors", value ? pickedCls : outlined)}>
+      <Clock className="size-4" strokeWidth={1.75} aria-hidden />
+      {value ? `${dayName(value.date, new Date())}, ${slotTime(value)}` : "Just now"}
+      <ChevronDown className={clsx("size-4 transition-transform", open && "rotate-180")} strokeWidth={2} aria-hidden />
+    </motion.button>
+  );
+}
+
 /**
  * When a win happened, picked from the day itself: a solid bar is an hour that has a win, a dashed one is empty.
  * It covers midnight to midnight like the Hours view, so late nights and changing shifts need no setup.
  */
-export function HourStrip({ value, onChange, opened, idPrefix }: { value: EntrySlot; onChange: (s: EntrySlot) => void; /** The hour the form was opened from. It can be picked even if it hasn't come yet. */ opened?: EntrySlot; idPrefix: string }) {
+export function HourStrip({ value, onChange, opened, editingId, idPrefix }: { value: EntrySlot; onChange: (s: EntrySlot) => void; /** The hour the form was opened from, or the saved time of a win being edited. It can be picked even if it hasn't come yet. */ opened?: EntrySlot; /** The win being edited, so it isn't listed as "already here". */ editingId?: string; idPrefix: string }) {
   const now = new Date(useClock());
   const entries = useEntries();
   const [exact, setExact] = useState(false);
@@ -34,7 +47,7 @@ export function HourStrip({ value, onChange, opened, idPrefix }: { value: EntryS
 
   const byHour = new Map<number, Entry[]>();
   for (const e of entries) {
-    if (workDay(e) === value.date) byHour.set(workHour(e), [...(byHour.get(workHour(e)) ?? []), e]);
+    if (e.id !== editingId && workDay(e) === value.date) byHour.set(workHour(e), [...(byHour.get(workHour(e)) ?? []), e]);
   }
   const isOpened = (s: EntrySlot) => Boolean(opened && sameTime(s, opened));
   const notYet = (s: EntrySlot) => slotDate(s) > now && !isOpened(s);
@@ -64,7 +77,7 @@ export function HourStrip({ value, onChange, opened, idPrefix }: { value: EntryS
   const note = notYet(value)
     ? "That time hasn't happened yet. Pick a time up to now."
     : here.length
-      ? `Already here: ${here[0].did.replace(/[.!?\s]+$/, "")}${here.length > 1 ? `, and ${here.length - 1} more` : ""}. You can add another.`
+      ? `Already here: ${here[0].did.replace(/[.!?\s]+$/, "")}${here.length > 1 ? `, and ${here.length - 1} more` : ""}.${editingId ? "" : " You can add another."}`
       : "Nothing saved at this hour yet.";
 
   return (
@@ -86,7 +99,7 @@ export function HourStrip({ value, onChange, opened, idPrefix }: { value: EntryS
               data-picked={picked || undefined}
               className={clsx(
                 "relative flex h-16 w-[54px] flex-none flex-col items-center justify-center gap-2 rounded-2xl text-[13px] tabular transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-strong",
-                picked ? "bg-accent-strong font-bold text-white" : "bg-surface font-medium text-ink",
+                picked ? "bg-accent-strong font-bold text-white" : "bg-chip font-medium text-ink",
                 off ? "opacity-45" : "cursor-pointer",
                 !off && !picked && "hover:bg-pressed",
               )}

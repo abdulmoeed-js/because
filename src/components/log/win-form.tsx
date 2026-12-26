@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Clock, Lock, ShieldCheck } from "lucide-react";
+import { ChevronDown, Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { track } from "@/lib/analytics";
@@ -12,7 +12,7 @@ import { PolishBar } from "@/components/polish/polish-bar";
 import { Suggestions } from "@/components/log/suggestions";
 import { RolePicker } from "@/components/log/role-picker";
 import { SplitBar } from "@/components/log/split-bar";
-import { HourStrip } from "@/components/log/hour-strip";
+import { HourStrip, WhenButton } from "@/components/log/hour-strip";
 import { Chip } from "@/components/ui/chip";
 import { outlined, pickedCls } from "@/components/ui/controls";
 import { Field } from "@/components/ui/field";
@@ -24,13 +24,9 @@ import { kindLabel, type SlotKind } from "@/lib/shift-store";
 import { suggestFor, useRole } from "@/lib/role-packs";
 import { cheer } from "@/lib/cheer";
 import { spring } from "@/lib/motion";
-import { sameTime, slotAt, slotDate, slotTime } from "@/lib/work-time";
-import { dayName } from "@/lib/days";
+import { sameTime, slotAt, slotDate } from "@/lib/work-time";
 import { keptDraft } from "@/lib/win-form";
 import type { Entry, EntrySlot } from "@/lib/types";
-
-/** "Today, 9 AM" or "Mon, Dec 21, 9:42 AM". */
-const whenLabel = (s: EntrySlot) => `${dayName(s.date, new Date())}, ${slotTime(s)}`;
 
 const fold = { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: "auto" }, exit: { opacity: 0, height: 0 }, transition: spring };
 const tool = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold transition-colors";
@@ -169,20 +165,14 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
           {proofCount ? `Proof · ${proofCount}` : "Add proof"}
           <ChevronDown className={clsx("size-4 transition-transform", showProof && "rotate-180")} strokeWidth={2} aria-hidden />
         </motion.button>
-        <motion.button
-          type="button"
-          aria-expanded={showWhen}
+        <WhenButton
+          value={when}
+          open={showWhen}
           onClick={() => {
             if (!when) setWhen(slotAt(new Date()));
             setShowWhen((v) => !v);
           }}
-          whileTap={{ scale: 0.95 }}
-          className={clsx(tool, when ? pickedCls : outlined)}
-        >
-          <Clock className="size-4" strokeWidth={1.75} aria-hidden />
-          {when ? whenLabel(when) : "Just now"}
-          <ChevronDown className={clsx("size-4 transition-transform", showWhen && "rotate-180")} strokeWidth={2} aria-hidden />
-        </motion.button>
+        />
         <RolePicker />
       </PolishBar>
       <AnimatePresence initial={false}>
