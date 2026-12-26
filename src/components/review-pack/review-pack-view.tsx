@@ -22,7 +22,7 @@ import { starredIds, within } from "@/lib/insights";
 import { fadeUp } from "@/lib/motion";
 import { markProInterest, usePackInterest } from "@/lib/pro-interest";
 import { useRecaps } from "@/lib/recap-store";
-import { buildReviewPack, packInfo, packPeriodLabel, packToText, packWins, setPackPicks, usePackPicks, type PackPeriod } from "@/lib/review-pack";
+import { buildReviewPack, packInfo, packPeriodLabel, PACK_PRICE, packToText, packWins, setPackPicks, usePackPicks, type PackPeriod } from "@/lib/review-pack";
 import { useClock } from "@/lib/use-clock";
 import { openWinForm } from "@/lib/win-form";
 
@@ -125,7 +125,8 @@ function PackOffer() {
     <Card className="flex max-w-md flex-col items-start gap-3 bg-accent-ink! text-white shadow-[0_10px_30px_rgba(34,16,74,0.28)]">
       <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.04em] text-accent"><Lock className="size-4" aria-hidden /> Coming soon</p>
       <p className="text-[20px] font-bold leading-snug">Get this review pack</p>
-      <p className="text-[15px] text-accent-soft">A PDF of every win you picked, what people said and your numbers. Pay once. No subscription.</p>
+      <p className="text-[15px] text-accent-soft">A PDF of every win you picked, what people said and your numbers.</p>
+      <p className="text-[15px]"><b className="text-[24px] font-black">{PACK_PRICE}</b> paid once<span className="block">No subscription. You pay nothing today.</span></p>
       <Button
         type="button"
         disabled={interested}
