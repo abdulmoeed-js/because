@@ -19,7 +19,7 @@ type Events = {
   recap_skipped: Record<string, never>;
   reminder_changed: { day: number; email: boolean; push: boolean };
   export: { format: "md" | "csv" | "pdf" | "json"; count: number; filtered: boolean };
-  update_copied: { format: "email" | "slack"; wins: number; via: "copy" | "mailto" | "recap" };
+  update_copied: { via: "win" | "3days" | "week"; edited: boolean };
   review_exported: { format: "copy" | "md"; period: "week" | "month" | "last_month" | "earlier" };
   review_pack_exported: { format: "pdf" | "copy"; wins: number; period: "quarter" | "last_quarter" | "year" | "last_year" };
   review_ai_used: Record<string, never>;
