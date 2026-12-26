@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link2, Quote } from "lucide-react";
+import { SecretsNote } from "@/components/proof/secrets-note";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { track } from "@/lib/analytics";
@@ -52,6 +53,7 @@ export function QuickProof({ entry, via }: { entry: Entry; via: "card" | "recap"
         {kind && (
           <motion.form key={kind} onSubmit={save} noValidate initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={spring} className="overflow-hidden">
             <div className="flex flex-col gap-3 rounded-[var(--radius-action)] bg-surface p-3">
+              <SecretsNote />
               {kind === "link" ? (
                 <input autoFocus type="url" inputMode="url" aria-label="Link" aria-invalid={bad || undefined} placeholder="Paste a link to the message, doc or ticket" value={text} onChange={(e) => { setText(e.target.value); setBad(false); }} className={inputCls} />
               ) : (

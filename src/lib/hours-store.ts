@@ -33,3 +33,8 @@ export type TodayView = "wins" | "hours";
 const todayView = localValue<TodayView>("because.todayview.v1", "wins");
 export const useTodayView = () => useSyncExternalStore(todayView.subscribe, todayView.get, () => todayView.fallback);
 export const setTodayView = (v: TodayView) => todayView.set(v);
+
+/** Counters on Today, off until switched on in Settings. Counts are kept either way. */
+const showCounters = localValue<boolean>("because.showcounters.v1", false);
+export const useShowCounters = () => useSyncExternalStore(showCounters.subscribe, showCounters.get, () => false);
+export const setShowCounters = (on: boolean) => showCounters.set(on);

@@ -15,7 +15,7 @@ const OWNER = "because.owner.v1";
 const BACKED_UP = "because.backedup.v1";
 const ASIDE = "because.aside.";
 /** Belongs to the person, not the device, on top of what syncs. */
-const PERSONAL = [...Object.keys(KEYS), "because.touched.v1", "because.deleted.v1", "because.welcomed.v1"];
+const PERSONAL = [...Object.keys(KEYS), "because.touched.v1", "because.deleted.v1", "because.welcomed.v1", "because.trustnote.v1"];
 
 export const isSetAside = (key: string) => key.startsWith(ASIDE);
 export const isDeviceOwner = (userId: string) => window.localStorage.getItem(OWNER) === userId;

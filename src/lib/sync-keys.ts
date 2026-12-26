@@ -16,4 +16,5 @@ export const KEYS: Record<string, Kind> = {
   "because.reminder.v1": "value",
   "because.update.v1": "value",
   "because.pro-interest.v1": "value",
+  "because.pack-interest.v1": "value",
 };

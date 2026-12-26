@@ -9,7 +9,7 @@ const interTight = Inter_Tight({ subsets: ["latin"], weight: ["900"], variable: 
 
 import { SITE } from "@/lib/site";
 
-const description = "A private work log that turns everyday work into proof of impact, even when your job doesn't have numbers.";
+const description = "Remember what you did and why it mattered, even without numbers. A private work log that is yours, not your employer's.";
 
 export const metadata: Metadata = {
   ...(SITE.url ? { metadataBase: new URL(SITE.url) } : {}),

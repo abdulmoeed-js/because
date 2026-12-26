@@ -25,7 +25,7 @@ export function Suggestions({
           className="-mx-4 overflow-hidden"
         >
           <div role="group" aria-label={label} className="flex gap-2 overflow-x-auto px-4 pb-1 pt-1 [scrollbar-width:none]">
-            <Sparkles className="mt-2 size-4 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden />
+            <Sparkles className="mt-3.5 size-4 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden />
             {items.map((s, i) => (
               <motion.button
                 key={s}
@@ -36,7 +36,7 @@ export function Suggestions({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0, transition: { ...spring, delay: i * 0.03 } }}
                 whileTap={{ scale: 0.94 }}
-                className="min-h-11 flex-none whitespace-nowrap rounded-full bg-accent-soft px-3.5 text-[15px] font-medium text-accent-ink hover:bg-accent"
+                className="min-h-11 flex-none whitespace-nowrap rounded-full bg-page px-3.5 text-[15px] font-medium text-ink ring-[1.5px] ring-inset ring-outline hover:bg-accent-soft"
               >
                 {s.trim()}
                 {s.endsWith(" ") ? "…" : ""}

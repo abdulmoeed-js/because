@@ -6,6 +6,8 @@ import { Bell, Lock, Mail, MessageCircle, Smartphone } from "lucide-react";
 import clsx from "clsx";
 import { toast } from "sonner";
 import { Card, IconRing } from "@/components/ui/card";
+import { outlined, pickedCls } from "@/components/ui/controls";
+import { Switch } from "@/components/ui/switch";
 import { DAYS, emailOn, setReminder, useReminder, type Reminder } from "@/lib/recap-store";
 import { spring } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
@@ -48,7 +50,7 @@ export function ReminderCard() {
                 whileTap={{ scale: 0.92 }}
                 transition={spring}
                 onClick={() => save({ day: d.day }, `Review moved to ${d.label}.`)}
-                className={clsx("h-10 rounded-full text-[13px] font-semibold transition-colors", on ? "bg-accent text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft")}
+                className={clsx("h-11 rounded-full text-[13px] font-semibold transition-colors", on ? pickedCls : outlined)}
               >
                 {d.label}
               </motion.button>
@@ -59,7 +61,7 @@ export function ReminderCard() {
 
       <label className="flex items-center justify-between gap-3 text-[13px] font-semibold text-ink-600">
         Time
-        <input type="time" value={r.time} onChange={(e) => e.target.value && save({ time: e.target.value })} className="h-10 rounded-full bg-chip px-4 text-[15px] font-semibold text-ink tabular focus:outline-none focus:ring-2 focus:ring-accent" />
+        <input type="time" value={r.time} onChange={(e) => e.target.value && save({ time: e.target.value })} className="h-11 rounded-full bg-chip px-4 text-[15px] font-semibold text-ink tabular focus:outline-none focus:ring-2 focus:ring-accent" />
       </label>
 
       <div className="flex flex-col gap-2">
@@ -86,11 +88,7 @@ function Channel({ icon, label, note, on, onToggle, pro }: { icon: React.ReactNo
       </span>
       {pro ? (
         <span className="rounded-full bg-accent-ink px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-white">Pro</span>
-      ) : onToggle && (
-        <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className={clsx("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-accent-strong" : "bg-track")}>
-          <motion.span className="absolute top-1 size-5 rounded-full bg-white shadow" initial={false} animate={{ left: on ? 24 : 4 }} transition={spring} />
-        </button>
-      )}
+      ) : onToggle && <Switch on={Boolean(on)} label={label} onToggle={onToggle} />}
     </div>
   );
 }

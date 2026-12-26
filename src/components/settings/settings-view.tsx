@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Award, BadgeCheck, ChevronRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, Check, ChevronRight, MessageCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ReminderCard } from "@/components/recap/reminder-card";
 import { DataCard } from "@/components/settings/data-card";
 import { AccountCard } from "@/components/settings/account-card";
 import { RolesCard } from "@/components/settings/roles-card";
 import { useAuth } from "@/lib/auth";
+import { setShowCounters, useShowCounters } from "@/lib/hours-store";
 import { useEntries } from "@/lib/entry-store";
 import { markProInterest, useProInterest } from "@/lib/pro-interest";
 import { fadeUp, spring } from "@/lib/motion";
@@ -24,6 +26,7 @@ const PRO = ["Review pack for your appraisal", "CV bullets and interview stories
 export function SettingsView() {
   const entries = useEntries();
   const interested = useProInterest();
+  const counters = useShowCounters();
   const accountsOpen = useAuth().status !== "off";
 
   return (
@@ -33,33 +36,32 @@ export function SettingsView() {
           {accountsOpen && <div id="account" className="scroll-mt-20"><AccountCard /></div>}
           <div id="reminders" className="scroll-mt-20"><ReminderCard /></div>
           <RolesCard />
+          <Card className="flex items-center gap-3">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-[17px] font-bold text-ink">Counters on Today</span>
+              <span className="text-[15px] text-ink-600">Count work you repeat, like tickets solved. Your counts are kept if you turn this off.</span>
+            </span>
+            <Switch on={counters} label="Counters on Today" onToggle={() => setShowCounters(!counters)} />
+          </Card>
 
           <motion.div id="plan" className="scroll-mt-20" variants={fadeUp} initial="hidden" animate="show" transition={spring}>
-            <Card className="relative flex flex-col gap-4 overflow-hidden bg-accent! text-accent-ink">
-              <div aria-hidden className="absolute -right-12 -top-12 size-44 rounded-full bg-accent-soft/50" />
-              <div className="relative flex items-center justify-between gap-3">
-                <h2 className="text-[17px] font-bold">Your plan</h2>
-                <span className="rounded-full bg-page/80 px-3 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-accent-strong">Free</span>
-              </div>
-              <div className="relative grid gap-3 tablet:grid-cols-2">
-                <PlanList title="Free" items={FREE} />
-                <PlanList title="Pro · coming soon" items={PRO} pro />
-              </div>
-              <div className="relative flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  variant="dark"
-                  disabled={interested}
-                  onClick={() => { markProInterest("plan"); toast("Thanks. This helps us decide what to build in Pro."); }}
-                >
-                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> Tell us you want Pro</>}
+            <div className="grid gap-3 tablet:grid-cols-2">
+              <Card className="flex flex-col gap-3">
+                <h2 className="text-[20px] font-bold">Your plan: Free</h2>
+                <PlanList items={FREE} />
+              </Card>
+              <Card className="flex flex-col gap-3 bg-accent-ink! text-white">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-[20px] font-bold">Pro</h2>
+                  <span className="text-[15px] font-semibold text-accent">Coming soon</span>
+                </div>
+                <PlanList items={PRO} pro />
+                <Button type="button" className="mt-1 w-full" disabled={interested} onClick={() => { markProInterest("plan"); toast("Thanks. This helps us decide what to build in Pro."); }}>
+                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : "Tell us you want Pro"}
                 </Button>
-                <Link href="/review-pack" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[15px] font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent-ink">
-                  <Award className="size-4" strokeWidth={1.75} aria-hidden /> See the review pack
-                </Link>
-                <span className="text-[15px] font-medium">About $6 a month or $48 a year.</span>
-              </div>
-            </Card>
+                <p className="text-center text-[15px] text-accent-soft">About $6 a month or $48 a year</p>
+              </Card>
+            </div>
           </motion.div>
           <div id="data" className="scroll-mt-20"><DataCard count={entries.length} /></div>
           <Card id="legal" className="flex scroll-mt-20 flex-col gap-1 p-2!">
@@ -71,19 +73,15 @@ export function SettingsView() {
   );
 }
 
-function PlanList({ title, items, pro }: { title: string; items: string[]; pro?: boolean }) {
+function PlanList({ items, pro }: { items: string[]; pro?: boolean }) {
   return (
-    <div className={clsx("rounded-[18px] p-4", pro ? "bg-accent-ink text-white" : "bg-page/80 text-ink")}>
-      <p className={clsx("text-[13px] font-bold uppercase tracking-[0.04em]", pro ? "text-accent" : "text-accent-strong")}>{title}</p>
-      <ul className="mt-2 flex flex-col gap-1.5">
-        {items.map((i) => (
-          <li key={i} className="flex items-start gap-2 text-[15px] leading-snug">
-            <BadgeCheck className={clsx("mt-0.5 size-4 shrink-0", pro ? "text-accent" : "text-accent-strong")} strokeWidth={1.75} aria-hidden />
-            {i}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex flex-1 flex-col gap-2.5">
+      {items.map((i) => (
+        <li key={i} className="flex items-start gap-2.5 text-[15px] leading-snug">
+          <Check className={clsx("mt-0.5 size-4 flex-none", pro ? "text-accent" : "text-accent-strong")} strokeWidth={2} aria-hidden /> {i}
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -63,7 +63,7 @@ export function PackPicker({ wins, all, edited, onChange, onNext }: { wins: Entr
 function Row({ entry, at, last, onMove, onRemove }: { entry: Entry; at: number; last: boolean; onMove: (by: -1 | 1) => void; onRemove: () => void }) {
   const drag = useDragControls();
   const [menu, setMenu] = useState(false);
-  const step = "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-chip px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-pressed aria-disabled:opacity-40";
+  const step = "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-page px-4 text-[15px] font-semibold text-ink ring-[1.5px] ring-inset ring-outline transition-colors hover:bg-accent-soft aria-disabled:opacity-40";
   return (
     <Reorder.Item value={entry.id} dragListener={false} dragControls={drag} transition={spring} exit={{ opacity: 0, scale: 0.96 }} whileDrag={{ scale: 1.02, boxShadow: "0 16px 40px rgba(75,42,156,0.22)" }} className="relative flex items-start gap-1 rounded-[18px] bg-page py-2 pl-1 pr-2">
       <span aria-hidden onPointerDown={(e) => drag.start(e)} className="flex h-10 w-8 flex-none cursor-grab touch-none items-center justify-center text-ink-400 active:cursor-grabbing"><GripVertical className="size-5" strokeWidth={1.75} /></span>

@@ -13,6 +13,7 @@ import { Chip } from "@/components/ui/chip";
 import { DateJump } from "@/components/ui/date-jump";
 import { PillSelect } from "@/components/ui/pill-select";
 import { Segmented } from "@/components/ui/segmented";
+import { outlined, pickedCls } from "@/components/ui/controls";
 import { Popsheet } from "@/components/ui/popsheet";
 import { dayKey } from "@/lib/days";
 import { EntryRow } from "@/components/log/entry-row";
@@ -156,7 +157,7 @@ export function HistoryView() {
               aria-expanded={panel}
               onClick={() => setPanel(true)}
               whileTap={{ scale: 0.95 }}
-              className={clsx("inline-flex h-12 flex-none items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors", active.length ? "bg-accent text-accent-ink" : "bg-chip text-ink hover:bg-pressed")}
+              className={clsx("inline-flex h-12 flex-none items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors", active.length ? pickedCls : outlined)}
             >
               <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
               Filters{active.length ? <span className="tabular"><span aria-hidden>· </span>{active.length}</span> : null}
@@ -252,7 +253,7 @@ export function HistoryView() {
           <div className="flex flex-wrap items-center gap-2">
             {filtered && <span className="mr-1 text-[15px] font-semibold text-ink tabular">{shown.length} of {entries.length}</span>}
             {active.map((x) => (
-              <button key={x.key} type="button" onClick={x.off} aria-label={`Remove filter: ${x.label}`} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-accent pl-3.5 pr-2.5 text-[15px] font-semibold text-accent-ink transition-colors hover:bg-accent/70">
+              <button key={x.key} type="button" onClick={x.off} aria-label={`Remove filter: ${x.label}`} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-accent-soft pl-3.5 pr-2.5 text-[15px] font-semibold text-accent-strong ring-[1.5px] ring-inset ring-accent-strong transition-colors hover:bg-pressed">
                 {x.label} <X className="size-4" strokeWidth={2.25} aria-hidden />
               </button>
             ))}

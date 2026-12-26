@@ -1,4 +1,4 @@
-import { kindLine, type ReviewPack } from "@/lib/review-pack";
+import { kindLine, PACK_NOTE, type ReviewPack } from "@/lib/review-pack";
 
 /** Wins everyone can see before the Pro part starts. */
 const FREE_WINS = 3;
@@ -31,7 +31,7 @@ export function PackDocument({ title, pack, full, lock }: { title: string; pack:
           <div className="absolute inset-0 flex items-start justify-center p-2 tablet:p-6">{lock}</div>
         </div>
       )}
-      <p className="hidden text-[13px] text-ink-600 print:block">Made with Because, from my own record.</p>
+      <p className="text-[13px] text-ink-600">{PACK_NOTE}</p>
     </article>
   );
 }

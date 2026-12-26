@@ -14,8 +14,6 @@ export const features = {
   proofTypePicker: false,
   /** Single-key shortcuts (T, R, V, Y, N, /). */
   keyboardShortcuts: false,
-  /** Dock icons that grow as the pointer passes. */
-  dockMagnify: false,
   /** Old drag-and-drop columns by proof type. Replaced by the Proof view in Record (v2 Proof board). */
   boardView: false,
   /** Separate Inbox page at /inbox (link it from Record if it comes back). Off: weak wins are fixed in the weekly review and from the row tag. */

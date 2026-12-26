@@ -3,10 +3,11 @@
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { Lock } from "lucide-react";
+import { List, Lock } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { GapRow, SlotRow } from "@/components/hours/slot-row";
 import { ResultHelper } from "@/components/result-helper/result-helper";
+import { ViewLink } from "@/components/today/view-link";
 import { WeekPicker } from "@/components/today/week-picker";
 import { WinsCaptured } from "@/components/today/wins-captured";
 import { startOfWeek, useEntries } from "@/lib/entry-store";
@@ -22,7 +23,7 @@ import type { Entry } from "@/lib/types";
  * shift still has a place. Only the hours that hold something show, with the free time between them
  * folded into one line that opens on tap.
  */
-export function HoursView({ toggle }: { toggle: React.ReactNode }) {
+export function HoursView({ onWins }: { onWins: () => void }) {
   const now = useClock();
   const entries = useEntries();
   const marks = useHourMarks();
@@ -101,7 +102,7 @@ export function HoursView({ toggle }: { toggle: React.ReactNode }) {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader eyebrow={longDay(selectedDay)} title={date === today ? "Today" : "Your day"} actions={toggle} summary={<WinsCaptured count={counts[date] ?? 0} when={date === today ? "today" : date < today ? "past" : "future"} />} />
+      <PageHeader eyebrow={longDay(selectedDay)} title={date === today ? "Today" : "Your day"} summary={<WinsCaptured count={counts[date] ?? 0} when={date === today ? "today" : date < today ? "past" : "future"} />} />
 
       <WeekPicker
         weekStart={monday}
@@ -113,6 +114,7 @@ export function HoursView({ toggle }: { toggle: React.ReactNode }) {
         onJump={goTo}
         future
       />
+      <ViewLink icon={List} onClick={onWins}>See my wins</ViewLink>
 
       <h2 className="sr-only">Your day, hour by hour</h2>
       <ol className="flex flex-col gap-1" aria-label={`Hours for ${longDay(selectedDay)}`}>

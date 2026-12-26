@@ -186,9 +186,9 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => onFixResult(entry)}
-                className="mb-3.5 ml-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[15px] font-semibold text-accent-ink"
+                className="mb-3.5 ml-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-page px-4 text-[15px] font-semibold text-accent-strong ring-[1.5px] ring-inset ring-outline transition-colors hover:bg-accent-soft"
               >
-                <Sparkles className="size-4" strokeWidth={2} aria-hidden /> {needsResult ? "What changed?" : "Make it stronger"}
+                {needsResult ? "What changed?" : "Make it stronger"}
               </motion.button>
             )}
             {wantsProof && <div className="px-4 pb-3.5"><QuickProof entry={entry} via="board" /></div>}

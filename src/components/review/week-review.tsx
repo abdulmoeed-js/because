@@ -124,7 +124,7 @@ function WeekWin({ entry, best, onStar, onFix }: { entry: Entry; best: boolean; 
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1 py-1.5">
         <p dir="auto" className="text-[17px] font-semibold leading-snug text-ink">{becauseSentence(entry)}</p>
         <time dateTime={workDate(entry).toISOString()} title={workStamp(entry)} className="text-[13px] text-ink-600">{workDate(entry).toLocaleDateString("en", { weekday: "long" })}</time>
-        {!entry.result && <Button type="button" className="mt-1 h-11 px-4 text-[15px]" aria-label={`What changed? ${entry.did}`} onClick={onFix}>What changed?</Button>}
+        {!entry.result && <Button type="button" variant="secondary" className="mt-1 h-11 px-4 text-[15px] text-accent-strong!" aria-label={`What changed? ${entry.did}`} onClick={onFix}>What changed?</Button>}
       </div>
       <motion.button type="button" aria-pressed={best} aria-label={`Best win: ${entry.did}`} title="Best win" whileTap={{ scale: 0.8 }} transition={spring} onClick={onStar} className="flex size-11 flex-none items-center justify-center rounded-full text-accent-strong transition-colors hover:bg-accent-soft">
         <Star className="size-6" fill={best ? "currentColor" : "none"} strokeWidth={1.75} aria-hidden />

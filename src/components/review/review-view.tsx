@@ -42,7 +42,7 @@ export function ReviewView() {
   const empty = within(entries, span).length === 0;
   // Last month is always open, so an answer written there can be found again.
   const hasOlder = back === 0 || entries.some((e) => workDay(e) < span.from);
-  const arrow = "flex size-11 items-center justify-center rounded-full bg-chip text-ink transition-colors hover:bg-pressed disabled:opacity-40";
+  const arrow = "flex size-11 items-center justify-center rounded-full text-accent-strong transition-colors hover:bg-accent-soft disabled:opacity-40";
 
   return (
     <div className="flex flex-col gap-5">

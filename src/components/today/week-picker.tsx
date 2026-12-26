@@ -10,8 +10,8 @@ import { weekTitle } from "@/lib/history";
 import { spring } from "@/lib/motion";
 
 /**
- * One week at a time: seven days, with a dot on days that have wins, arrows for other weeks and a jump to any date.
- * Used on Today and in Hours, so picking a day works the same in both.
+ * Seven days, with a tint and a dot on days that have wins. Used on Today and in Hours, so picking a day works the same in both.
+ * Hours also passes onWeek and onJump, which adds arrows for other weeks and a jump to any date.
  */
 export function WeekPicker({
   weekStart,
@@ -28,8 +28,8 @@ export function WeekPicker({
   counts: Record<string, number>;
   selected: string | null;
   onSelect: (key: string) => void;
-  onWeek: (monday: Date) => void;
-  onJump: (key: string) => void;
+  onWeek?: (monday: Date) => void;
+  onJump?: (key: string) => void;
   /** Allow days that haven't happened yet (Hours lets you plan ahead). */
   future?: boolean;
 }) {
@@ -41,7 +41,7 @@ export function WeekPicker({
 
   return (
     <section aria-label="Pick a day" className="flex flex-col gap-2">
-      <div className="flex items-center gap-1">
+      {onWeek && onJump && <div className="flex items-center gap-1">
         <button type="button" aria-label="Previous week" onClick={() => onWeek(addDays(weekStart, -7))} className={clsx(arrow, "-ml-2.5")}>
           <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
         </button>
@@ -59,7 +59,7 @@ export function WeekPicker({
           </motion.button>
         )}
         <DateJump max={future ? undefined : today} onPick={onJump} />
-      </div>
+      </div>}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={dayKey(weekStart)}
@@ -77,6 +77,7 @@ export function WeekPicker({
             const isToday = key === today;
             const off = key > today && !future;
             const active = selected === key;
+            const ring = active || (isToday && !selected);
             return (
               <motion.button
                 key={key}
@@ -90,15 +91,16 @@ export function WeekPicker({
                 whileTap={off ? undefined : { scale: 0.94 }}
                 className={clsx(
                   "flex min-h-[60px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 transition-colors",
-                  active ? "bg-accent-strong text-white shadow-[0_8px_20px_rgba(75,42,156,0.3)]" : n ? "bg-accent-soft text-accent-ink hover:bg-accent/60" : "bg-transparent text-ink-600 hover:bg-accent-soft",
-                  isToday && !active && "ring-2 ring-inset ring-accent-strong",
+                  n ? "bg-accent-soft text-accent-ink hover:bg-pressed" : "text-ink-600 hover:bg-accent-soft",
+                  ring && "ring-2 ring-inset ring-accent-strong",
+                  isToday && "text-accent-strong",
                   off && "opacity-45",
                 )}
               >
                 <span className="text-[13px] font-semibold uppercase tracking-[0.04em]">{d.toLocaleDateString("en", { weekday: "narrow" })}</span>
                 <span className="text-[17px] font-bold leading-tight tabular">{d.getDate()}</span>
                 <span aria-hidden className="flex h-2 items-center">
-                  {n > 0 && <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className={clsx("size-1.5 rounded-full", active ? "bg-white" : "bg-accent-strong")} />}
+                  {n > 0 && <motion.span initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className={"size-1.5 rounded-full bg-accent-strong"} />}
                 </span>
               </motion.button>
             );

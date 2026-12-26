@@ -14,6 +14,7 @@ import { RolePicker } from "@/components/log/role-picker";
 import { SplitBar } from "@/components/log/split-bar";
 import { WhenFields } from "@/components/log/when-fields";
 import { Chip } from "@/components/ui/chip";
+import { outlined, pickedCls } from "@/components/ui/controls";
 import { Field } from "@/components/ui/field";
 import { splitWins } from "@/lib/split";
 import { emptyDraft, finalizeDraft, isUrl, newProof } from "@/lib/proof";
@@ -167,7 +168,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
       </AnimatePresence>
 
       <PolishBar did={did} result={result} onApply={(p) => { setDid(p.did); setResult(p.result); }}>
-        <motion.button type="button" aria-expanded={showProof} onClick={() => setShowProof((v) => !v)} whileTap={{ scale: 0.95 }} className={clsx(tool, showProof || proofCount ? "bg-accent text-accent-ink" : "bg-chip text-ink hover:bg-accent-soft")}>
+        <motion.button type="button" aria-expanded={showProof} onClick={() => setShowProof((v) => !v)} whileTap={{ scale: 0.95 }} className={clsx(tool, showProof || proofCount ? pickedCls : outlined)}>
           <ShieldCheck className="size-4" strokeWidth={1.75} aria-hidden />
           {proofCount ? `Proof · ${proofCount}` : "Add proof"}
           <ChevronDown className={clsx("size-4 transition-transform", showProof && "rotate-180")} strokeWidth={2} aria-hidden />
@@ -180,7 +181,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
             setShowWhen((v) => !v);
           }}
           whileTap={{ scale: 0.95 }}
-          className={clsx(tool, when ? "bg-accent text-accent-ink" : "bg-chip text-ink hover:bg-accent-soft")}
+          className={clsx(tool, when ? pickedCls : outlined)}
         >
           <Clock className="size-4" strokeWidth={1.75} aria-hidden />
           {when ? whenLabel(when) : "Just now"}

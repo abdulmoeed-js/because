@@ -86,13 +86,13 @@ export function ReviewDraft({ info, folded = false }: { info: ReviewPeriod; fold
           <Button type="button" variant="secondary" onClick={downloadMd} disabled={!hasText}><FileText className="size-4" strokeWidth={1.75} aria-hidden /> Download</Button>
         </div>
         <p className="flex items-start gap-1.5 text-[15px] text-ink-600">
-          <Lock className="mt-0.5 size-3.5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden /> Only you can see this. &quot;Make it clearer&quot; sends that one answer to our AI (Claude) when you tap it. Nothing else is sent to the AI.
+          <Lock className="mt-0.5 size-3.5 flex-none text-accent-strong" strokeWidth={1.75} aria-hidden /> Private to you. &quot;Make it clearer&quot; sends that one answer to our AI (Claude) when you tap it. Nothing else is sent to the AI.
         </p>
 
         <Link href="/review-pack" className="group flex items-center gap-3 rounded-[20px] bg-accent-ink p-4 text-white transition-shadow hover:shadow-[0_12px_32px_rgba(34,16,74,0.35)]">
           <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent text-accent-ink"><Award className="size-5" strokeWidth={1.75} aria-hidden /></span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-semibold">Full review pack <span className="font-medium text-accent">· Pro, coming soon</span></span>
+            <span className="text-[15px] font-semibold">Full review pack <span className="font-medium text-accent">· coming soon</span></span>
             <span className="text-[15px] text-white/80">Pick your wins for the quarter or year and preview the pack.</span>
           </span>
           <ChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -188,7 +188,7 @@ function Answer({ question, text, edited, onChange, onReset }: { question: (type
       {(!empty || edited) && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {!empty && (left > 0 ? (
-            <button type="button" onClick={clearer} aria-disabled={busy} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-chip px-3.5 text-[15px] font-semibold text-accent-strong transition-colors hover:bg-accent/60">
+            <button type="button" onClick={clearer} aria-disabled={busy} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-page px-3.5 text-[15px] font-semibold text-accent-strong ring-[1.5px] ring-inset ring-outline transition-colors hover:bg-accent-soft">
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Sparkles className="size-4" strokeWidth={1.75} aria-hidden />}
               {busy ? "Rewriting…" : "Make it clearer"}
             </button>

@@ -3,9 +3,10 @@
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { Check } from "lucide-react";
 import clsx from "clsx";
+import { outlined, pickedCls } from "@/components/ui/controls";
 import { spring } from "@/lib/motion";
 
-/** Pill chip. Selected chips use the accent fill with accent ink. */
+/** Pill chip. White with an outline; the pale tint when selected. */
 export function Chip({
   selected = false,
   className,
@@ -22,7 +23,7 @@ export function Chip({
       aria-pressed={selected}
       className={clsx(
         "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] transition-colors duration-200",
-        selected ? "bg-accent font-semibold text-accent-ink" : "bg-chip text-ink-600 hover:bg-accent-soft hover:text-accent-ink",
+        selected ? ["font-semibold", pickedCls] : outlined,
         className,
       )}
       {...props}

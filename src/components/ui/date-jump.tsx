@@ -9,7 +9,7 @@ export function DateJump({ onPick, max, value = "", label, className }: { onPick
     <label
       title="Jump to a date"
       className={clsx(
-        "relative inline-flex h-11 min-w-11 flex-none items-center justify-center gap-1.5 overflow-hidden rounded-full bg-chip text-[15px] font-semibold text-accent-strong transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-strong hover:bg-pressed",
+        "relative inline-flex h-11 min-w-11 flex-none items-center justify-center gap-1.5 overflow-hidden rounded-full bg-page text-[15px] font-semibold text-accent-strong ring-[1.5px] ring-inset ring-outline transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-strong hover:bg-accent-soft",
         label && "px-4",
         className,
       )}

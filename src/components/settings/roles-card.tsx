@@ -51,7 +51,7 @@ export function RolesCard() {
             const pack = rolePacks.find((r) => r.id === e.target.value);
             if (pack) roleProfiles.update(single.id, { pack: pack.id, ...(rolePacks.some((r) => r.label === single.name) ? { name: pack.label } : {}) });
           }}
-          className="min-h-11 w-full cursor-pointer rounded-full bg-chip px-4 text-[15px] font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+          className="min-h-11 w-full cursor-pointer rounded-full bg-page ring-[1.5px] ring-inset ring-outline px-4 text-[15px] font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
         >
           {rolePacks.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
         </select>

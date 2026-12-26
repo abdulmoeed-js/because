@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { PartyPopper, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
+import { outlined, pickedCls } from "@/components/ui/controls";
 import { PageHeader } from "@/components/shell/page-header";
 import { EntryRow } from "@/components/log/entry-row";
 import { ResultHelper } from "@/components/result-helper/result-helper";
@@ -119,7 +120,7 @@ function FilterPill({ active, onClick, label, n }: { active: boolean; onClick: (
       onClick={onClick}
       whileHover={{ scale: 1.03 }}
       whileTap={{ scale: 0.95 }}
-      className={clsx("inline-flex min-h-11 flex-none items-center gap-2 rounded-full px-3.5 text-[15px] font-semibold transition-colors", active ? "bg-accent-strong text-white" : "bg-chip text-ink hover:bg-accent-soft")}
+      className={clsx("inline-flex min-h-11 flex-none items-center gap-2 rounded-full px-3.5 text-[15px] font-semibold transition-colors", active ? pickedCls : outlined)}
     >
       {label}
       <span className={clsx("rounded-full px-1.5 text-[13px] tabular", active ? "bg-white/20" : "bg-page")}>{n}</span>

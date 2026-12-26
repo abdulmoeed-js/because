@@ -88,7 +88,7 @@ export function PolishBar({ did, result, onApply, className, children }: Polishe
           whileHover={{ y: -1 }}
           whileTap={{ scale: 0.96 }}
           transition={spring}
-          className="relative inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-full bg-accent-soft px-3.5 text-[15px] font-semibold text-accent-strong transition-colors hover:bg-accent/60"
+          className="relative inline-flex min-h-11 items-center gap-1.5 overflow-hidden rounded-full bg-page px-3.5 text-[15px] font-semibold text-ink ring-[1.5px] ring-inset ring-outline transition-colors hover:bg-accent-soft"
         >
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : capped ? <Wand2 className="size-4" strokeWidth={1.75} aria-hidden /> : <Sparkles className="size-4" strokeWidth={1.75} aria-hidden />}
           {busy ? "Fixing…" : capped ? "Quick tidy-up" : "Fix my English"}
@@ -109,7 +109,7 @@ export function PolishBar({ did, result, onApply, className, children }: Polishe
         </span>
         <AnimatePresence>
           {urdu && !capped && (
-            <motion.span key="urdu" variants={pop} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.9 }} className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-ink">
+            <motion.span key="urdu" variants={pop} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.9 }} className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-[13px] font-semibold text-accent-strong">
               <Languages className="size-3.5" strokeWidth={1.75} aria-hidden /> Urdu → English
             </motion.span>
           )}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, Award, BadgeCheck, ClipboardCopy, FileDown, Lock, Sparkles } from "lucide-react";
+import { ArrowLeft, Award, BadgeCheck, ClipboardCopy, FileDown, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { PackDocument } from "@/components/review-pack/pack-document";
 import { PackPicker } from "@/components/review-pack/pack-picker";
@@ -20,7 +20,7 @@ import { useCounters } from "@/lib/counter-store";
 import { useEntries } from "@/lib/entry-store";
 import { starredIds, within } from "@/lib/insights";
 import { fadeUp } from "@/lib/motion";
-import { markProInterest, useProInterest } from "@/lib/pro-interest";
+import { markProInterest, usePackInterest } from "@/lib/pro-interest";
 import { useRecaps } from "@/lib/recap-store";
 import { buildReviewPack, packInfo, packPeriodLabel, packToText, packWins, setPackPicks, usePackPicks, type PackPeriod } from "@/lib/review-pack";
 import { useClock } from "@/lib/use-clock";
@@ -30,8 +30,8 @@ type Step = "pick" | "preview";
 
 /**
  * Review pack in two steps: pick and order the wins, then preview the finished pack.
- * Picking, ordering and the first three wins are free. The rest of the pack, the PDF and the copy are Pro, behind
- * a "Tell us you want Pro" card. There is no billing yet, so /review-pack?try=full opens the full pack for testing.
+ * Picking, ordering and the first three wins are free. The rest of the pack, the PDF and the copy are behind
+ * a one-time offer that is not on sale yet. There is no billing yet, so /review-pack?try=full opens the full pack for testing.
  */
 export function ReviewPackView() {
   const now = useClock();
@@ -105,11 +105,11 @@ export function ReviewPackView() {
             <div className="flex flex-wrap items-center gap-2 print:hidden">
               <Button type="button" onClick={savePdf}><FileDown className="size-4" strokeWidth={1.75} aria-hidden /> Save as PDF</Button>
               <Button type="button" variant="secondary" onClick={copy}><ClipboardCopy className="size-4" strokeWidth={1.75} aria-hidden /> Copy text</Button>
-              <span className="text-[15px] text-ink-600">You&apos;re trying the full pack. It will be part of Pro.</span>
+              <span className="text-[15px] text-ink-600">You&apos;re trying the full pack. It is not on sale yet.</span>
             </div>
           )}
           {wins.length ? (
-            <PackDocument title={title} pack={pack} full={full} lock={<ProCard />} />
+            <PackDocument title={title} pack={pack} full={full} lock={<PackOffer />} />
           ) : (
             <p className="text-[15px] text-ink-600">Your pack is empty. <button type="button" onClick={() => go("pick")} className="font-semibold text-accent-strong underline underline-offset-4">Pick some wins</button></p>
           )}
@@ -119,20 +119,19 @@ export function ReviewPackView() {
   );
 }
 
-function ProCard() {
-  const interested = useProInterest();
+function PackOffer() {
+  const interested = usePackInterest();
   return (
-    <Card className="flex max-w-md flex-col items-start gap-3 bg-accent! text-accent-ink shadow-[0_10px_30px_rgba(75,42,156,0.18)]">
-      <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.04em]"><Lock className="size-4" aria-hidden /> Pro · coming soon</p>
-      <p className="text-[17px] font-bold leading-snug">The full pack has every win you picked, what people said and your numbers.</p>
-      <p className="text-[15px]">Save it as a PDF or copy it into your self-review. Built on your device from your record.</p>
+    <Card className="flex max-w-md flex-col items-start gap-3 bg-accent-ink! text-white shadow-[0_10px_30px_rgba(34,16,74,0.28)]">
+      <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.04em] text-accent"><Lock className="size-4" aria-hidden /> Coming soon</p>
+      <p className="text-[20px] font-bold leading-snug">Get this review pack</p>
+      <p className="text-[15px] text-accent-soft">A PDF of every win you picked, what people said and your numbers. Pay once. No subscription.</p>
       <Button
         type="button"
-        variant="dark"
         disabled={interested}
-        onClick={() => { markProInterest("review_pack"); toast("Thanks. This helps us decide when to open the Review pack."); }}
+        onClick={() => { markProInterest("review_pack"); toast("Thanks. This helps us decide when to sell it."); }}
       >
-        {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : <><Sparkles className="size-4" strokeWidth={1.75} aria-hidden /> Tell us you want Pro</>}
+        {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : "Tell us you want this"}
       </Button>
     </Card>
   );

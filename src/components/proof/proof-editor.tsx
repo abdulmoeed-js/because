@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { Camera, EyeOff, Hash, Link2, MapPin, Quote, ShieldCheck, Sparkles, X } from "lucide-react";
 import clsx from "clsx";
+import { SecretsNote } from "@/components/proof/secrets-note";
 import { Chip } from "@/components/ui/chip";
 import {
   compressImage,
@@ -62,6 +63,7 @@ export function ProofEditor({
 
   return (
     <div className="flex flex-col gap-3">
+      <SecretsNote canHide />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Add proof">
         {kinds.map((k) => {
           const Icon = kindIcon[k];
@@ -254,7 +256,7 @@ function LinkInput({ id, proof, onChange }: { id: string; proof: Proof; onChange
       {bad ? (
         <span className="text-[15px] text-danger-ink">That doesn&apos;t look like a link. Try pasting the full address.</span>
       ) : proof.url && isUrl(proof.url) ? (
-        <span className="text-[15px] text-accent-ink">Linked to {hostOf(proof.url)}. Only you can open it from here.</span>
+        <span className="text-[15px] text-accent-ink">Linked to {hostOf(proof.url)}. It is never shared for you.</span>
       ) : null}
     </>
   );
