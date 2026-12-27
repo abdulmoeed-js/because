@@ -105,7 +105,7 @@ export function PolishBar({ did, result, onApply, className, children }: Polishe
         </motion.button>
         {children}
         <span className={clsx("text-[13px] text-ink-600 tabular", !capped && used === 0 && "hidden desktop:inline")}>
-          {capped ? "10 free AI fixes used this week. Unlimited with Pro." : used > 0 ? `${left} of ${FREE_WEEKLY} free left this week` : "Write in English, Urdu or Roman Urdu"}
+          {capped ? "10 AI fixes used this week. You get 10 more next week." : used > 0 ? `${left} of ${FREE_WEEKLY} free left this week` : "Write in English, Urdu or Roman Urdu"}
         </span>
         <AnimatePresence>
           {urdu && !capped && (

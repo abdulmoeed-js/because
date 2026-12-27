@@ -23,7 +23,6 @@ const afterSignIn = (next: string) => (window.localStorage.getItem(WELCOMED) ? n
 
 /**
  * Sign in or sign up in one flow: an emailed 6-digit code (the email also has a link), plus Google when features.googleSignIn is on.
- * Phone sign-in is a Pro feature and comes later.
  */
 export function SignInForm() {
   const router = useRouter();

@@ -12,7 +12,7 @@ const TOC = [
   { id: "employer", title: "Your employer's information" },
   { id: "acceptable-use", title: "Acceptable use" },
   { id: "ai", title: "AI writing help" },
-  { id: "plans", title: "Free and Pro plans" },
+  { id: "plans", title: "Free and paid" },
   { id: "data", title: "Your data and backups" },
   { id: "ours", title: "Our app and name" },
   { id: "ending", title: "Ending or suspending use" },
@@ -84,9 +84,9 @@ export default function Page() {
         <p>&quot;Fix my English&quot; and &quot;Make it clearer&quot; use AI (Claude, by Anthropic) to suggest clearer wording for your entries and review answers. AI can make mistakes, change your meaning, or get facts wrong, so check every suggestion before you use it. A suggestion is only saved if you tap &quot;Use this&quot;, and once saved it is your content. The AI never scores or judges you. See <a href="/privacy#ai">the privacy policy</a> for what is sent and how long it is kept.</p>
       </Section>
 
-      <Section n={8} id="plans" title="Free and Pro plans" short="Free today. Pro is planned, and you'll see the price before paying anything.">
-        <p>Because is free to use today. The Free plan includes logging, proof, counters, private backup across devices, reviews, exports, email reminders, and a weekly allowance of AI fixes.</p>
-        <p>A paid Pro plan is planned. A one-time review pack is planned too. Tapping &quot;Tell us you want Pro&quot; or &quot;Tell us you want this&quot; only counts your interest and doesn&apos;t charge you. Before you can buy anything, we will show you the price, what you get, how billing and cancellation work, and any refund rights you have, and ask you to agree.</p>
+      <Section n={8} id="plans" title="Free and paid" short="Free today. A one-time price is planned, and you'll see it before paying anything.">
+        <p>Because is free to use today. Free includes logging, proof, counters, private backup across devices, reviews, exports, email reminders, and a weekly allowance of AI fixes.</p>
+        <p>A one-time price that unlocks full review packs is planned. It is not a subscription. Tapping &quot;Tell us you want this&quot; only counts your interest and doesn&apos;t charge you. Before you can buy anything, we will show you the price, what you get, how payment works, and any refund rights you have, and ask you to agree.</p>
         <p>We may change or stop free features over time. If we remove something you rely on, we will give you notice and a way to export your data.</p>
       </Section>
 

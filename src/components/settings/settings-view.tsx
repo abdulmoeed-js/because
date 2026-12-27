@@ -16,16 +16,17 @@ import { RolesCard } from "@/components/settings/roles-card";
 import { useAuth } from "@/lib/auth";
 import { setShowCounters, useShowCounters } from "@/lib/hours-store";
 import { useEntries } from "@/lib/entry-store";
-import { markProInterest, useProInterest } from "@/lib/pro-interest";
+import { markFullInterest, useFullInterest } from "@/lib/full-interest";
+import { FULL_PRICE } from "@/lib/review-pack";
 import { fadeUp, spring } from "@/lib/motion";
 
 /** Three lines each: enough to compare, short enough to read. */
 const FREE = ["Unlimited wins, links and quotes", "Weekly and monthly reviews", "10 AI writing fixes a week"];
-const PRO = ["Review pack for your appraisal", "CV bullets and interview stories", "Unlimited AI writing help"];
+const FULL = ["Every review pack, for this review and the next ones", "All your picked wins, what people said and your numbers", "Save as a PDF or copy the text"];
 
 export function SettingsView() {
   const entries = useEntries();
-  const interested = useProInterest();
+  const interested = useFullInterest();
   const counters = useShowCounters();
   const accountsOpen = useAuth().status !== "off";
 
@@ -47,19 +48,19 @@ export function SettingsView() {
           <motion.div id="plan" className="scroll-mt-20" variants={fadeUp} initial="hidden" animate="show" transition={spring}>
             <div className="grid gap-3 tablet:grid-cols-2">
               <Card className="flex flex-col gap-3">
-                <h2 className="text-[20px] font-bold">Your plan: Free</h2>
+                <h2 className="text-[20px] font-bold">Free</h2>
                 <PlanList items={FREE} />
               </Card>
               <Card className="flex flex-col gap-3 bg-accent-ink! text-white">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-[20px] font-bold">Pro</h2>
+                  <h2 className="text-[20px] font-bold">Full app</h2>
                   <span className="text-[15px] font-semibold text-accent">Coming soon</span>
                 </div>
-                <PlanList items={PRO} pro />
-                <Button type="button" className="mt-1 w-full" disabled={interested} onClick={() => { markProInterest("plan"); toast("Thanks. This helps us decide what to build in Pro."); }}>
-                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : "Tell us you want Pro"}
+                <p className="text-[15px] text-accent-soft"><b className="text-[24px] font-black text-white">{FULL_PRICE}</b> paid once. No subscription.</p>
+                <PlanList items={FULL} dark />
+                <Button type="button" className="mt-1 w-full" disabled={interested} onClick={() => { markFullInterest("plan"); toast("Thanks. This helps us decide when to sell it."); }}>
+                  {interested ? <><BadgeCheck className="size-4" aria-hidden /> Thanks, noted</> : "Tell us you want this"}
                 </Button>
-                <p className="text-center text-[15px] text-accent-soft">About $6 a month or $48 a year</p>
               </Card>
             </div>
           </motion.div>
@@ -73,12 +74,12 @@ export function SettingsView() {
   );
 }
 
-function PlanList({ items, pro }: { items: string[]; pro?: boolean }) {
+function PlanList({ items, dark }: { items: string[]; dark?: boolean }) {
   return (
     <ul className="flex flex-1 flex-col gap-2.5">
       {items.map((i) => (
         <li key={i} className="flex items-start gap-2.5 text-[15px] leading-snug">
-          <Check className={clsx("mt-0.5 size-4 flex-none", pro ? "text-accent" : "text-accent-strong")} strokeWidth={2} aria-hidden /> {i}
+          <Check className={clsx("mt-0.5 size-4 flex-none", dark ? "text-accent" : "text-accent-strong")} strokeWidth={2} aria-hidden /> {i}
         </li>
       ))}
     </ul>

@@ -127,7 +127,7 @@ export function useRole(): RolePack {
 /**
  * Multiple roles: the hats you wear (a day job, a side project, a volunteer role). Each has its
  * own name and suggestion pack. New wins are tagged with the active role so you can filter and
- * export per role. Pro feature, free during early access, up to MAX_ROLES.
+ * export per role. Up to MAX_ROLES.
  */
 export type RoleProfile = { id: string; name: string; pack: RoleId };
 export type Roles = { profiles: RoleProfile[]; active: string };
