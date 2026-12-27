@@ -1,6 +1,6 @@
 import { kindLine, PACK_NOTE, type ReviewPack } from "@/lib/review-pack";
 
-/** Wins everyone can see before the Pro part starts. */
+/** Wins everyone can see before the paid part starts. */
 const FREE_WINS = 3;
 
 /** The finished pack, as it prints. Without `full`, everything after the first wins is blurred behind `lock`. */

@@ -25,6 +25,7 @@ type Events = {
   review_ai_used: Record<string, never>;
   best_wins_copied: { count: number; range: "quarter" | "year" | "all" };
   proof_added: { kind: "link" | "quote"; via: "card" | "recap" | "board" | "paste" };
+  /** Taps on "Tell us you want this". The name stays so older counts still line up. */
   pro_interest: { from: "plan" | "review_pack" };
   signin_started: { method: "email" | "google" };
   signin_done: { method: "email" | "google" };

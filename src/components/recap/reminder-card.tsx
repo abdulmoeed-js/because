@@ -2,7 +2,7 @@
 
 import { track } from "@/lib/analytics";
 import { motion } from "motion/react";
-import { Bell, Lock, Mail, MessageCircle, Smartphone } from "lucide-react";
+import { Bell, Lock, Mail, Smartphone } from "lucide-react";
 import clsx from "clsx";
 import { toast } from "sonner";
 import { Card, IconRing } from "@/components/ui/card";
@@ -12,7 +12,7 @@ import { DAYS, emailOn, setReminder, useReminder, type Reminder } from "@/lib/re
 import { spring } from "@/lib/motion";
 import { useAuth } from "@/lib/auth";
 
-/** Pick when the recap reminder comes. Email and push are Free; SMS and WhatsApp are Pro (opt-in, STOP to unsubscribe). */
+/** Pick when the recap reminder comes. Email is free. Push comes later. */
 export function ReminderCard() {
   const r = useReminder();
   const auth = useAuth();
@@ -68,7 +68,6 @@ export function ReminderCard() {
         <p className="text-[13px] font-semibold text-ink-600">Remind me by</p>
         <Channel icon={<Mail className="size-4" strokeWidth={1.75} aria-hidden />} label="Email" note={emailNote} on={email} onToggle={() => save(email ? { email: false, emailAt: undefined } : { email: true, emailAt: new Date().toISOString() })} />
         <Channel icon={<Smartphone className="size-4" strokeWidth={1.75} aria-hidden />} label="Push notification" note="Coming soon" />
-        <Channel icon={<MessageCircle className="size-4" strokeWidth={1.75} aria-hidden />} label="SMS and WhatsApp" pro />
       </div>
       <p className="flex items-start gap-1.5 text-[15px] leading-snug text-ink-600">
         <Lock className="mt-0.5 size-3.5 shrink-0 text-accent-strong" strokeWidth={1.75} aria-hidden />
@@ -78,17 +77,15 @@ export function ReminderCard() {
   );
 }
 
-function Channel({ icon, label, note, on, onToggle, pro }: { icon: React.ReactNode; label: string; note?: string; on?: boolean; onToggle?: () => void; pro?: boolean }) {
+function Channel({ icon, label, note, on, onToggle }: { icon: React.ReactNode; label: string; note?: string; on?: boolean; onToggle?: () => void }) {
   return (
     <div className="flex items-center gap-3 rounded-[16px] bg-surface px-3.5 py-2.5">
       <span className="text-accent-strong">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[15px] font-semibold text-ink">{label}</span>
-        <span className="text-[15px] text-ink-600">{pro ? "Pro · opt-in, reply STOP to end" : note}</span>
+        <span className="text-[15px] text-ink-600">{note}</span>
       </span>
-      {pro ? (
-        <span className="rounded-full bg-accent-ink px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.04em] text-white">Pro</span>
-      ) : onToggle && <Switch on={Boolean(on)} label={label} onToggle={onToggle} />}
+      {onToggle && <Switch on={Boolean(on)} label={label} onToggle={onToggle} />}
     </div>
   );
 }
