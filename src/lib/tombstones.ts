@@ -20,7 +20,11 @@ export function readDeleted(): Tombstones {
 export function writeDeleted(t: Tombstones) {
   const cutoff = Date.now() - KEEP_MS;
   const kept = Object.fromEntries(Object.entries(t).filter(([, at]) => Date.parse(at) > cutoff));
-  window.localStorage.setItem(KEY, JSON.stringify(kept));
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {
+    // Storage full: the delete itself worked, so don't stop it.
+  }
 }
 
 export function recordDeleted(id: string) {

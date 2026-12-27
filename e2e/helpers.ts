@@ -66,3 +66,18 @@ export const saveWin = (page: Page) => page.getByRole("button", { name: "Save wi
 
 /** How far the page runs off the side of the screen, in px. */
 export const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Use up all the room the browser gives this address, to the last few characters. */
+export const fillStorage = (page: Page) =>
+  page.evaluate(() => {
+    let size = 1_000_000;
+    for (let i = 0; size > 0; i++) {
+      try {
+        localStorage.setItem(`fill-${i}`, "x".repeat(size));
+      } catch {
+        size = Math.floor(size / 2);
+      }
+    }
+  });
+export const freeStorage = (page: Page) =>
+  page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("fill-")).forEach((k) => localStorage.removeItem(k)));

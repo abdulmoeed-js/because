@@ -18,13 +18,18 @@ export const wherePlaces = ["Meeting", "Email", "Chat", "Call", "In person", "Do
 export const newProof = (kind: ProofKind): Proof => ({ id: crypto.randomUUID(), kind });
 
 export function isFilled(p: Proof) {
-  if (p.kind === "link") return Boolean(p.url && isUrl(p.url));
+  if (p.kind === "link") return Boolean(p.url && isUrl(withScheme(p.url)));
   if (p.kind === "quote") return Boolean(p.text?.trim());
   if (p.kind === "screenshot") return Boolean(p.imageId);
   return typeof p.count === "number" && p.count > 0;
 }
 
+/** A link someone typed that isn't an address, so the form can ask them to fix it. Confidential wins drop links anyway. */
+export const hasBadLink = (d: ProofDraft) => !d.confidential && d.proofs.some((p) => p.kind === "link" && Boolean(p.url?.trim()) && !isFilled(p));
+
+/** Browsers turn "https://ticket 42" into an address by encoding the spaces, so words are ruled out first. */
 export function isUrl(s: string) {
+  if (/\s/.test(s.trim())) return false;
   try {
     const u = new URL(s.trim());
     return u.protocol === "https:" || u.protocol === "http:";
@@ -53,7 +58,7 @@ export function finalizeDraft(d: ProofDraft, text?: { did: string; result: strin
   const proofs = d.proofs
     .filter(isFilled)
     .filter((p) => !(d.confidential && sensitiveKinds.includes(p.kind)))
-    .map((p) => (p.kind === "link" ? { ...p, url: p.url!.trim() } : p));
+    .map((p) => (p.kind === "link" ? { ...p, url: withScheme(p.url!) } : p));
   const context = { where: d.context.where, seenBy: d.context.seenBy?.length ? d.context.seenBy : undefined };
   const proofType = d.proofType ?? (!features.proofTypePicker && text ? suggestProofType(text.did, text.result, proofs) : undefined);
   return { proofs, context, confidential: d.confidential, proofType, proofHints: proofs.map((p) => kindLabel[p.kind]) };

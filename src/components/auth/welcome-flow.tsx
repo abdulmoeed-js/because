@@ -57,7 +57,11 @@ export function WelcomeFlow() {
 
   function finish(remind: boolean) {
     if (remind) setReminder({ ...DEFAULT_REMINDER, email: true, emailAt: new Date().toISOString() });
-    window.localStorage.setItem(WELCOMED, new Date().toISOString());
+    try {
+      window.localStorage.setItem(WELCOMED, new Date().toISOString());
+    } catch {
+      // Storage full: nobody should be stuck on Welcome for that.
+    }
     track("welcome_done", { role_set: role.id !== "general", email_reminder: remind || emailOn(reminder) });
     if (remind) toast(auth.status === "off" ? "Done. Your reminder starts once accounts open." : "Done. We'll remind you on Fridays at 4:00 PM.");
     const next = safeNext(new URLSearchParams(window.location.search).get("next"));
@@ -79,7 +83,9 @@ export function WelcomeFlow() {
       toast("Write what you did first. One line is enough.");
       return;
     }
-    setWin(entryStore.add({ did, result, proofHints: [] }));
+    const saved = entryStore.add({ did, result, proofHints: [] });
+    if (!saved) return;
+    setWin(saved);
     track("entry_saved", { has_result: Boolean(result.trim()), has_proof: false, source: "welcome" });
     afterWin();
   }

@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+
 /**
  * Device storage helpers.
  * - Every write records when that key last changed (because.touched.v1), so sync can tell which copy is newer.
@@ -8,6 +10,24 @@
 const TOUCHED = "because.touched.v1";
 const LOCAL_WRITE = "because:local-write";
 const SYNCED = "because:synced";
+
+/**
+ * Write to this device. False when the browser refuses, usually because its storage is full; the person is told,
+ * so nothing ever looks saved when it isn't.
+ */
+export function saveLocal(key: string, text: string): boolean {
+  try {
+    window.localStorage.setItem(key, text);
+    return true;
+  } catch {
+    toast.error("Not saved. This browser has no room left for Because.", {
+      id: "storage-full", // one message, however many writes fail
+      description: "Delete some old wins to make room. You can download a copy first from the You page.",
+      duration: 10_000,
+    });
+    return false;
+  }
+}
 
 export function touchedTimes(): Record<string, string> {
   try {
@@ -22,7 +42,11 @@ export function markTouched(key: string) {
   if (typeof window === "undefined") return;
   const t = touchedTimes();
   t[key] = new Date().toISOString();
-  window.localStorage.setItem(TOUCHED, JSON.stringify(t));
+  try {
+    window.localStorage.setItem(TOUCHED, JSON.stringify(t));
+  } catch {
+    // The change itself is saved. Only its time is missing, so sync may treat it as older.
+  }
   window.dispatchEvent(new CustomEvent(LOCAL_WRITE, { detail: key }));
 }
 
@@ -66,9 +90,8 @@ export function localValue<T>(key: string, fallback: T) {
     return cache;
   };
   const set = (next: T) => {
-    cache = next;
-    window.localStorage.setItem(key, JSON.stringify(next));
-    markTouched(key);
+    cache = next; // also when it can't be stored, so words being typed stay on screen
+    if (saveLocal(key, JSON.stringify(next))) markTouched(key);
     listeners.forEach((l) => l());
   };
   onExternalChange(key, () => {

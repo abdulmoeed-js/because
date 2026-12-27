@@ -37,7 +37,7 @@ export function QuickProof({ entry, via }: { entry: Entry; via: "card" | "recap"
     if (kind === "link" && !isUrl(url)) return setBad(true);
     const proof: Proof = { ...newProof(kind), ...(kind === "link" ? { url } : { text: text.trim(), speakerRole: who }) };
     const { proofs, proofType, proofHints } = finalizeDraft({ proofs: [...(entry.proofs ?? []), proof], context: entry.context ?? {}, confidential: false, proofType: entry.proofType }, entry);
-    entryStore.update(entry.id, { proofs, proofType, proofHints });
+    if (!entryStore.update(entry.id, { proofs, proofType, proofHints })) return;
     track("proof_added", { kind, via });
     cheer.proofAdded();
     setKind(null);

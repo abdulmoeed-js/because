@@ -52,6 +52,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 0;
+  overflow-wrap: break-word;
 }
 
 /* Tinted surfaces: a lavender pill would vanish on a lavender card, so pills and inputs turn white
@@ -74,6 +75,9 @@ body {
   --color-chip: var(--color-surface);
   --color-accent-soft: #EEE7FF;
 }
+
+/* Words people typed (always marked dir="auto") break inside a long web address instead of pushing the page sideways. */
+[dir="auto"], [data-sonner-toast] { overflow-wrap: anywhere; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 @layer base {

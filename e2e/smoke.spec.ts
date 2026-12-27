@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Download, Page } from "@playwright/test";
-import { day, did, expect, openForm, openWith, overflow, saved, saveWin, soThat, test, type Seed } from "./helpers";
+import { day, did, expect, fillStorage, freeStorage, openForm, openWith, overflow, saved, saveWin, soThat, test, type Seed } from "./helpers";
 
 const text = async (d: Download) => readFile((await d.path())!, "utf8");
 const phoneOnly = (name: string) => test.skip(test.info().project.name !== "phone", name);
@@ -404,7 +404,6 @@ test.describe("AI, privacy and safety", () => {
 
   test("SM-32 the review pack fits a very small phone", async ({ page }) => {
     phoneOnly("sets its own size");
-    test.fail(true, "Known bug: the page is about 55 px too wide at 320 px. Remove this line once it is fixed.");
     await page.setViewportSize({ width: 320, height: 640 });
     await openWith(page, "/review-pack", THREE);
     await expect(page.getByRole("button", { name: "See preview" })).toBeVisible();
@@ -413,25 +412,49 @@ test.describe("AI, privacy and safety", () => {
 
   test("SM-33 when the device is full, the words are kept and a message appears", async ({ page }) => {
     phoneOnly("does not depend on the screen");
-    test.fail(true, "Known bug: nothing tells the person that the win was not saved. Remove this line once it is fixed.");
     await page.goto("/");
-    await page.evaluate(() => {
-      let size = 1_000_000;
-      for (let i = 0; size > 0; i++) {
-        try { localStorage.setItem(`fill-${i}`, "x".repeat(size)); } catch { size = Math.floor(size / 2); }
-      }
-    });
+    await fillStorage(page);
     await openForm(page);
     await did(page).fill("A win with no room left");
     await saveWin(page);
-    await expect(page.locator("[data-sonner-toast]")).toBeVisible();
+    await expect(page.getByText("Not saved. This browser has no room left for Because.")).toBeVisible();
+    await expect(did(page), "the words stay in the form").toHaveValue("A win with no room left");
+    expect(await saved(page)).toHaveLength(0);
+    await freeStorage(page);
+    await saveWin(page);
+    await expect.poll(async () => (await saved(page)).length, "saves once there is room").toBe(1);
   });
 
-  test("SM-34 a web address typed into a win does not push the page sideways", async ({ page }) => {
+  test("SM-34 a web address typed into a win does not push any page sideways", async ({ page }) => {
     phoneOnly("wide screens have room");
-    test.fail(true, "Known bug: long addresses do not wrap in Review or in an opened win. Remove this line once it is fixed.");
-    await openWith(page, "/review?period=week", [{ did: "Wrote https://acme.atlassian.net/browse/PROJ-1234?focusedCommentId=998877&page=com.atlassian.jira" }]);
-    await expect(page.getByRole("button", { name: "Finish week" })).toBeVisible();
-    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    const long = "https://acme.atlassian.net/browse/PROJ-1234?focusedCommentId=998877&page=com.atlassian.jira";
+    await openWith(page, "/", [{ did: `Wrote ${long}`, result: `people could read ${long}`, proofs: [{ id: "q", kind: "quote", text: long }] }, { did: `Fixed ${long}` }]);
+    for (const path of ["/", "/hours", "/history", "/review", "/review?period=week", "/review-pack"]) {
+      await page.goto(path);
+      await expect(page.getByText("acme.atlassian.net").first(), path).toBeVisible();
+      expect(await overflow(page), path).toBeLessThanOrEqual(0);
+    }
+    await page.goto("/history");
+    await page.getByRole("button", { name: /^Open: Wrote/ }).click();
+    await expect(page.getByRole("group", { name: /^Win: Wrote/ })).toBeVisible();
+    expect(await overflow(page), "opened win").toBeLessThanOrEqual(0);
+  });
+
+  test("SM-35 words in the Link box are not saved as a link, and a short address is completed", async ({ page }) => {
+    await page.goto("/");
+    const form = await openForm(page);
+    await did(page).fill("Closed ticket 42");
+    await form.getByRole("button", { name: "Add proof" }).click();
+    await form.getByRole("button", { name: "+ Link" }).click();
+    const link = form.getByLabel("Link", { exact: true });
+    await link.fill("ticket 42 in jira");
+    await saveWin(page);
+    await expect(page.getByText("That doesn't look like a link. Fix it, or remove it.")).toBeVisible();
+    await expect(link).toHaveValue("ticket 42 in jira");
+    expect(await saved(page)).toHaveLength(0);
+    await link.fill("docs.google.com/abc");
+    await link.press("Enter");
+    await expect(form).toBeHidden();
+    expect((await saved(page))[0].proofs?.[0].url).toBe("https://docs.google.com/abc");
   });
 });

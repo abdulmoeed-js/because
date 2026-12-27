@@ -4,7 +4,7 @@ import { checkActivation } from "@/lib/activation";
 import { activeRoleTag } from "./role-packs";
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./types";
-import { markTouched, onExternalChange } from "./local-value";
+import { markTouched, onExternalChange, saveLocal } from "./local-value";
 import { recordDeleted, clearDeleted } from "./tombstones";
 import { byWorkTime, slotAt } from "./work-time";
 
@@ -17,8 +17,9 @@ export const freshEntryIds = new Set<string>();
  */
 export interface EntryStore {
   list(): Entry[];
-  add(input: Pick<Entry, "did" | "result" | "proofHints"> & Partial<Pick<Entry, "slot" | "proofs" | "context" | "confidential" | "proofType" | "roleId">>): Entry;
-  update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType" | "proofs" | "context" | "confidential" | "slot">>): void;
+  /** Undefined, and update is false, when the device had no room. The person has been told; keep their words on screen. */
+  add(input: Pick<Entry, "did" | "result" | "proofHints"> & Partial<Pick<Entry, "slot" | "proofs" | "context" | "confidential" | "proofType" | "roleId">>): Entry | undefined;
+  update(id: string, patch: Partial<Pick<Entry, "did" | "result" | "proofHints" | "proofType" | "proofs" | "context" | "confidential" | "slot">>): boolean;
   remove(id: string): Entry | undefined;
   restore(entry: Entry): void;
   subscribe(listener: () => void): () => void;
@@ -42,10 +43,12 @@ function createLocalStore(): EntryStore {
     return cache;
   };
   const write = (next: Entry[]) => {
-    cache = [...next].sort(byWorkTime);
-    window.localStorage.setItem(KEY, JSON.stringify(cache));
+    const sorted = [...next].sort(byWorkTime);
+    if (!saveLocal(KEY, JSON.stringify(sorted))) return false;
+    cache = sorted;
     markTouched(KEY);
     listeners.forEach((l) => l());
+    return true;
   };
 
   onExternalChange(KEY, () => {
@@ -70,25 +73,27 @@ function createLocalStore(): EntryStore {
         ...(input.proofType ? { proofType: input.proofType } : {}),
         ...((input.roleId ?? activeRoleTag()) ? { roleId: input.roleId ?? activeRoleTag() } : {}),
       };
-      write([entry, ...read()]);
+      if (!write([entry, ...read()])) return undefined;
       freshEntryIds.add(entry.id);
       checkActivation(Boolean(entry.result));
       return entry;
     },
     update(id, patch) {
-      write(
+      const ok = write(
         read().map((e) =>
           e.id === id
             ? { ...e, ...patch, did: (patch.did ?? e.did).trim(), result: (patch.result ?? e.result).trim(), loggedAt: e.loggedAt, updatedAt: new Date().toISOString() }
             : e,
         ),
       );
-      if (patch.result?.trim()) checkActivation(true);
+      if (ok && patch.result?.trim()) checkActivation(true);
+      return ok;
     },
     remove(id) {
       const found = read().find((e) => e.id === id);
+      // Remove first: on a full device that is what makes room to note the deletion.
+      if (!write(read().filter((e) => e.id !== id))) return undefined;
       recordDeleted(id);
-      write(read().filter((e) => e.id !== id));
       return found;
     },
     restore(entry) {
