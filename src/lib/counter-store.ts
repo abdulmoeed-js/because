@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { RoleId } from "./role-packs";
-import { markTouched, onExternalChange } from "./local-value";
+import { markTouched, onExternalChange, saveLocal } from "./local-value";
 import { recordDeleted, clearDeleted } from "./tombstones";
 
 /**
@@ -42,10 +42,11 @@ const read = (): Counter[] => {
   return cache;
 };
 const write = (next: Counter[]) => {
+  if (!saveLocal(KEY, JSON.stringify(next))) return false;
   cache = next;
-  window.localStorage.setItem(KEY, JSON.stringify(next));
   markTouched(KEY);
   listeners.forEach((l) => l());
+  return true;
 };
 onExternalChange(KEY, () => {
   cache = null;
@@ -60,8 +61,7 @@ export const counterStore = {
     if (!clean || read().length >= MAX_COUNTERS) return;
     if (read().some((c) => c.label.toLowerCase() === clean.toLowerCase())) return;
     const c: Counter = { id: crypto.randomUUID(), label: clean, createdAt: new Date().toISOString(), ticks: [] };
-    write([...read(), c]);
-    return c;
+    return write([...read(), c]) ? c : undefined;
   },
   tick(id: string) {
     write(read().map((c) => (c.id === id ? { ...c, ticks: [...c.ticks, now()], updatedAt: now() } : c)));
@@ -73,8 +73,8 @@ export const counterStore = {
     const index = read().findIndex((c) => c.id === id);
     if (index < 0) return;
     const counter = read()[index];
+    if (!write(read().filter((c) => c.id !== id))) return;
     recordDeleted(id);
-    write(read().filter((c) => c.id !== id));
     return { counter, index };
   },
   restore({ counter, index }: { counter: Counter; index: number }) {

@@ -84,7 +84,7 @@ export function ReviewPackView() {
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <PillSelect label="Period" options={packPeriodLabel} value={period} onChange={setChosen} />
-          {all.length > 0 && <Segmented label="Step" options={[{ id: "pick", label: "1. Pick wins" }, { id: "preview", label: "2. Preview" }]} value={step} onChange={go} className="min-w-0 flex-1 tablet:flex-none" />}
+          {all.length > 0 && <Segmented label="Step" options={[{ id: "pick", label: "1. Pick wins" }, { id: "preview", label: "2. Preview" }]} value={step} onChange={go} className="flex-1 tablet:flex-none" />}
         </div>
       </div>
 

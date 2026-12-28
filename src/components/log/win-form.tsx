@@ -17,7 +17,7 @@ import { Chip } from "@/components/ui/chip";
 import { outlined, pickedCls } from "@/components/ui/controls";
 import { Field } from "@/components/ui/field";
 import { splitWins } from "@/lib/split";
-import { emptyDraft, finalizeDraft, isUrl, newProof } from "@/lib/proof";
+import { emptyDraft, finalizeDraft, hasBadLink, isUrl, newProof } from "@/lib/proof";
 import { entryStore } from "@/lib/entry-store";
 import { setHourMark, useHourMarks } from "@/lib/hours-store";
 import { kindLabel, type SlotKind } from "@/lib/shift-store";
@@ -86,7 +86,13 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
 
   function addMany(picked: string[]) {
     if (!timeOk()) return;
-    const saved = picked.map((d) => entryStore.add({ did: d, result: "", proofHints: [], ...(when ? { slot: when } : {}) }));
+    const saved: Entry[] = [];
+    for (const d of picked) {
+      const e = entryStore.add({ did: d, result: "", proofHints: [], ...(when ? { slot: when } : {}) });
+      if (!e) break;
+      saved.push(e);
+    }
+    if (saved.length < picked.length) return setDid(picked.slice(saved.length).join("; ")); // no room: keep the rest here
     track("entry_saved", { has_result: false, has_proof: false, source: "split", count: saved.length });
     toast(`${saved.length} wins added. What changed because of them?`, { action: { label: "Say what changed", onClick: () => onNeedsResult(saved) }, duration: 7000 });
     done();
@@ -100,8 +106,14 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
       return;
     }
     if (!timeOk()) return;
+    if (hasBadLink(proof)) {
+      setShowProof(true);
+      toast("That doesn't look like a link. Fix it, or remove it.");
+      return;
+    }
     const fin = finalizeDraft(proof, { did, result });
     const saved = entryStore.add({ did, result, ...fin, ...(when ? { slot: when } : {}) });
+    if (!saved) return; // no room: the words stay here
     track("entry_saved", { has_result: Boolean(result.trim()), has_proof: fin.proofs.length > 0, source: slot ? "hours" : "log" });
     if (!result.trim()) toast("Saved. What changed because of it?", { action: { label: "Say what changed", onClick: () => onNeedsResult([saved]) }, duration: 6000 });
     else if (fin.proofs.length) cheer.proofAdded();
@@ -110,7 +122,7 @@ export function WinForm({ id, slot, onDone, onNeedsResult }: { id: string; /** T
   }
 
   return (
-    <form id={id} onSubmit={save} className="flex flex-col gap-3">
+    <form id={id} onSubmit={save} noValidate className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 rounded-[var(--radius-action)] bg-page p-4 shadow-[0_0_0_1.5px_var(--color-line)] transition-shadow focus-within:shadow-[0_0_0_2px_var(--color-accent)]">
         <Field
           ref={didRef}

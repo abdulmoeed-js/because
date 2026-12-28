@@ -10,7 +10,7 @@ import { isVague } from "@/lib/result-helper";
 import { QuickProof } from "@/components/proof/quick-proof";
 import { ProofEditor } from "@/components/proof/proof-editor";
 import { PolishBar } from "@/components/polish/polish-bar";
-import { finalizeDraft, hostOf, type ProofDraft } from "@/lib/proof";
+import { finalizeDraft, hasBadLink, hostOf, type ProofDraft } from "@/lib/proof";
 import { proofTypeLabel } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useRoles } from "@/lib/role-packs";
@@ -62,10 +62,15 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
       toast("That time hasn't happened yet. Pick a time up to now.");
       return;
     }
+    if (hasBadLink(proof)) {
+      toast("That doesn't look like a link. Fix it, or remove it.");
+      return;
+    }
     const addedResult = needsResult && result.trim();
     const hadProof = Boolean(entry.proofs?.length);
     const fin = finalizeDraft(proof, { did, result });
-    entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined, ...(moved ? { slot: when } : {}) });
+    const ok = entryStore.update(entry.id, { did, result, ...fin, context: fin.context.where || fin.context.seenBy ? fin.context : undefined, ...(moved ? { slot: when } : {}) });
+    if (!ok) return;
     if (!hadProof && fin.proofs.length && !addedResult) cheer.proofAdded();
     setEditing(false);
     setOpened(true);
@@ -101,6 +106,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
         {editing ? (
           <motion.form
             key="edit"
+            noValidate
             onSubmit={save}
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -121,7 +127,7 @@ export function EntryRow({ entry, onFixResult, index = 0, as = "li", showDay = f
             <ProofEditor value={proof} onChange={setProof} did={did} result={result} idPrefix={`e-${entry.id}`} />
             <EditWhen entry={entry} value={when} onChange={setWhen} />
             <p className="text-[15px] text-ink-600">Saved {fmtFull(entry.loggedAt)}. The saved time never changes.</p>
-            <div className="flex gap-1 tablet:gap-2">
+            <div className="flex gap-1 max-[350px]:[&_button]:px-3 tablet:gap-2">
               <Button type="button" variant="ghost" className="-ml-4 text-danger" onClick={remove}>
                 <Trash2 className="size-4" strokeWidth={1.75} aria-hidden /> Delete
               </Button>
@@ -286,7 +292,7 @@ function EntryCard({
       {(quotes.length > 0 || links.length > 0) && !entry.confidential && (
         <div className="flex flex-col gap-2">
           {quotes.map((q) => (
-            <blockquote key={q.id} className="rounded-2xl bg-accent-soft px-4 py-3 text-[15px] italic text-accent-ink">
+            <blockquote key={q.id} dir="auto" className="rounded-2xl bg-accent-soft px-4 py-3 text-[15px] italic text-accent-ink">
               &ldquo;{q.text!.replace(/^["\u201C]+|["\u201D]+$/g, "")}&rdquo;{q.speakerRole && <span className="not-italic text-[13px] font-semibold"> · {q.speakerRole}</span>}
             </blockquote>
           ))}

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { features } from "./features";
-import { localValue, markTouched, onExternalChange } from "./local-value";
+import { localValue, markTouched, onExternalChange, saveLocal } from "./local-value";
 
 /**
  * Role packs: pre-written suggestions (free to serve, no AI).
@@ -103,7 +103,7 @@ export const roleStore = {
     return (window.localStorage.getItem(ROLE_KEY) as RoleId) ?? "general";
   },
   set(id: RoleId) {
-    window.localStorage.setItem(ROLE_KEY, id);
+    if (!saveLocal(ROLE_KEY, id)) return;
     markTouched(ROLE_KEY);
     listeners.forEach((l) => l());
     // Changing the pack changes the active role's pack too.

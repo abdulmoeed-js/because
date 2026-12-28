@@ -11,13 +11,13 @@ cp .env.example .env.local   # fill in Supabase keys
 npm install && npm run dev
 
 ## Smoke tests
-34 checks of the main journeys on phone, tablet and desktop sizes (Playwright, in `e2e/`). First time only: `npx playwright install chromium`.
+35 checks of the main journeys on phone, tablet and desktop sizes (Playwright, in `e2e/`). First time only: `npx playwright install chromium`.
 
 npm run build && npm run test:smoke                      # this code
 SMOKE_URL=https://because-abdulmoeeeed.vercel.app npm run test:smoke   # the live app
+npm run test:sanity                                       # a closer look at links, long text, full storage and small screens
 
-Each run against a copy with an AI key makes one real "Fix my English" call. Known bugs are marked with `test.fail`: when one is
-fixed its test reports "expected to fail, but passed", and the marker can be removed. Sign-in and backup aren't covered yet.
+Each run against a copy with an AI key makes one real "Fix my English" call. Sign-in and backup aren't covered yet.
 
 ## Slice status
 - [x] S0 Foundations: tokens, responsive shell (phone tab bar, desktop sidebar), core components, motion + toasts, schema with RLS (supabase/migrations)

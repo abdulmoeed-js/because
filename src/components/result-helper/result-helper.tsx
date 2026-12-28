@@ -80,7 +80,7 @@ function HelperFlow({ entry, position, onDone, onClose }: { entry: Entry; positi
   function save(finalSize = size) {
     const r = buildResult(who, changeText, finalSize);
     if (!r) return;
-    entryStore.update(entry.id, { result: r });
+    if (!entryStore.update(entry.id, { result: r })) return;
     track("result_added", { via: "helper" });
     setCelebrate(true);
     toast(pickCheer());
@@ -113,7 +113,7 @@ function HelperFlow({ entry, position, onDone, onClose }: { entry: Entry; positi
       <div className="rounded-[var(--radius-action)] bg-accent-soft p-4">
         <p className="text-[13px] font-semibold uppercase tracking-wide text-accent-strong">Your sentence</p>
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p key={sentence} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={spring} className="mt-1 text-[17px] font-semibold leading-snug text-accent-ink">
+          <motion.p key={sentence} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={spring} dir="auto" className="mt-1 text-[17px] font-semibold leading-snug text-accent-ink">
             {sentence}
           </motion.p>
         </AnimatePresence>

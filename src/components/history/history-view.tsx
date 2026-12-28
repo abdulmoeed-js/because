@@ -367,8 +367,8 @@ function PrintView({ entries, filter }: { entries: Entry[]; filter: Filter }) {
           <ul className="mt-2 flex flex-col gap-2">
             {g.items.map((e) => (
               <li key={e.id} className="break-inside-avoid text-[15px]">
-                <p className="font-semibold">{becauseSentence(e)}</p>
-                <p className="text-[13px] text-black/70">
+                <p dir="auto" className="font-semibold">{becauseSentence(e)}</p>
+                <p className="text-[13px] text-black/70 wrap-anywhere">
                   {workStamp(e)}
                   {e.proofType ? ` · ${proofTypeLabel[e.proofType]}` : ""}
                   {proofLine(e) && ` · ${proofLine(e)}`}

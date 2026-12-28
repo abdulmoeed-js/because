@@ -12,6 +12,7 @@ import {
   hostOf,
   imageStore,
   isUrl,
+  withScheme,
   kindLabel,
   newProof,
   sensitiveKinds,
@@ -234,7 +235,7 @@ function ProofItem({ proof, idPrefix, onChange, onRemove }: { proof: Proof; idPr
 }
 
 function LinkInput({ id, proof, onChange }: { id: string; proof: Proof; onChange: (p: Partial<Proof>) => void }) {
-  const [touched, setTouched] = useState(false);
+  const [touched, setTouched] = useState(Boolean(proof.url)); // a link saved earlier is checked straight away
   const bad = touched && proof.url && !isUrl(proof.url);
   return (
     <>
@@ -245,8 +246,9 @@ function LinkInput({ id, proof, onChange }: { id: string; proof: Proof; onChange
         placeholder="https://"
         value={proof.url ?? ""}
         onBlur={() => {
-          setTouched(true);
-          if (proof.url && !/^https?:\/\//i.test(proof.url) && isUrl(`https://${proof.url}`)) onChange({ url: `https://${proof.url}` });
+          setTimeout(() => setTouched(true), 200); // the message moves what is below it, so let the tap that left the box land first
+          const url = withScheme(proof.url ?? "");
+          if (url !== (proof.url ?? "") && isUrl(url)) onChange({ url });
         }}
         onChange={(e) => onChange({ url: e.target.value })}
         className={clsx(inputCls, bad && "ring-2 ring-danger")}

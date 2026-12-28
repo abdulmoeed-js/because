@@ -27,7 +27,11 @@ const read = (): Usage => {
 };
 const write = (next: Usage) => {
   cache = next;
-  window.localStorage.setItem(KEY, JSON.stringify(next));
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Storage full: the count holds until the page closes, and the person still gets the fix they asked for.
+  }
   listeners.forEach((l) => l());
 };
 

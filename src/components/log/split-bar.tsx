@@ -42,7 +42,7 @@ export function SplitBar({ parts, onAdd, onKeep }: { parts: string[]; onAdd: (pi
                     <span className={clsx("flex size-5 flex-none items-center justify-center rounded-md border-[1.5px] transition-colors", on ? "border-accent-strong bg-accent-strong text-white" : "border-ink-400")}>
                       {on && <Check className="size-3.5" strokeWidth={3} aria-hidden />}
                     </span>
-                    {p}
+                    <span dir="auto" className="min-w-0">{p}</span>
                   </button>
                 </motion.li>
               );

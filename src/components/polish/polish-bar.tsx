@@ -130,7 +130,7 @@ export function PolishBar({ did, result, onApply, className, children }: Polishe
               <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-accent-strong">
                 <Sparkles className="size-3.5" strokeWidth={2} aria-hidden /> {suggestion.source === "ai" ? "Suggested" : "Tidied up"}
               </p>
-              <p className="text-[17px] font-semibold leading-snug text-accent-ink">{becauseSentence(suggestion)}</p>
+              <p dir="auto" className="text-[17px] font-semibold leading-snug text-accent-ink">{becauseSentence(suggestion)}</p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" className="h-11 px-4 text-[15px]" onClick={apply}>Use this</Button>
                 <Button type="button" variant="ghost" className="h-11 px-4 text-[15px]" onClick={() => setSuggestion(null)}>Keep mine</Button>
